@@ -112,9 +112,9 @@ fun SettingsScreen(
     onAutoBackupCadenceChanged: (com.infinicada.focuspocus.AutoBackupCadence) -> Unit = {},
     onRunAutoBackupNow: () -> Unit = {},
     muteNotifications: Boolean,
-    isNotificationListenerEnabled: Boolean,
+    isDndAccessGranted: Boolean,
     onMuteNotificationsChanged: (Boolean) -> Unit,
-    onOpenNotificationSettings: () -> Unit,
+    onOpenDndSettings: () -> Unit,
     nfcLockMode: Boolean,
     onNfcLockModeChanged: (Boolean) -> Unit,
     isDeviceOwner: Boolean,
@@ -486,14 +486,14 @@ fun SettingsScreen(
                         Switch(
                             checked = muteNotifications,
                             onCheckedChange = onMuteNotificationsChanged,
-                            enabled = isNotificationListenerEnabled
+                            enabled = isDndAccessGranted
                         )
                     }
 
-                    if (!isNotificationListenerEnabled) {
+                    if (!isDndAccessGranted) {
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedButton(
-                            onClick = onOpenNotificationSettings,
+                            onClick = onOpenDndSettings,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.settings_grant_notification))

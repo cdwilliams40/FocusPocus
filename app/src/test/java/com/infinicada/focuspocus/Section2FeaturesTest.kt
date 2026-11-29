@@ -3,6 +3,7 @@ package com.infinicada.focuspocus
 import com.infinicada.focuspocus.insights.InsightsReport
 import com.infinicada.focuspocus.insights.TimeOfDayBucket
 import com.infinicada.focuspocus.limit.DailyHistory
+import com.infinicada.focuspocus.limit.DayKey
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.RefillPauseReason
 import com.infinicada.focuspocus.limit.WellMath
@@ -23,6 +24,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 class Section2FeaturesTest {
 
@@ -31,7 +33,11 @@ class Section2FeaturesTest {
     @Test
     fun `substitute wins pay mana for the first picks of the day and every pick advances trials`() {
         val prefs = FakeSharedPreferences()
-        val today = "20261126"
+        // awardSubstituteWin rolls trials over against the real clock, so a
+        // hard-coded date expires the trial once that day has passed.
+        val today = DayKey.today()
+        val tomorrow = LocalDate.parse(today, DateTimeFormatter.BASIC_ISO_DATE)
+            .plusDays(1).format(DateTimeFormatter.BASIC_ISO_DATE)
         val trial = Trial(
             id = "sub_daily",
             type = TrialType.SUBSTITUTE_WINS,
@@ -55,7 +61,7 @@ class Section2FeaturesTest {
         assertEquals(20, DailyHistory.wellDay(prefs, today).substituteWins)
         assertEquals(paid, DailyHistory.manaDay(prefs, today).substitute)
         assertEquals(0L, Progression.nextSubstituteWinMana(prefs, today))
-        assertEquals(ManaRules.SUBSTITUTE_WIN_MANA, Progression.nextSubstituteWinMana(prefs, "20261127"))
+        assertEquals(ManaRules.SUBSTITUTE_WIN_MANA, Progression.nextSubstituteWinMana(prefs, tomorrow))
         assertTrue(Progression.loadTrials(prefs).single { it.id == "sub_daily" }.progress >= 3)
     }
 

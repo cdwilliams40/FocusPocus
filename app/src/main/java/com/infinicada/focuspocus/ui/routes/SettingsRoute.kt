@@ -66,7 +66,7 @@ fun SettingsRoute(
     val notificationManager = remember {
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     }
-    var isNotificationListenerEnabled by remember {
+    var isDndAccessGranted by remember {
         mutableStateOf(notificationManager.isNotificationPolicyAccessGranted)
     }
     var protectionStatus by remember { mutableStateOf(ProtectionHealth.check(context)) }
@@ -78,7 +78,7 @@ fun SettingsRoute(
     }
 
     LifecycleResumeEffect(Unit) {
-        isNotificationListenerEnabled = notificationManager.isNotificationPolicyAccessGranted
+        isDndAccessGranted = notificationManager.isNotificationPolicyAccessGranted
         settingsVM.refreshDeviceOwnerState()
         settingsVM.refreshWellSettings()
         protectionStatus = ProtectionHealth.check(context)
@@ -115,12 +115,12 @@ fun SettingsRoute(
         hideStopButton = hideStopButton,
         onHideStopButtonChanged = { settingsVM.setHideStopButton(it) },
         muteNotifications = muteBlockedNotifications,
-        isNotificationListenerEnabled = isNotificationListenerEnabled,
+        isDndAccessGranted = isDndAccessGranted,
         onMuteNotificationsChanged = { enabled ->
             settingsVM.setMuteNotifications(enabled)
             DndController.updateDndState(context)
         },
-        onOpenNotificationSettings = {
+        onOpenDndSettings = {
             context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         },
         nfcLockMode = nfcLockMode,

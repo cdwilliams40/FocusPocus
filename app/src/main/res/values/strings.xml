@@ -220,9 +220,9 @@
     <string name="settings_hide_stop_button_desc">Hides Dispel button during timed focus sessions</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_mute_during_focus">Mute During Focus</string>
-    <string name="settings_mute_desc">Silence notifications while focusing</string>
-    <string name="settings_grant_notification">Grant Notification Access</string>
-    <string name="settings_notification_required">Required to mute notifications during focus sessions</string>
+    <string name="settings_mute_desc">Turn on Do Not Disturb while focusing</string>
+    <string name="settings_grant_notification">Grant Do Not Disturb Access</string>
+    <string name="settings_notification_required">Required to turn on Do Not Disturb during focus sessions</string>
     <string name="settings_security">Security</string>
     <string name="settings_talisman_lock">Talisman Lock Mode</string>
     <string name="settings_talisman_lock_desc">Require a bound NFC talisman to stop focus sessions and block Settings while focusing</string>
@@ -287,10 +287,10 @@
     <string name="onboarding_pact_desc">Pick the apps that eat your attention. They\'ll stay closed — opening one asks how much time you truly need, and the minutes come out of the Mana Well.</string>
     <string name="onboarding_pact_pick" tools:ignore="PluralsCandidate">Choose Well apps (%d selected)</string>
     <string name="onboarding_pact_defaults_note">Each pact draws from the Mana Well: pick 2 to 30 minutes when you open the app. Change the list any time on the Well tab.</string>
-    <string name="onboarding_notification_title">Notification Access</string>
-    <string name="onboarding_notification_desc">Grant notification access to block notifications from distracting apps and enable Do Not Disturb during focus.</string>
-    <string name="onboarding_notification_granted">Notification access granted</string>
-    <string name="onboarding_grant_notification">Grant Notification Access</string>
+    <string name="onboarding_notification_title">Do Not Disturb Access</string>
+    <string name="onboarding_notification_desc">Grant Do Not Disturb access so focus sessions can silence notifications while you focus.</string>
+    <string name="onboarding_notification_granted">Do Not Disturb access granted</string>
+    <string name="onboarding_grant_notification">Grant Do Not Disturb Access</string>
     <string name="onboarding_usage_title">Usage Statistics</string>
     <string name="onboarding_usage_desc">Grant usage access so productive apps can earn mana and Insights can show your screen time.</string>
     <string name="onboarding_usage_granted">Usage access granted</string>
