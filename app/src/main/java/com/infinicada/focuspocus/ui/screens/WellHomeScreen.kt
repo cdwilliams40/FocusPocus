@@ -1,5 +1,6 @@
 package com.infinicada.focuspocus.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +26,8 @@ import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -44,7 +45,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -64,10 +64,16 @@ import com.infinicada.focuspocus.ui.components.TrialRow
 import com.infinicada.focuspocus.ui.components.AppIcon
 import com.infinicada.focuspocus.ui.components.GlassCard
 import com.infinicada.focuspocus.ui.components.ManaChip
+import com.infinicada.focuspocus.ui.components.PactMinuteChips
+import com.infinicada.focuspocus.ui.components.PauseRing
+import com.infinicada.focuspocus.ui.components.WellGauge
 import com.infinicada.focuspocus.ui.components.SectionHeader
 import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
 import kotlinx.coroutines.delay
+
+/** The anti-reflex pause before a pact can be chosen, as on the overlay. */
+private const val PACT_PAUSE_SECONDS = 3
 
 /** Tiles per row in the "Request time" app grid. */
 private const val REQUEST_GRID_COLUMNS = 4
@@ -356,7 +362,7 @@ private fun SessionBanner(
             .clickable(onClick = onClick),
         contentPadding = PaddingValues(16.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.Top) {
             Icon(
                 imageVector = if (isOnBreak) Icons.Filled.Coffee else Icons.Filled.AutoFixHigh,
                 contentDescription = null,
@@ -370,20 +376,17 @@ private fun SessionBanner(
                     style = MaterialTheme.typography.titleMedium,
                     color = accent
                 )
-                val detail = when {
-                    isOnBreak -> stringResource(
-                        R.string.home_session_banner_time_left, formatClock(breakTimeRemaining)
+                // The countdown is the point of the banner, so it gets the
+                // big serif figure; the session's name sits under it.
+                val clockSeconds = if (isOnBreak) breakTimeRemaining else sessionTimeRemaining
+                if (clockSeconds > 0) {
+                    Text(
+                        text = formatClock(clockSeconds),
+                        style = MaterialTheme.typography.displaySmall,
+                        color = accent
                     )
-                    sessionTimeRemaining > 0 && sessionLabel.isNotEmpty() -> stringResource(
-                        R.string.home_session_banner_detail,
-                        sessionLabel,
-                        formatClock(sessionTimeRemaining)
-                    )
-                    sessionTimeRemaining > 0 -> stringResource(
-                        R.string.home_session_banner_time_left, formatClock(sessionTimeRemaining)
-                    )
-                    else -> sessionLabel
                 }
+                val detail = if (isOnBreak) "" else sessionLabel
                 if (detail.isNotEmpty()) {
                     Text(
                         text = detail,
@@ -442,22 +445,14 @@ private fun WellPanel(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.well_level_value, minutes, well.capacityMinutes),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.tertiary
-            )
         }
-        LinearProgressIndicator(
-            progress = { (levelMillis.toFloat() / capacityMillis).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.tertiary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            strokeCap = StrokeCap.Round
+        Spacer(modifier = Modifier.height(12.dp))
+        WellGauge(
+            minutes = minutes,
+            capacityMinutes = well.capacityMinutes,
+            fraction = levelMillis.toFloat() / capacityMillis
         )
+        Spacer(modifier = Modifier.height(10.dp))
         val pauseReason = well.refillPauseReasonAt(nowMillis)
         Text(
             text = when {
@@ -487,7 +482,13 @@ private fun WellPanel(
         )
         if (progressionEnabled) {
             Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = { showChannelDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            // Gold, like mana itself: pouring is the one thing this card sells.
+            OutlinedButton(
+                onClick = { showChannelDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
+            ) {
                 Text(stringResource(R.string.well_channel_cta, Perk.WELL_CHANNEL_GRANT, channelCost))
             }
         }
@@ -723,7 +724,7 @@ private fun PactRequestDialog(
     onRequest: (minutes: Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var remainingSeconds by remember { mutableIntStateOf(3) }
+    var remainingSeconds by remember { mutableIntStateOf(PACT_PAUSE_SECONDS) }
     val countdownDone = remainingSeconds <= 0
     // Too little in the Well for even the smallest choice: nothing to grant.
     val wellDry = choicesMinutes.isEmpty()
@@ -780,25 +781,20 @@ private fun PactRequestDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (!countdownDone) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(R.string.overlay_pact_wait, remainingSeconds),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                     Spacer(modifier = Modifier.height(12.dp))
-                    choicesMinutes.forEach { minutes ->
-                        OutlinedButton(
-                            onClick = { onRequest(minutes) },
-                            enabled = countdownDone,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(pluralStringResource(R.plurals.overlay_pact_choice_minutes, minutes, minutes))
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
+                    if (!countdownDone) {
+                        PauseRing(
+                            remainingSeconds = remainingSeconds,
+                            totalSeconds = PACT_PAUSE_SECONDS,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
+                    PactMinuteChips(
+                        choicesMinutes = choicesMinutes,
+                        enabled = countdownDone,
+                        onChoose = onRequest
+                    )
                 }
             }
         },

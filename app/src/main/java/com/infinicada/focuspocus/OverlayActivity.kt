@@ -64,6 +64,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.infinicada.focuspocus.ui.components.ArcaneBackground
 import com.infinicada.focuspocus.ui.components.GlassCard
+import com.infinicada.focuspocus.ui.components.GlowBar
+import com.infinicada.focuspocus.ui.components.PactMinuteChips
+import com.infinicada.focuspocus.ui.components.PauseRing
 import com.infinicada.focuspocus.ui.formatDuration
 import com.infinicada.focuspocus.ui.theme.FocusPocusTheme
 import kotlinx.coroutines.Dispatchers
@@ -566,10 +569,13 @@ fun PactOfferScreen(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // The app being asked for is the subject of this screen,
+                    // so it gets the headline.
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = appName,
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -625,7 +631,14 @@ fun PactOfferScreen(
                     // The price, right where it is paid: these minutes come
                     // out of the pool every Well app shares.
                     WellStatusLine(wellMinutes, wellCapacityMinutes)
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    GlowBar(
+                        fraction = if (wellCapacityMinutes > 0) {
+                            wellMinutes.toFloat() / wellCapacityMinutes
+                        } else 0f,
+                        height = 6.dp
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Optional 1-tap intention chips usable right during the 3s pause.
                     Text(
@@ -660,28 +673,15 @@ fun PactOfferScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (!countdownDone) {
-                        Text(
-                            text = stringResource(R.string.overlay_pact_wait, remainingSeconds),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        PauseRing(remainingSeconds = remainingSeconds, totalSeconds = delaySeconds)
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
 
-                    choicesMinutes.forEach { minutes ->
-                        OutlinedButton(
-                            onClick = { onPactChosen(minutes, selectedIntention) },
-                            enabled = countdownDone,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                androidx.compose.ui.res.pluralStringResource(
-                                    R.plurals.overlay_pact_choice_minutes, minutes, minutes
-                                )
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                    }
+                    PactMinuteChips(
+                        choicesMinutes = choicesMinutes,
+                        enabled = countdownDone,
+                        onChoose = { minutes -> onPactChosen(minutes, selectedIntention) }
+                    )
 
                     Spacer(modifier = Modifier.height(8.dp))
                     TextButton(
