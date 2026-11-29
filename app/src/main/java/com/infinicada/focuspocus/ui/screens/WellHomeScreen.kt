@@ -782,14 +782,12 @@ private fun PactRequestDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    if (!countdownDone) {
-                        PauseRing(
-                            remainingSeconds = remainingSeconds,
-                            totalSeconds = PACT_PAUSE_SECONDS,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
+                    PauseRing(
+                        remainingSeconds = remainingSeconds,
+                        totalSeconds = PACT_PAUSE_SECONDS,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
                     PactMinuteChips(
                         choicesMinutes = choicesMinutes,
                         enabled = countdownDone,

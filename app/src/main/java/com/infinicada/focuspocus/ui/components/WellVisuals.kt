@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
@@ -119,7 +122,9 @@ fun GlowBar(
 
 /**
  * The anti-reflex pause as a draining ring with the seconds left in the
- * middle. Announced with the same words the old text line used.
+ * middle. Announced with the same words the old text line used. It stays
+ * in place once the pause is over (showing a check), so the choices below
+ * don't jump up under the thumb at the moment they become tappable.
  */
 @Composable
 fun PauseRing(
@@ -132,12 +137,13 @@ fun PauseRing(
     val track = scheme.surfaceContainerHighest
     val arc = scheme.primary
     val fraction = if (totalSeconds > 0) remainingSeconds.toFloat() / totalSeconds else 0f
+    val done = remainingSeconds <= 0
     val description = stringResource(R.string.overlay_pact_wait, remainingSeconds)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .clearAndSetSemantics { contentDescription = description }
+            .clearAndSetSemantics { if (!done) contentDescription = description }
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = 5.dp.toPx()
@@ -162,12 +168,21 @@ fun PauseRing(
                 style = Stroke(width = stroke, cap = StrokeCap.Round)
             )
         }
-        Text(
-            text = remainingSeconds.coerceAtLeast(0).toString(),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = scheme.primary
-        )
+        if (done) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                tint = scheme.primary,
+                modifier = Modifier.size(size / 2)
+            )
+        } else {
+            Text(
+                text = remainingSeconds.toString(),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = scheme.primary
+            )
+        }
     }
 }
 

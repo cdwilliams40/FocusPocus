@@ -672,10 +672,8 @@ fun PactOfferScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    if (!countdownDone) {
-                        PauseRing(remainingSeconds = remainingSeconds, totalSeconds = delaySeconds)
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
+                    PauseRing(remainingSeconds = remainingSeconds, totalSeconds = delaySeconds)
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     PactMinuteChips(
                         choicesMinutes = choicesMinutes,
