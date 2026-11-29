@@ -23,7 +23,7 @@ A mystical focus app for Android built on three ideas: your most distracting app
 - **Rituals**: scheduled sessions for set days and times, with an exact-alarm backstop so they start and end on time; a ritual can require its **talisman** to end
 - **Talismans**: NFC tags. Each has its own setup (enchantments, length, breaks). Tap to start its session; tap again to end it. By default **only that talisman can end its session**
 - **Talisman lock**: optionally block Settings apps during a session
-- Live countdown notification, Do Not Disturb while focusing, silenced notifications from blocked apps, a hidden stop button option, and a rare emergency stop
+- Live countdown notification, Do Not Disturb while focusing, a hidden stop button option, and a rare emergency stop
 
 ### Mana
 Every number lives in one place (`ManaRules.kt`) and the app shows the same rules on the Mana page:
@@ -104,7 +104,6 @@ Focus Pocus requires the following permissions:
 | **Usage Stats** | Count time in productive apps (mana) and show screen time in Insights |
 | **NFC** | Read NFC tags for talisman features |
 | **Notifications** | Show notifications for scheduled rituals and breaks, plus the live countdown while a session is active |
-| **Notification Access** | Silence notifications from blocked apps during focus sessions |
 | **Do Not Disturb Access** | Mute notifications during focus sessions |
 | **Device Owner** (optional) | Suspend blocked apps system-wide and block uninstall in Warden Mode |
 
@@ -123,7 +122,7 @@ cd FocusPocus
 
 ## Setup
 
-On first launch, a guided onboarding flow puts your first apps behind the Mana Well and walks you through the permissions (accessibility, notification access, usage access, and optional analytics). You then land on the Well tab. From there:
+On first launch, a guided onboarding flow puts your first apps behind the Mana Well and walks you through the permissions (accessibility, Do Not Disturb access, usage access, and optional analytics). You then land on the Well tab. From there:
 
 1. **Create an Enchantment** in the Spellbook (the Focus tab offers this when you have none), then cast a session from the Focus tab.
 2. **Schedule a Ritual** for sessions that should start on their own, and **bind a Talisman** if you want an NFC tag to end it — or to start and end its own session.

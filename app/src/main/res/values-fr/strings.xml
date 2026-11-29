@@ -226,9 +226,9 @@
     <string name="settings_hide_stop_button_desc">Masque le bouton Dissiper pendant les sessions de concentration minutées</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_mute_during_focus">Muet pendant la concentration</string>
-    <string name="settings_mute_desc">Désactiver les notifications pendant la concentration</string>
-    <string name="settings_grant_notification">Accorder l\'accès aux notifications</string>
-    <string name="settings_notification_required">Requis pour désactiver les notifications pendant les sessions de concentration</string>
+    <string name="settings_mute_desc">Activer Ne pas déranger pendant la concentration</string>
+    <string name="settings_grant_notification">Accorder l\'accès à Ne pas déranger</string>
+    <string name="settings_notification_required">Requis pour activer Ne pas déranger pendant les sessions de concentration</string>
     <string name="settings_security">Sécurité</string>
     <string name="settings_talisman_lock">Mode verrouillage par talisman</string>
     <string name="settings_talisman_lock_desc">Exiger un talisman NFC lié pour arrêter les sessions et bloquer les Paramètres pendant la concentration</string>
@@ -292,10 +292,10 @@
     <string name="onboarding_pact_desc">Choisissez les applis qui dévorent votre attention. Elles resteront fermées — en ouvrir une vous demande de combien de temps vous avez vraiment besoin, et les minutes sont puisées dans le Puits de mana.</string>
     <string name="onboarding_pact_pick">Choisir les applis du Puits (%d sélectionnées)</string>
     <string name="onboarding_pact_defaults_note">Chaque pacte puise dans le Puits de mana : choisissez de 2 à 30 minutes en ouvrant l\'appli. Modifiez la liste à tout moment dans l\'onglet Puits.</string>
-    <string name="onboarding_notification_title">Accès aux notifications</string>
-    <string name="onboarding_notification_desc">Accordez l\'accès aux notifications pour bloquer les notifications des applications distrayantes et activer le mode Ne pas déranger pendant la concentration.</string>
-    <string name="onboarding_notification_granted">Accès aux notifications accordé</string>
-    <string name="onboarding_grant_notification">Accorder l\'accès aux notifications</string>
+    <string name="onboarding_notification_title">Accès à Ne pas déranger</string>
+    <string name="onboarding_notification_desc">Accordez l\'accès à Ne pas déranger pour que les sessions de concentration puissent faire taire les notifications.</string>
+    <string name="onboarding_notification_granted">Accès à Ne pas déranger accordé</string>
+    <string name="onboarding_grant_notification">Accorder l\'accès à Ne pas déranger</string>
     <string name="onboarding_usage_title">Statistiques d\'utilisation</string>
     <string name="onboarding_usage_desc">Accordez l\'accès aux données d\'utilisation pour que les applis productives rapportent du mana et que les Statistiques montrent votre temps d\'écran.</string>
     <string name="onboarding_usage_granted">Accès à l\'utilisation accordé</string>
