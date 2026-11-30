@@ -95,8 +95,6 @@
         <item quantity="one">Today: %d open</item>
         <item quantity="other">Today: %d opens</item>
     </plurals>
-    <string name="home_session_banner_detail">%1$s · %2$s left</string>
-    <string name="home_session_banner_time_left">%1$s left</string>
     <string name="home_session_banner_hint">Tap to manage on the Focus tab</string>
     <string name="home_guard_pact_left">Pact active — %1$s left</string>
     <string name="pacts_request_time">Request time</string>
@@ -108,8 +106,10 @@
     <!-- Mana Well: one slowly refilling pool of time shared by pact apps -->
     <string name="well_title">Mana Well</string>
     <string name="well_subtitle">shared time for your Well apps</string>
-    <string name="well_level_value">%1$d / %2$d min</string>
     <string name="well_level_line">Mana Well: %1$d of %2$d min</string>
+    <string name="well_gauge_minutes">min</string>
+    <string name="well_gauge_capacity">of %1$d</string>
+    <string name="pact_minutes_label">minutes</string>
     <string name="well_full">Full</string>
     <string name="well_refill_line">+1 min every %1$d min · full in %2$s</string>
     <string name="well_refill_off">Refills only when you channel mana into it</string>

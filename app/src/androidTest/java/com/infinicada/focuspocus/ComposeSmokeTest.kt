@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -88,7 +89,6 @@ class ComposeSmokeTest {
                     choicesMinutes = listOf(5, 15),
                     todayOpens = 4,
                     alternativeName = "Books",
-                    progressionEnabled = true,
                     wellMinutes = 20,
                     wellCapacityMinutes = 30,
                     onOpenAlternative = {},
@@ -101,9 +101,10 @@ class ComposeSmokeTest {
             }
         }
 
-        // Pact buttons stay disabled during the 3-second pause.
+        // Minute chips show only the number; they are found by their spoken
+        // label, and stay disabled during the 3-second pause.
         val fiveMinLabel = context.resources.getQuantityString(R.plurals.overlay_pact_choice_minutes, 5, 5)
-        composeRule.onNodeWithText(fiveMinLabel).assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription(fiveMinLabel).assertIsNotEnabled()
 
         // Optional intention chip is selectable during the pause.
         val quickReplyLabel = context.getString(R.string.pact_intention_quick_reply)
@@ -113,7 +114,7 @@ class ComposeSmokeTest {
         composeRule.mainClock.advanceTimeBy(3_500L)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(fiveMinLabel).assertIsEnabled().performClick()
+        composeRule.onNodeWithContentDescription(fiveMinLabel).assertIsEnabled().performClick()
         assertEquals(5, chosenMinutes)
         assertEquals(PactIntention.QUICK_REPLY, chosenIntention)
 

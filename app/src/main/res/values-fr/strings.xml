@@ -97,8 +97,6 @@
         <item quantity="many">Aujourd\'hui : %d ouvertures</item>
         <item quantity="other">Aujourd\'hui : %d ouvertures</item>
     </plurals>
-    <string name="home_session_banner_detail">%1$s · %2$s restantes</string>
-    <string name="home_session_banner_time_left">%1$s restantes</string>
     <string name="home_session_banner_hint">Touchez pour gérer dans l\'onglet Concentration</string>
     <string name="home_guard_pact_left">Pacte en cours — %1$s restantes</string>
     <string name="pacts_request_time">Demander du temps</string>
@@ -110,8 +108,10 @@
     <!-- Puits de mana : une réserve de temps commune aux applis sous pacte, qui se remplit lentement -->
     <string name="well_title">Puits de mana</string>
     <string name="well_subtitle">temps partagé par vos applis du Puits</string>
-    <string name="well_level_value">%1$d / %2$d min</string>
     <string name="well_level_line">Puits de mana : %1$d min sur %2$d</string>
+    <string name="well_gauge_minutes">min</string>
+    <string name="well_gauge_capacity">sur %1$d</string>
+    <string name="pact_minutes_label">minutes</string>
     <string name="well_full">Plein</string>
     <string name="well_refill_line">+1 min toutes les %1$d min · plein dans %2$s</string>
     <string name="well_refill_off">Ne se remplit que lorsque vous y canalisez du mana</string>
