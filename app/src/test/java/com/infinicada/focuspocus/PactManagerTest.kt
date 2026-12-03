@@ -187,10 +187,10 @@ class PactManagerTest {
     @Test
     fun `each app gets its own cooldown`() {
         manager.grantAllowance(pkg, 30, t0)
-        manager.grantAllowance(other, 2, t0 + 25 * min)
+        manager.grantAllowance(other, 2, t0 + 28 * min)
         manager.takeLapsedAllowances(t0 + 30 * min)
         assertEquals(t0 + 60 * min, manager.cooldownUntil(pkg, t0 + 30 * min))
-        assertEquals(t0 + 31 * min, manager.cooldownUntil(other, t0 + 30 * min))
+        assertEquals(t0 + 32 * min, manager.cooldownUntil(other, t0 + 30 * min))
     }
 
     @Test
