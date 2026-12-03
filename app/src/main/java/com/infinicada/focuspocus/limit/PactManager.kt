@@ -9,8 +9,9 @@ import com.infinicada.focuspocus.PrefsHelper
 import kotlinx.serialization.encodeToString
 
 /**
- * Running pacts, and the Well's cooldown: when a pact ends — run out or ended
- * early — no new pact can be made for as long as that pact was in use.
+ * Running pacts, and each app's cooldown: when a pact ends — run out or ended
+ * early — no new pact can be made for that app for as long as the pact was
+ * in use. Other Well apps are unaffected.
  */
 class PactManager(
     private val prefs: SharedPreferences
@@ -18,15 +19,20 @@ class PactManager(
     private val tag = "PactManager"
 
     /**
-     * When the Well's cooldown ends (epoch millis), or null when no cooldown
-     * is running at [now]. Until then no pact may be granted.
+     * When [packageName]'s cooldown ends (epoch millis), or null when it
+     * isn't cooling down at [now]. Until then no pact may be granted for it.
      */
-    fun cooldownUntil(now: Long = System.currentTimeMillis()): Long? {
-        val until = prefs.getLong(Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS, 0L)
+    fun cooldownUntil(packageName: String, now: Long = System.currentTimeMillis()): Long? {
+        val until = loadCooldowns()[packageName] ?: return null
         return if (until > now) until else null
     }
 
-    fun isCoolingDown(now: Long = System.currentTimeMillis()): Boolean = cooldownUntil(now) != null
+    fun isCoolingDown(packageName: String, now: Long = System.currentTimeMillis()): Boolean =
+        cooldownUntil(packageName, now) != null
+
+    /** Every app still cooling down at [now]: package -> epoch millis it ends. */
+    fun activeCooldowns(now: Long = System.currentTimeMillis()): Map<String, Long> =
+        loadCooldowns().filterValues { it > now }
 
     fun grantAllowance(packageName: String, minutes: Int, now: Long = System.currentTimeMillis()) =
         grantAllowances(setOf(packageName), minutes, now)
@@ -127,32 +133,39 @@ class PactManager(
 
     /**
      * Ends the bookkeeping for [ended] (package -> allowance expiry) and
-     * starts the cooldown: each pact stopped at its expiry or at [now],
-     * whichever came first, and the Well rests from then for as long as the
-     * pact was in use. The cooldown only ever grows. A pact with no recorded
-     * start (granted before cooldowns existed) adds none. Call under [lock].
+     * starts each app's cooldown: its pact stopped at its expiry or at
+     * [now], whichever came first, and the app rests from then for as long
+     * as the pact was in use. A cooldown only ever grows. A pact with no
+     * recorded start (granted before cooldowns existed) adds none. Cooldowns
+     * already over are dropped here. Call under [lock].
      */
     private fun endPacts(ended: Map<String, Long>, now: Long) {
         if (ended.isEmpty()) return
         val starts = loadStarts()
-        var until = prefs.getLong(Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS, 0L)
+        val cooldowns = loadCooldowns().filterValues { it > now }.toMutableMap()
         for ((pkg, expiry) in ended) {
             val start = starts[pkg] ?: continue
             val stoppedAt = minOf(expiry, now)
             val used = (stoppedAt - start).coerceAtLeast(0L)
-            until = maxOf(until, stoppedAt + used)
+            val until = stoppedAt + used
+            if (until > now) cooldowns[pkg] = maxOf(cooldowns[pkg] ?: 0L, until)
         }
         saveStarts(starts - ended.keys)
-        prefs.edit { putLong(Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS, until) }
+        saveMap(Constants.PrefsKeys.PACT_COOLDOWNS, cooldowns)
     }
+
+    private fun loadCooldowns(): Map<String, Long> =
+        PrefsHelper.load<Map<String, Long>>(prefs, Constants.PrefsKeys.PACT_COOLDOWNS) ?: emptyMap()
 
     private fun loadStarts(): Map<String, Long> =
         PrefsHelper.load<Map<String, Long>>(prefs, Constants.PrefsKeys.PACT_STARTS) ?: emptyMap()
 
-    private fun saveStarts(starts: Map<String, Long>) {
+    private fun saveStarts(starts: Map<String, Long>) = saveMap(Constants.PrefsKeys.PACT_STARTS, starts)
+
+    private fun saveMap(key: String, map: Map<String, Long>) {
         prefs.edit {
-            if (starts.isEmpty()) remove(Constants.PrefsKeys.PACT_STARTS)
-            else putString(Constants.PrefsKeys.PACT_STARTS, AppJson.json.encodeToString(starts))
+            if (map.isEmpty()) remove(key)
+            else putString(key, AppJson.json.encodeToString(map))
         }
     }
 

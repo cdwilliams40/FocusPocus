@@ -110,9 +110,9 @@ fun WellHomeScreen(
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
     onBlockedBySession: (appName: String) -> Unit = {},
-    /** When the Well's post-pact rest ends (epoch millis); null when it isn't resting. */
-    cooldownUntil: Long? = null,
-    onCoolingDown: (remainingMillis: Long) -> Unit = {}
+    /** Apps resting after a pact: package -> epoch millis their cooldown ends. */
+    cooldowns: Map<String, Long> = emptyMap(),
+    onCoolingDown: (appName: String, remainingMillis: Long) -> Unit = { _, _ -> }
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -190,7 +190,6 @@ fun WellHomeScreen(
             WellPanel(
                 well = well,
                 nowMillis = wellNow,
-                cooldownUntil = cooldownUntil,
                 progressionEnabled = progressionEnabled,
                 manaBalance = manaBalance,
                 channelCost = wellChannelCost,
@@ -226,12 +225,14 @@ fun WellHomeScreen(
                     packages = requestable,
                     names = names,
                     blockedPackages = sessionBlockedPackages,
+                    cooldowns = cooldowns,
+                    nowMillis = wellNow,
                     onClick = {
                         // A pact for an app the session blocks would be paid
                         // for and then blocked anyway.
-                        val coolingFor = cooldownUntil?.let { until -> until - wellNow }
+                        val coolingFor = cooldowns[it]?.let { until -> until - wellNow }
                         if (it in sessionBlockedPackages) onBlockedBySession(names[it] ?: it)
-                        else if (coolingFor != null && coolingFor > 0L) onCoolingDown(coolingFor)
+                        else if (coolingFor != null && coolingFor > 0L) onCoolingDown(names[it] ?: it, coolingFor)
                         else requestTarget = it
                     }
                 )
@@ -420,7 +421,6 @@ private fun SessionBanner(
 private fun WellPanel(
     well: WellSnapshot,
     nowMillis: Long,
-    cooldownUntil: Long?,
     progressionEnabled: Boolean,
     manaBalance: Long,
     channelCost: Long,
@@ -492,16 +492,6 @@ private fun WellPanel(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (cooldownUntil != null && cooldownUntil > nowMillis) {
-            Text(
-                stringResource(
-                    R.string.well_cooldown_line,
-                    formatDuration(WellMath.wholeMinutesCeil(cooldownUntil - nowMillis))
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.tertiary
-            )
-        }
         if (progressionEnabled) {
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = { showChannelDialog = true }, modifier = Modifier.fillMaxWidth()) {
@@ -627,6 +617,9 @@ private fun RequestTimePanel(
     names: Map<String, String>,
     /** Shown dimmed: the running focus session blocks these. */
     blockedPackages: Set<String>,
+    /** Apps resting after a pact (package -> end millis): dimmed, with the wait shown. */
+    cooldowns: Map<String, Long>,
+    nowMillis: Long,
     onClick: (String) -> Unit
 ) {
     GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
@@ -640,6 +633,7 @@ private fun RequestTimePanel(
             if (index > 0) Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 rowPackages.forEach { pkg ->
+                    val coolingFor = cooldowns[pkg]?.let { it - nowMillis }?.takeIf { it > 0L }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
@@ -649,7 +643,7 @@ private fun RequestTimePanel(
                                 onClick = { onClick(pkg) },
                                 onClickLabel = stringResource(R.string.pacts_request_time)
                             )
-                            .alpha(if (pkg in blockedPackages) 0.38f else 1f)
+                            .alpha(if (pkg in blockedPackages || coolingFor != null) 0.38f else 1f)
                             .padding(horizontal = 4.dp, vertical = 8.dp)
                     ) {
                         AppIcon(packageName = pkg, contentDescription = null, modifier = Modifier.size(48.dp))
@@ -661,6 +655,18 @@ private fun RequestTimePanel(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        if (coolingFor != null) {
+                            Text(
+                                text = stringResource(
+                                    R.string.home_request_cooldown,
+                                    formatDuration(WellMath.wholeMinutesCeil(coolingFor))
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
                 // Pad partial rows so tiles keep the same width as full rows.

@@ -85,7 +85,7 @@ fun WellTabRoute(
         var openStats by remember { mutableStateOf(emptyMap<String, AppOpenStats>()) }
         var homeNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var homeWell by remember { mutableStateOf(spellbookVM.getWellSnapshot()) }
-        var homeCooldownUntil by remember { mutableStateOf(spellbookVM.getWellCooldownUntil()) }
+        var cooldowns by remember { mutableStateOf(spellbookVM.getPactCooldowns()) }
         var sessionBlocked by remember { mutableStateOf(emptySet<String>()) }
 
         LaunchedEffect(focusMode, isOnBreak, activeBlockerNames, wellApps) {
@@ -104,12 +104,12 @@ fun WellTabRoute(
             activePacts = snapshot.first.first
             openStats = snapshot.first.second
             homeWell = snapshot.first.third
-            homeCooldownUntil = spellbookVM.getWellCooldownUntil()
+            cooldowns = spellbookVM.getPactCooldowns()
             homeNow = System.currentTimeMillis()
             if (snapshot.second > 0) progressionVM.refresh()
         }
-        LaunchedEffect(activePacts, pendingRemovals, homeCooldownUntil) {
-            val expiries = activePacts.values + pendingRemovals.values + listOfNotNull(homeCooldownUntil)
+        LaunchedEffect(activePacts, pendingRemovals, cooldowns) {
+            val expiries = activePacts.values + pendingRemovals.values + cooldowns.values
             while (true) {
                 val now = System.currentTimeMillis()
                 val nextRefresh = minOf(
@@ -170,12 +170,13 @@ fun WellTabRoute(
                 spellbookVM.requestPactTime(pkg, minutes)
             },
             sessionBlockedPackages = sessionBlocked,
-            cooldownUntil = homeCooldownUntil,
-            onCoolingDown = { remaining ->
+            cooldowns = cooldowns,
+            onCoolingDown = { appName, remaining ->
                 Toast.makeText(
                     context,
                     resources.getString(
                         R.string.well_cooldown_toast,
+                        appName,
                         formatDuration(WellMath.wholeMinutesCeil(remaining))
                     ),
                     Toast.LENGTH_SHORT

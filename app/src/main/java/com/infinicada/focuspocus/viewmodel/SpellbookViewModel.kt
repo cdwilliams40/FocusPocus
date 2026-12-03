@@ -59,8 +59,8 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun getWellSnapshot(): WellSnapshot = ManaWell.snapshot(appPrefs)
 
-    /** When the Well's post-pact rest ends (epoch millis), or null when it isn't resting. */
-    fun getWellCooldownUntil(): Long? = pactManager.cooldownUntil()
+    /** Apps resting after a pact: package -> epoch millis their cooldown ends. */
+    fun getPactCooldowns(): Map<String, Long> = pactManager.activeCooldowns()
 
     fun creditProductive(): Long =
         com.infinicada.focuspocus.ProductiveApps.creditToday(getApplication(), appPrefs).manaEarned
@@ -162,12 +162,13 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
         }
         val now = System.currentTimeMillis()
         pactManager.takeLapsedAllowance(packageName, now)
-        // After a pact the Well rests for as long as that pact was used.
-        pactManager.cooldownUntil(now)?.let { until ->
+        // After a pact the app rests for as long as that pact was used.
+        pactManager.cooldownUntil(packageName, now)?.let { until ->
             Toast.makeText(
                 getApplication(),
                 getApplication<Application>().getString(
                     R.string.well_cooldown_toast,
+                    AppUtils.getAppName(getApplication(), packageName),
                     com.infinicada.focuspocus.ui.formatDuration(WellMath.wholeMinutesCeil(until - now))
                 ),
                 Toast.LENGTH_LONG

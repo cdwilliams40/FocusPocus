@@ -165,7 +165,7 @@ class BackupCodecTest {
             // pact or skip a queued removal's delay
             Constants.PrefsKeys.PACT_ALLOWANCES,
             Constants.PrefsKeys.PACT_STARTS,
-            Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS,
+            Constants.PrefsKeys.PACT_COOLDOWNS,
             Constants.PrefsKeys.WELL_APP_REMOVALS,
             // The Mana Well's pool, today's draws and any queued loosening —
             // a restore must neither refill the Well nor skip its cooling-off
