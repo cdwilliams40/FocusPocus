@@ -358,7 +358,7 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     getString(
                         R.string.well_cooldown_toast,
                         AppUtils.getAppName(this@OverlayActivity, packageName),
-                        formatDuration(WellMath.wholeMinutesCeil(cooldownUntil - now))
+                        formatDuration(resources, WellMath.wholeMinutesCeil(cooldownUntil - now))
                     )
                 } else {
                     getString(R.string.well_draw_refused_toast)

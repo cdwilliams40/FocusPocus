@@ -177,7 +177,7 @@ fun WellTabRoute(
                     resources.getString(
                         R.string.well_cooldown_toast,
                         appName,
-                        formatDuration(WellMath.wholeMinutesCeil(remaining))
+                        formatDuration(resources, WellMath.wholeMinutesCeil(remaining))
                     ),
                     Toast.LENGTH_SHORT
                 ).show()

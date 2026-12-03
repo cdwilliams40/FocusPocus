@@ -169,7 +169,10 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
                 getApplication<Application>().getString(
                     R.string.well_cooldown_toast,
                     AppUtils.getAppName(getApplication(), packageName),
-                    com.infinicada.focuspocus.ui.formatDuration(WellMath.wholeMinutesCeil(until - now))
+                    com.infinicada.focuspocus.ui.formatDuration(
+                        getApplication<Application>().resources,
+                        WellMath.wholeMinutesCeil(until - now)
+                    )
                 ),
                 Toast.LENGTH_LONG
             ).show()
