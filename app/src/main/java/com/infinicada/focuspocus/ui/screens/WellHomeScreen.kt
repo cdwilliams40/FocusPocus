@@ -109,7 +109,10 @@ fun WellHomeScreen(
     onClaimTrial: (Trial) -> Unit = {},
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
-    onBlockedBySession: (appName: String) -> Unit = {}
+    onBlockedBySession: (appName: String) -> Unit = {},
+    /** When the Well's post-pact rest ends (epoch millis); null when it isn't resting. */
+    cooldownUntil: Long? = null,
+    onCoolingDown: (remainingMillis: Long) -> Unit = {}
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -187,6 +190,7 @@ fun WellHomeScreen(
             WellPanel(
                 well = well,
                 nowMillis = wellNow,
+                cooldownUntil = cooldownUntil,
                 progressionEnabled = progressionEnabled,
                 manaBalance = manaBalance,
                 channelCost = wellChannelCost,
@@ -225,7 +229,9 @@ fun WellHomeScreen(
                     onClick = {
                         // A pact for an app the session blocks would be paid
                         // for and then blocked anyway.
+                        val coolingFor = cooldownUntil?.let { until -> until - wellNow }
                         if (it in sessionBlockedPackages) onBlockedBySession(names[it] ?: it)
+                        else if (coolingFor != null && coolingFor > 0L) onCoolingDown(coolingFor)
                         else requestTarget = it
                     }
                 )
@@ -414,6 +420,7 @@ private fun SessionBanner(
 private fun WellPanel(
     well: WellSnapshot,
     nowMillis: Long,
+    cooldownUntil: Long?,
     progressionEnabled: Boolean,
     manaBalance: Long,
     channelCost: Long,
@@ -485,6 +492,16 @@ private fun WellPanel(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (cooldownUntil != null && cooldownUntil > nowMillis) {
+            Text(
+                stringResource(
+                    R.string.well_cooldown_line,
+                    formatDuration(WellMath.wholeMinutesCeil(cooldownUntil - nowMillis))
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary
+            )
+        }
         if (progressionEnabled) {
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = { showChannelDialog = true }, modifier = Modifier.fillMaxWidth()) {

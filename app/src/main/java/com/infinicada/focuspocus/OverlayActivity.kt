@@ -214,10 +214,13 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             val well = ManaWell.snapshot(prefs, now)
             val wellMinutes = well.availableMinutesAt(now)
             val todayOpens = intent.getIntExtra("pactTodayOpens", 0)
-            val choices = WellMath.limitChoices(WellApps.PACT_CHOICES, wellMinutes)
+            // After a pact the Well rests for as long as that pact was used.
+            val cooldownMillis = PactManager(prefs).cooldownUntil(now)?.let { it - now }
+            val choices = if (cooldownMillis != null) emptyList<Int>()
+                else WellMath.limitChoices(WellApps.PACT_CHOICES, wellMinutes)
             // Too dry for a pact: note it, and offer a pour when mana can buy
             // one and the Well has room for it.
-            val pourCost: Long? = if (choices.isEmpty()) {
+            val pourCost: Long? = if (choices.isEmpty() && cooldownMillis == null) {
                 if (newBlock) ManaWell.recordDry(prefs)
                 val cost = Progression.wellChannelCost(prefs)
                 val hasRoom = well.levelMillisAt(now) + ManaRules.POUR_MINUTES * WellMath.MINUTE_MS <=
@@ -235,6 +238,7 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                             well = well,
                             neededMinutes = WellApps.PACT_CHOICES.min(),
                             nowMillis = now,
+                            cooldownMillis = cooldownMillis,
                             alternativeName = if (alternativePackage != null) alternativeName else null,
                             substituteMana = substituteMana,
                             onOpenAlternative = {
@@ -319,6 +323,7 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         intention: PactIntention? = null
     ) =
         grantAndLaunch(packageName) { prefs, now ->
+            if (PactManager(prefs).isCoolingDown(now)) return@grantAndLaunch false
             if (!ManaWell.tryDraw(prefs, minutes, now, packageName = packageName, intention = intention)) {
                 return@grantAndLaunch false
             }
@@ -346,9 +351,18 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             if (granted) {
                 launchApp(packageName)
             } else {
-                Toast.makeText(
-                    this@OverlayActivity, R.string.well_draw_refused_toast, Toast.LENGTH_LONG
-                ).show()
+                val prefs = getSharedPreferences(Constants.PREFS_NAME, MODE_PRIVATE)
+                val now = System.currentTimeMillis()
+                val cooldownUntil = PactManager(prefs).cooldownUntil(now)
+                val message = if (cooldownUntil != null) {
+                    getString(
+                        R.string.well_cooldown_toast,
+                        formatDuration(WellMath.wholeMinutesCeil(cooldownUntil - now))
+                    )
+                } else {
+                    getString(R.string.well_draw_refused_toast)
+                }
+                Toast.makeText(this@OverlayActivity, message, Toast.LENGTH_LONG).show()
                 closeAndGoHome()
             }
         }
@@ -709,8 +723,8 @@ private fun WellStatusLine(wellMinutes: Int, wellCapacityMinutes: Int) {
 
 /**
  * Shown instead of a pact offer when the Mana Well can't pay for even the
- * smallest choice. There is nothing to grant, so there is no pause and no
- * friction to sit through: it says when the time will be back, offers the
+ * smallest choice, or while it rests after a pact ([cooldownMillis]). There
+ * is nothing to grant, so there is no pause and no friction to sit through: it says when the time will be back, offers the
  * pact's healthier substitute if it has one, and lets the user leave.
  */
 @Composable
@@ -720,6 +734,8 @@ fun WellDryScreen(
     /** The smallest allowance this pact would offer, in minutes. */
     neededMinutes: Int,
     nowMillis: Long,
+    /** Time left in the Well's post-pact rest, or null when it isn't resting. */
+    cooldownMillis: Long? = null,
     alternativeName: String? = null,
     /** What picking the substitute pays now; 0 hides the mana from its label. */
     substituteMana: Long = 0L,
@@ -771,7 +787,10 @@ fun WellDryScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = stringResource(R.string.overlay_well_dry_title),
+                        text = stringResource(
+                            if (cooldownMillis != null) R.string.overlay_well_cooldown_title
+                            else R.string.overlay_well_dry_title
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center
@@ -779,7 +798,11 @@ fun WellDryScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = stringResource(R.string.overlay_well_dry_body, appName),
+                        text = stringResource(
+                            if (cooldownMillis != null) R.string.overlay_well_cooldown_body
+                            else R.string.overlay_well_dry_body,
+                            appName
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
@@ -788,6 +811,10 @@ fun WellDryScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = when {
+                            cooldownMillis != null -> stringResource(
+                                R.string.overlay_well_cooldown_eta,
+                                formatDuration(WellMath.wholeMinutesCeil(cooldownMillis))
+                            )
                             pauseReason == RefillPauseReason.MORNING_FOCUS ->
                                 stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
                             pauseReason == RefillPauseReason.QUIET_HOURS ->

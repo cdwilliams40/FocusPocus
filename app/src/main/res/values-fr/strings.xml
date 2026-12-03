@@ -130,6 +130,11 @@
     <string name="overlay_well_dry_body">%s puise dans le temps que partagent vos applis du Puits, et il n\'en reste pas assez.</string>
     <string name="overlay_well_dry_eta">De quoi faire un pacte de %1$d minutes dans %2$s.</string>
     <string name="overlay_well_dry_no_refill">Le Puits ne se remplit que lorsque vous y canalisez du mana.</string>
+    <string name="overlay_well_cooldown_title">Le Puits de mana se repose</string>
+    <string name="overlay_well_cooldown_body">Après un pacte, le Puits se repose aussi longtemps que le pacte a été utilisé avant que %s puisse être rouvert.</string>
+    <string name="overlay_well_cooldown_eta">Les pactes reviennent dans %s.</string>
+    <string name="well_cooldown_toast">Le Puits de mana se repose — les pactes reviennent dans %s</string>
+    <string name="well_cooldown_line">Repos après votre dernier pacte · les pactes reviennent dans %s</string>
     <string name="settings_well_title">Puits de mana</string>
     <string name="settings_well_desc">Chaque pacte puise ses minutes dans un même puits qui se remplit lentement : passer à l\'appli suivante dépense le même temps. Quand le Puits est vide, les applis du Puits restent fermées jusqu\'à ce qu\'il se remplisse ou que vous y versiez du mana.</string>
     <string name="settings_well_capacity">Le Puits contient : %d min</string>

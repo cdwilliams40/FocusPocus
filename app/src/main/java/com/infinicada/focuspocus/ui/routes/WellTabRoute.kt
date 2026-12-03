@@ -18,8 +18,10 @@ import com.infinicada.focuspocus.DisplayTicks
 import com.infinicada.focuspocus.ProtectionHealth
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.AppOpenStats
+import com.infinicada.focuspocus.limit.WellMath
 import com.infinicada.focuspocus.model.Perk
 import com.infinicada.focuspocus.navigation.WellRoute
+import com.infinicada.focuspocus.ui.formatDuration
 import com.infinicada.focuspocus.ui.screens.WellAppsScreen
 import com.infinicada.focuspocus.ui.screens.WellHomeScreen
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
@@ -83,6 +85,7 @@ fun WellTabRoute(
         var openStats by remember { mutableStateOf(emptyMap<String, AppOpenStats>()) }
         var homeNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var homeWell by remember { mutableStateOf(spellbookVM.getWellSnapshot()) }
+        var homeCooldownUntil by remember { mutableStateOf(spellbookVM.getWellCooldownUntil()) }
         var sessionBlocked by remember { mutableStateOf(emptySet<String>()) }
 
         LaunchedEffect(focusMode, isOnBreak, activeBlockerNames, wellApps) {
@@ -101,11 +104,12 @@ fun WellTabRoute(
             activePacts = snapshot.first.first
             openStats = snapshot.first.second
             homeWell = snapshot.first.third
+            homeCooldownUntil = spellbookVM.getWellCooldownUntil()
             homeNow = System.currentTimeMillis()
             if (snapshot.second > 0) progressionVM.refresh()
         }
-        LaunchedEffect(activePacts, pendingRemovals) {
-            val expiries = activePacts.values + pendingRemovals.values
+        LaunchedEffect(activePacts, pendingRemovals, homeCooldownUntil) {
+            val expiries = activePacts.values + pendingRemovals.values + listOfNotNull(homeCooldownUntil)
             while (true) {
                 val now = System.currentTimeMillis()
                 val nextRefresh = minOf(
@@ -166,6 +170,17 @@ fun WellTabRoute(
                 spellbookVM.requestPactTime(pkg, minutes)
             },
             sessionBlockedPackages = sessionBlocked,
+            cooldownUntil = homeCooldownUntil,
+            onCoolingDown = { remaining ->
+                Toast.makeText(
+                    context,
+                    resources.getString(
+                        R.string.well_cooldown_toast,
+                        formatDuration(WellMath.wholeMinutesCeil(remaining))
+                    ),
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
             onBlockedBySession = { appName ->
                 Toast.makeText(
                     context,

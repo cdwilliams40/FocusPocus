@@ -8,10 +8,25 @@ import com.infinicada.focuspocus.Constants
 import com.infinicada.focuspocus.PrefsHelper
 import kotlinx.serialization.encodeToString
 
+/**
+ * Running pacts, and the Well's cooldown: when a pact ends — run out or ended
+ * early — no new pact can be made for as long as that pact was in use.
+ */
 class PactManager(
     private val prefs: SharedPreferences
 ) {
     private val tag = "PactManager"
+
+    /**
+     * When the Well's cooldown ends (epoch millis), or null when no cooldown
+     * is running at [now]. Until then no pact may be granted.
+     */
+    fun cooldownUntil(now: Long = System.currentTimeMillis()): Long? {
+        val until = prefs.getLong(Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS, 0L)
+        return if (until > now) until else null
+    }
+
+    fun isCoolingDown(now: Long = System.currentTimeMillis()): Boolean = cooldownUntil(now) != null
 
     fun grantAllowance(packageName: String, minutes: Int, now: Long = System.currentTimeMillis()) =
         grantAllowances(setOf(packageName), minutes, now)
@@ -24,7 +39,16 @@ class PactManager(
         if (packageNames.isEmpty()) return
         val expiry = now + minutes.toLong() * 60 * 1000
         synchronized(lock) {
-            saveAllowances(loadAllowances() + packageNames.associateWith { expiry })
+            val allowances = loadAllowances()
+            // A pact extended while still running keeps its first start, so
+            // the cooldown covers the whole stretch of use.
+            val starts = loadStarts()
+            val newStarts = packageNames.associateWith { pkg ->
+                val running = (allowances[pkg] ?: 0L) > now
+                starts[pkg]?.takeIf { running } ?: now
+            }
+            saveAllowances(allowances + packageNames.associateWith { expiry })
+            saveStarts(starts + newStarts)
         }
         Log.d(tag, "Pact granted for ${packageNames.size} app(s): ${minutes}m")
     }
@@ -43,6 +67,7 @@ class PactManager(
             val expiry = allowances[packageName] ?: return null
             if (expiry > now) return null
             saveAllowances(allowances - packageName)
+            endPacts(mapOf(packageName to expiry), now)
             Log.d(tag, "Pact lapsed for $packageName")
             return expiry
         }
@@ -54,6 +79,7 @@ class PactManager(
             val lapsed = allowances.filterValues { it <= now }
             if (lapsed.isEmpty()) return emptyMap()
             saveAllowances(allowances - lapsed.keys)
+            endPacts(lapsed, now)
             Log.d(tag, "Pact lapsed for ${lapsed.size} app(s)")
             return lapsed
         }
@@ -68,6 +94,7 @@ class PactManager(
             val remaining = allowances - packageNames
             if (remaining.size == allowances.size) return
             saveAllowances(remaining)
+            endPacts(allowances.filterKeys { it in packageNames }, System.currentTimeMillis())
             Log.d(tag, "Pact allowance revoked for ${allowances.size - remaining.size} app(s)")
         }
     }
@@ -82,6 +109,7 @@ class PactManager(
             val allowances = loadAllowances()
             if (allowances.isEmpty()) return emptyMap()
             saveAllowances(emptyMap())
+            endPacts(allowances, now)
             Log.d(tag, "Revoked all ${allowances.size} pact allowance(s)")
             return allowances.filterValues { it > now }
         }
@@ -92,7 +120,39 @@ class PactManager(
             val allowances = loadAllowances()
             if (allowances.isEmpty()) return
             saveAllowances(emptyMap())
+            endPacts(allowances, System.currentTimeMillis())
             Log.d(tag, "Revoked all ${allowances.size} active pact allowance(s)")
+        }
+    }
+
+    /**
+     * Ends the bookkeeping for [ended] (package -> allowance expiry) and
+     * starts the cooldown: each pact stopped at its expiry or at [now],
+     * whichever came first, and the Well rests from then for as long as the
+     * pact was in use. The cooldown only ever grows. A pact with no recorded
+     * start (granted before cooldowns existed) adds none. Call under [lock].
+     */
+    private fun endPacts(ended: Map<String, Long>, now: Long) {
+        if (ended.isEmpty()) return
+        val starts = loadStarts()
+        var until = prefs.getLong(Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS, 0L)
+        for ((pkg, expiry) in ended) {
+            val start = starts[pkg] ?: continue
+            val stoppedAt = minOf(expiry, now)
+            val used = (stoppedAt - start).coerceAtLeast(0L)
+            until = maxOf(until, stoppedAt + used)
+        }
+        saveStarts(starts - ended.keys)
+        prefs.edit { putLong(Constants.PrefsKeys.WELL_COOLDOWN_UNTIL_MILLIS, until) }
+    }
+
+    private fun loadStarts(): Map<String, Long> =
+        PrefsHelper.load<Map<String, Long>>(prefs, Constants.PrefsKeys.PACT_STARTS) ?: emptyMap()
+
+    private fun saveStarts(starts: Map<String, Long>) {
+        prefs.edit {
+            if (starts.isEmpty()) remove(Constants.PrefsKeys.PACT_STARTS)
+            else putString(Constants.PrefsKeys.PACT_STARTS, AppJson.json.encodeToString(starts))
         }
     }
 

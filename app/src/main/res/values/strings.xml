@@ -128,6 +128,11 @@
     <string name="overlay_well_dry_body">%s draws on the time your Well apps share, and there isn\'t enough left.</string>
     <string name="overlay_well_dry_eta">Enough for a %1$d-minute pact in %2$s.</string>
     <string name="overlay_well_dry_no_refill">The Well refills only when you channel mana into it.</string>
+    <string name="overlay_well_cooldown_title">The Mana Well is resting</string>
+    <string name="overlay_well_cooldown_body">After a pact, the Well rests for as long as the pact was used before %s can be opened again.</string>
+    <string name="overlay_well_cooldown_eta">Pacts open again in %s.</string>
+    <string name="well_cooldown_toast">The Mana Well is resting — pacts open again in %s</string>
+    <string name="well_cooldown_line">Resting after your last pact · pacts open again in %s</string>
     <string name="settings_well_title">Mana Well</string>
     <string name="settings_well_desc">Every pact draws its minutes from one slowly refilling well, so moving on to the next app spends the same time. When the Well is empty, the Well apps stay closed until it refills or you pour mana in.</string>
     <string name="settings_well_capacity">The Well holds: %d min</string>

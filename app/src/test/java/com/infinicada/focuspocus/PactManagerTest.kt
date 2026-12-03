@@ -130,4 +130,71 @@ class PactManagerTest {
         manager.revokeAllowance("com.example.unknown")
         assertNull(manager.getAllowanceExpiry("com.example.unknown", t0))
     }
+
+    // ── Cooldown ──
+
+    private val min = 60 * 1000L
+
+    @Test
+    fun `no cooldown before any pact`() {
+        assertNull(manager.cooldownUntil(t0))
+    }
+
+    @Test
+    fun `a pact that runs out rests the Well for its full length`() {
+        manager.grantAllowance(pkg, 10, t0)
+        // Running pacts don't start a cooldown yet.
+        assertNull(manager.cooldownUntil(t0 + 5 * min))
+        // Noticed late — the cooldown still counts from the expiry.
+        manager.takeLapsedAllowances(t0 + 12 * min)
+        assertEquals(t0 + 20 * min, manager.cooldownUntil(t0 + 12 * min))
+        assertNull(manager.cooldownUntil(t0 + 20 * min))
+    }
+
+    @Test
+    fun `a single lapsed pact taken on open starts the cooldown`() {
+        manager.grantAllowance(pkg, 5, t0)
+        manager.takeLapsedAllowance(pkg, t0 + 6 * min)
+        assertEquals(t0 + 10 * min, manager.cooldownUntil(t0 + 6 * min))
+    }
+
+    @Test
+    fun `ending a pact early rests the Well only for the time used`() {
+        // revokeAllowance stamps the wall clock, so grant at the real now.
+        val start = System.currentTimeMillis()
+        manager.grantAllowance(pkg, 30, start)
+        manager.revokeAllowance(pkg)
+        val until = manager.cooldownUntil(start)
+        assertTrue(until == null || until - System.currentTimeMillis() <= 5_000L)
+
+        manager.grantAllowance("com.other.app", 30, t0)
+        manager.takeAllActiveAllowances(t0 + 4 * min)
+        assertEquals(t0 + 8 * min, manager.cooldownUntil(t0 + 4 * min))
+    }
+
+    @Test
+    fun `the longest cooldown wins and a shorter one never cuts it`() {
+        manager.grantAllowance(pkg, 30, t0)
+        manager.grantAllowance("com.other.app", 2, t0 + 25 * min)
+        manager.takeLapsedAllowances(t0 + 30 * min)
+        assertEquals(t0 + 60 * min, manager.cooldownUntil(t0 + 30 * min))
+    }
+
+    @Test
+    fun `extending a running pact keeps its first start`() {
+        manager.grantAllowance(pkg, 5, t0)
+        manager.grantAllowance(pkg, 5, t0 + 3 * min)
+        manager.takeLapsedAllowances(t0 + 8 * min)
+        assertEquals(t0 + 16 * min, manager.cooldownUntil(t0 + 8 * min))
+    }
+
+    @Test
+    fun `a pact from before cooldowns existed adds none`() {
+        prefs.edit().putString(
+            com.infinicada.focuspocus.Constants.PrefsKeys.PACT_ALLOWANCES,
+            """{"$pkg":${t0 + 5 * min}}"""
+        ).apply()
+        manager.takeLapsedAllowances(t0 + 6 * min)
+        assertNull(manager.cooldownUntil(t0 + 6 * min))
+    }
 }

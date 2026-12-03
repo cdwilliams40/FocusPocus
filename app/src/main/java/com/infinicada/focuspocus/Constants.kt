@@ -85,6 +85,11 @@ object Constants {
 
         // Active pact allowances (packageName -> allowance expiry epoch millis)
         const val PACT_ALLOWANCES = "pactAllowances"
+        // When each running pact began (packageName -> epoch millis), to size the cooldown
+        const val PACT_STARTS = "pactStarts"
+        // Epoch millis until which no new pact may be made: after a pact
+        // ends, the Well rests for as long as that pact was in use
+        const val WELL_COOLDOWN_UNTIL_MILLIS = "wellCooldownUntilMillis"
 
         // Per-day open/reflex-open counters for tracked apps
         const val APP_OPEN_STATS = "appOpenStats"
