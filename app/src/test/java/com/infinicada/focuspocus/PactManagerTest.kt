@@ -156,6 +156,11 @@ class PactManagerTest {
 
     @Test
     fun `a cooldown is only for the app that was used`() {
+        // activeCooldowns lists Well apps only.
+        com.infinicada.focuspocus.limit.WellApps.save(
+            prefs,
+            listOf(com.infinicada.focuspocus.limit.WellApp(pkg), com.infinicada.focuspocus.limit.WellApp(other))
+        )
         manager.grantAllowance(pkg, 10, t0)
         manager.takeLapsedAllowances(t0 + 10 * min)
         assertTrue(manager.isCoolingDown(pkg, t0 + 10 * min))
