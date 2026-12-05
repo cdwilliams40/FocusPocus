@@ -9,9 +9,10 @@ import com.infinicada.focuspocus.PrefsHelper
 import kotlinx.serialization.encodeToString
 
 /**
- * Running pacts, and each app's cooldown: when a pact ends — run out or ended
- * early — no new pact can be made for that app for as long as the pact was
- * in use. Other Well apps are unaffected.
+ * Running pacts, and cooldowns: when a pact ends — run out or ended early —
+ * no new pact can be made for that app, or for any app in its
+ * [WellGroup], for as long as the pact was in use. Other Well apps are
+ * unaffected.
  */
 class PactManager(
     private val prefs: SharedPreferences
@@ -23,24 +24,45 @@ class PactManager(
      * isn't cooling down at [now]. Until then no pact may be granted for it.
      */
     fun cooldownUntil(packageName: String, now: Long = System.currentTimeMillis()): Long? {
-        val until = loadCooldowns()[packageName] ?: return null
+        val cooldowns = loadCooldowns()
+        // The app's own rest (from before it joined a group) and its group's both hold.
+        val groupId = WellApps.find(prefs, packageName)?.groupId
+        val until = maxOf(
+            cooldowns[packageName] ?: 0L,
+            groupId?.let { cooldowns[WellGroups.cooldownKey(it)] } ?: 0L
+        )
         return if (until > now) until else null
     }
 
     fun isCoolingDown(packageName: String, now: Long = System.currentTimeMillis()): Boolean =
         cooldownUntil(packageName, now) != null
 
-    /** Every app still cooling down at [now]: package -> epoch millis it ends. */
+    /** Every Well app still cooling down at [now]: package -> epoch millis it ends. */
     fun activeCooldowns(now: Long = System.currentTimeMillis()): Map<String, Long> =
-        loadCooldowns().filterValues { it > now }
+        WellApps.packages(prefs)
+            .mapNotNull { pkg -> cooldownUntil(pkg, now)?.let { pkg to it } }
+            .toMap()
 
-    fun grantAllowance(packageName: String, minutes: Int, now: Long = System.currentTimeMillis()) =
-        grantAllowances(setOf(packageName), minutes, now)
+    /** Draw rate each running pact was paid at: package -> percent (100 when unknown). */
+    fun pactRates(): Map<String, Int> =
+        PrefsHelper.load<Map<String, Int>>(prefs, Constants.PrefsKeys.PACT_RATES) ?: emptyMap()
+
+    /**
+     * Starts a pact for [packageName]. [ratePercent] is what it was paid at,
+     * so ending it early refunds at the same rate.
+     */
+    fun grantAllowance(
+        packageName: String,
+        minutes: Int,
+        now: Long = System.currentTimeMillis(),
+        ratePercent: Int = WellGroups.DEFAULT_RATE_PERCENT
+    ) = grantAllowances(setOf(packageName), minutes, now, ratePercent)
 
     fun grantAllowances(
         packageNames: Set<String>,
         minutes: Int,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        ratePercent: Int = WellGroups.DEFAULT_RATE_PERCENT
     ) {
         if (packageNames.isEmpty()) return
         val expiry = now + minutes.toLong() * 60 * 1000
@@ -55,6 +77,7 @@ class PactManager(
             }
             saveAllowances(allowances + packageNames.associateWith { expiry })
             saveStarts(starts + newStarts)
+            saveRates(pactRates() + packageNames.associateWith { ratePercent })
         }
         Log.d(tag, "Pact granted for ${packageNames.size} app(s): ${minutes}m")
     }
@@ -148,9 +171,12 @@ class PactManager(
             val stoppedAt = minOf(expiry, now)
             val used = (stoppedAt - start).coerceAtLeast(0L)
             val until = stoppedAt + used
-            if (until > now) cooldowns[pkg] = maxOf(cooldowns[pkg] ?: 0L, until)
+            // A grouped app rests its whole group.
+            val key = WellApps.find(prefs, pkg)?.groupId?.let { WellGroups.cooldownKey(it) } ?: pkg
+            if (until > now) cooldowns[key] = maxOf(cooldowns[key] ?: 0L, until)
         }
         saveStarts(starts - ended.keys)
+        saveRates(pactRates() - ended.keys)
         saveMap(Constants.PrefsKeys.PACT_COOLDOWNS, cooldowns)
     }
 
@@ -161,6 +187,13 @@ class PactManager(
         PrefsHelper.load<Map<String, Long>>(prefs, Constants.PrefsKeys.PACT_STARTS) ?: emptyMap()
 
     private fun saveStarts(starts: Map<String, Long>) = saveMap(Constants.PrefsKeys.PACT_STARTS, starts)
+
+    private fun saveRates(rates: Map<String, Int>) {
+        prefs.edit {
+            if (rates.isEmpty()) remove(Constants.PrefsKeys.PACT_RATES)
+            else putString(Constants.PrefsKeys.PACT_RATES, AppJson.json.encodeToString(rates))
+        }
+    }
 
     private fun saveMap(key: String, map: Map<String, Long>) {
         prefs.edit {

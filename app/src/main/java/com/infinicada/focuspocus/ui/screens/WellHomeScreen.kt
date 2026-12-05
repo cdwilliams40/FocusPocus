@@ -112,6 +112,8 @@ fun WellHomeScreen(
     onBlockedBySession: (appName: String) -> Unit = {},
     /** Apps resting after a pact: package -> epoch millis their cooldown ends. */
     cooldowns: Map<String, Long> = emptyMap(),
+    /** Each Well app's draw rate (package -> percent); missing = 100. */
+    ratePercents: Map<String, Int> = emptyMap(),
     onCoolingDown: (appName: String, remainingMillis: Long) -> Unit = { _, _ -> }
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
@@ -286,7 +288,10 @@ fun WellHomeScreen(
         PactRequestDialog(
             packageName = pkg,
             appName = names[pkg] ?: pkg,
-            choicesMinutes = WellMath.limitChoices(WellApps.PACT_CHOICES, well.availableMinutesAt(wellNow)),
+            choicesMinutes = WellMath.limitChoices(
+                WellApps.PACT_CHOICES, well.availableMinutesAt(wellNow), ratePercents[pkg] ?: 100
+            ),
+            ratePercent = ratePercents[pkg] ?: 100,
             well = well,
             nowMillis = wellNow,
             onRequest = { minutes ->
@@ -743,6 +748,8 @@ private fun PactRequestDialog(
     choicesMinutes: List<Int>,
     well: WellSnapshot,
     nowMillis: Long,
+    /** What a pact draws from the Well, as a percentage of its length. */
+    ratePercent: Int = 100,
     onRequest: (minutes: Int) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -750,7 +757,8 @@ private fun PactRequestDialog(
     val countdownDone = remainingSeconds <= 0
     // Too little in the Well for even the smallest choice: nothing to grant.
     val wellDry = choicesMinutes.isEmpty()
-    val neededMinutes = WellApps.PACT_CHOICES.min()
+    val pactMinutes = WellApps.PACT_CHOICES.min()
+    val neededMinutes = WellMath.wholeMinutesCeil(WellMath.costMillis(pactMinutes, ratePercent))
 
     LaunchedEffect(Unit) {
         while (remainingSeconds > 0) {
@@ -781,6 +789,13 @@ private fun PactRequestDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary
                 )
+                if (ratePercent != 100) {
+                    Text(
+                        stringResource(R.string.overlay_pact_rate_note, appName, ratePercent),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 if (wellDry) {
                     val waitMillis = well.millisUntilMinutes(neededMinutes, nowMillis)
@@ -788,7 +803,7 @@ private fun PactRequestDialog(
                         if (waitMillis != null) {
                             stringResource(
                                 R.string.overlay_well_dry_eta,
-                                neededMinutes,
+                                pactMinutes,
                                 formatDuration(WellMath.wholeMinutesCeil(waitMillis))
                             )
                         } else {

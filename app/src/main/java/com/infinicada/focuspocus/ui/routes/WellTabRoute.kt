@@ -48,6 +48,8 @@ fun WellTabRoute(
     val wellRoute by spellbookVM.wellRoute.collectAsStateWithLifecycle()
     val wellApps by spellbookVM.wellApps.collectAsStateWithLifecycle()
     val pendingRemovals by spellbookVM.pendingRemovals.collectAsStateWithLifecycle()
+    val wellGroups by spellbookVM.wellGroups.collectAsStateWithLifecycle()
+    val wellGroupChanges by spellbookVM.wellGroupChanges.collectAsStateWithLifecycle()
     val installedApps by spellbookVM.installedApps.collectAsStateWithLifecycle()
     val dataVersion by spellbookVM.dataVersion.collectAsStateWithLifecycle()
 
@@ -86,6 +88,7 @@ fun WellTabRoute(
         var homeNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var homeWell by remember { mutableStateOf(spellbookVM.getWellSnapshot()) }
         var cooldowns by remember { mutableStateOf(spellbookVM.getPactCooldowns()) }
+        var ratePercents by remember { mutableStateOf(spellbookVM.getWellRatePercents()) }
         var sessionBlocked by remember { mutableStateOf(emptySet<String>()) }
 
         LaunchedEffect(focusMode, isOnBreak, activeBlockerNames, wellApps) {
@@ -105,6 +108,7 @@ fun WellTabRoute(
             openStats = snapshot.first.second
             homeWell = snapshot.first.third
             cooldowns = spellbookVM.getPactCooldowns()
+            ratePercents = spellbookVM.getWellRatePercents()
             homeNow = System.currentTimeMillis()
             if (snapshot.second > 0) progressionVM.refresh()
         }
@@ -171,6 +175,7 @@ fun WellTabRoute(
             },
             sessionBlockedPackages = sessionBlocked,
             cooldowns = cooldowns,
+            ratePercents = ratePercents,
             onCoolingDown = { appName, remaining ->
                 Toast.makeText(
                     context,
@@ -211,7 +216,7 @@ fun WellTabRoute(
         )
     } else {
         var editorNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(pendingRemovals) {
+        LaunchedEffect(pendingRemovals, wellGroupChanges) {
             editorNow = System.currentTimeMillis()
             while (true) {
                 delay(DisplayTicks.untilNextWallClockMinute(System.currentTimeMillis()) + 1_000L)
@@ -230,6 +235,15 @@ fun WellTabRoute(
             onCancelRemoval = { spellbookVM.cancelWellAppRemoval(it) },
             onNavigateBack = { spellbookVM.navigateToWell(WellRoute.Overview) },
             productiveApps = productiveApps,
+            groups = wellGroups,
+            groupChanges = wellGroupChanges,
+            onCreateGroup = { name, rate -> spellbookVM.createWellGroup(name, rate) },
+            onRenameGroup = { id, name -> spellbookVM.renameWellGroup(id, name) },
+            onDeleteGroup = { spellbookVM.deleteWellGroup(it) },
+            onSetGroupRate = { id, rate -> spellbookVM.setWellGroupRate(id, rate) },
+            onCancelGroupRate = { spellbookVM.cancelWellGroupRateChange(it) },
+            onSetAppGroup = { pkg, id -> spellbookVM.setWellAppGroup(pkg, id) },
+            onCancelAppGroup = { spellbookVM.cancelWellAppGroupChange(it) },
             modifier = modifier
         )
     }

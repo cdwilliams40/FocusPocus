@@ -603,6 +603,36 @@
     <string name="well_apps_clear_substitute">Effacer</string>
     <string name="well_apps_keep">La garder</string>
     <string name="well_apps_remove">Retirer</string>
+    <string name="overlay_pact_rate_note">%1$s puise %2$d %% de la durée d\'un pacte dans le Puits.</string>
+    <string name="overlay_pact_cooldown_note_group">Ensuite, toutes les applis de %1$s se reposent aussi longtemps que vous avez utilisé %2$s. Terminez plus tôt pour vous reposer moins.</string>
+    <string name="overlay_well_cooldown_body_group">%1$s fait partie de %2$s. Après un pacte sur l\'une de ses applis, tout le groupe se repose aussi longtemps que le pacte a été utilisé.</string>
+    <string name="well_groups_title">Groupes</string>
+    <string name="well_groups_intro">Les applis d\'un groupe partagent un même repos : passer de l\'une à l\'autre ne l\'évite pas. Chaque groupe peut puiser plus ou moins dans le Puits. Les changements plus stricts s\'appliquent tout de suite ; les plus souples attendent 24 heures.</string>
+    <string name="well_groups_new">Nouveau groupe</string>
+    <string name="well_group_rate">Puise %d %% du temps de pacte</string>
+    <plurals name="well_group_members">
+        <item quantity="one">%d appli</item>
+        <item quantity="other">%d applis</item>
+    </plurals>
+    <string name="well_group_rate_pending">Passe à %1$d %% dans %2$s</string>
+    <string name="well_group_cancel_change">Annuler le changement</string>
+    <string name="well_group_set_rate">Taux</string>
+    <string name="well_group_rename">Renommer</string>
+    <string name="well_group_delete">Supprimer</string>
+    <string name="well_group_delete_refused_toast">Retirez les applis de ce groupe avant de le supprimer</string>
+    <string name="well_group_name_label">Nom</string>
+    <string name="well_group_rename_title">Renommer le groupe</string>
+    <string name="well_group_rate_title">Taux de %s</string>
+    <string name="well_group_rate_hint">Part de la durée de chaque pacte prise dans le Puits. L\'augmenter s\'applique tout de suite ; la baisser attend 24 heures.</string>
+    <string name="well_group_rate_choice">%d %%</string>
+    <string name="well_group_rate_queued_toast">Un taux plus bas prend effet dans 24 heures</string>
+    <string name="well_app_group">Groupe : %s</string>
+    <string name="well_app_no_group">Aucun groupe</string>
+    <string name="well_app_group_pending">Rejoint %1$s dans %2$s</string>
+    <string name="well_app_group_pending_none">Quitte son groupe dans %s</string>
+    <string name="well_app_set_group">Groupe</string>
+    <string name="well_app_pick_group">Choisir un groupe</string>
+    <string name="well_app_group_queued_toast">Cela assouplit le Puits : le changement prend effet dans 24 heures</string>
 
     <!-- Talisman sessions (2.0) -->
     <string name="toast_session_already_running">Une session est déjà en cours</string>

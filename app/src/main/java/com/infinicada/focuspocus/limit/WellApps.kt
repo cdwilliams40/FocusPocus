@@ -12,12 +12,14 @@ import kotlinx.serialization.encodeToString
 /**
  * An app behind the Mana Well: blocked by default, opened by making a pact
  * that draws minutes from the Well. [substitutePackage] is an optional
- * healthier app offered on the pact screen ("Open X instead").
+ * healthier app offered on the pact screen ("Open X instead"). [groupId]
+ * is the [WellGroup] it shares a cooldown and draw rate with, if any.
  */
 @Serializable
 data class WellApp(
     val packageName: String,
-    val substitutePackage: String? = null
+    val substitutePackage: String? = null,
+    val groupId: String? = null
 )
 
 object WellApps {
@@ -69,6 +71,16 @@ object WellApps {
         })
     }
 
+    /**
+     * Sets [packageName]'s group directly. Callers go through
+     * [WellGroups.requestMembership], which decides whether it may apply now.
+     */
+    internal fun setGroup(prefs: SharedPreferences, packageName: String, groupId: String?) {
+        val apps = load(prefs)
+        if (apps.none { it.packageName == packageName }) return
+        save(prefs, apps.map { if (it.packageName == packageName) it.copy(groupId = groupId) else it })
+    }
+
     fun pendingRemovals(prefs: SharedPreferences): Map<String, Long> {
         val json = prefs.getString(Constants.PrefsKeys.WELL_APP_REMOVALS, null) ?: return emptyMap()
         cachedRemovalsJson?.let { if (it == json) return cachedRemovals }
@@ -96,10 +108,21 @@ object WellApps {
         saveRemovals(prefs, pending - packageName)
     }
 
+    /**
+     * Takes apps off the Well whose removal delay has passed, and applies
+     * queued group changes that have come due ([WellGroups.applyDue]).
+     * True when anything changed.
+     */
     fun applyDueRemovals(
         prefs: SharedPreferences,
         now: Long = System.currentTimeMillis()
     ): Boolean {
+        val removed = applyDueAppRemovals(prefs, now)
+        val regrouped = WellGroups.applyDue(prefs, now)
+        return removed || regrouped
+    }
+
+    private fun applyDueAppRemovals(prefs: SharedPreferences, now: Long): Boolean {
         val pending = pendingRemovals(prefs)
         if (pending.isEmpty()) return false
         val due = pending.filterValues { it <= now }.keys

@@ -585,6 +585,36 @@
     <string name="well_apps_clear_substitute">Clear</string>
     <string name="well_apps_keep">Keep it</string>
     <string name="well_apps_remove">Take off</string>
+    <string name="overlay_pact_rate_note">%1$s draws %2$d%% of a pact\'s length from the Well.</string>
+    <string name="overlay_pact_cooldown_note_group">Afterwards, every app in %1$s rests for as long as you used %2$s. End early to rest less.</string>
+    <string name="overlay_well_cooldown_body_group">%1$s is in %2$s. After a pact on any app in it, the whole group rests for as long as the pact was used.</string>
+    <string name="well_groups_title">Groups</string>
+    <string name="well_groups_intro">Apps in a group share one cooldown, so switching between them doesn\'t skip the rest. Each group can draw more or less from the Well. Stricter changes apply now; looser ones wait 24 hours.</string>
+    <string name="well_groups_new">New group</string>
+    <string name="well_group_rate">Draws %d%% of pact time</string>
+    <plurals name="well_group_members">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="well_group_rate_pending">Drops to %1$d%% in %2$s</string>
+    <string name="well_group_cancel_change">Cancel change</string>
+    <string name="well_group_set_rate">Rate</string>
+    <string name="well_group_rename">Rename</string>
+    <string name="well_group_delete">Delete</string>
+    <string name="well_group_delete_refused_toast">Move this group\'s apps out before deleting it</string>
+    <string name="well_group_name_label">Name</string>
+    <string name="well_group_rename_title">Rename group</string>
+    <string name="well_group_rate_title">Draw rate for %s</string>
+    <string name="well_group_rate_hint">Share of each pact\'s length taken from the Well. Raising it applies now; lowering it waits 24 hours.</string>
+    <string name="well_group_rate_choice">%d%%</string>
+    <string name="well_group_rate_queued_toast">A lower rate takes effect in 24 hours</string>
+    <string name="well_app_group">Group: %s</string>
+    <string name="well_app_no_group">No group</string>
+    <string name="well_app_group_pending">Moves to %1$s in %2$s</string>
+    <string name="well_app_group_pending_none">Leaves its group in %s</string>
+    <string name="well_app_set_group">Group</string>
+    <string name="well_app_pick_group">Choose a group</string>
+    <string name="well_app_group_queued_toast">This loosens the Well, so it takes effect in 24 hours</string>
 
     <!-- Talisman sessions (2.0) -->
     <string name="toast_session_already_running">A session is already running</string>

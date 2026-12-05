@@ -3,6 +3,9 @@ package com.infinicada.focuspocus
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.limit.WellGroup
+import com.infinicada.focuspocus.limit.WellGroupChange
+import com.infinicada.focuspocus.limit.WellGroups
 import com.infinicada.focuspocus.limit.WellSettings
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
@@ -166,6 +169,9 @@ class BackupCodecTest {
             Constants.PrefsKeys.PACT_ALLOWANCES,
             Constants.PrefsKeys.PACT_STARTS,
             Constants.PrefsKeys.PACT_COOLDOWNS,
+            Constants.PrefsKeys.PACT_RATES,
+            // Queued group loosening, like queued removals, keeps its own delay
+            Constants.PrefsKeys.WELL_GROUP_CHANGES,
             Constants.PrefsKeys.WELL_APP_REMOVALS,
             // The Mana Well's pool, today's draws and any queued loosening —
             // a restore must neither refill the Well nor skip its cooling-off
@@ -300,6 +306,56 @@ class BackupCodecTest {
         )
         // Everything else still restores normally.
         assertEquals("DARK", device.getString(Constants.PrefsKeys.THEME_MODE, null))
+    }
+
+    // ── Well groups ──
+
+    @Test
+    fun `well groups travel in a backup`() {
+        val feeds = WellGroups.create(prefs, "Feeds", 150)
+        WellApps.save(prefs, listOf(WellApp("com.a", groupId = feeds.id), WellApp("com.b")))
+        val fresh = FakeSharedPreferences()
+        BackupCodec.import(fresh, BackupCodec.export(prefs, appVersionCode = 43, now = t0), now = t0)
+        assertEquals(WellGroups.load(prefs), WellGroups.load(fresh))
+        assertEquals(feeds.id, WellApps.find(fresh, "com.a")!!.groupId)
+    }
+
+    @Test
+    fun `restore queues a cheaper rate and a group exit instead of applying them`() {
+        val group = WellGroup("g1", "Video", 50)
+        WellGroups.save(prefs, listOf(group))
+        WellApps.save(prefs, listOf(WellApp("com.yt", groupId = "g1"), WellApp("com.tt")))
+        val json = BackupCodec.export(prefs, appVersionCode = 43, now = t0)
+
+        val device = FakeSharedPreferences()
+        WellGroups.save(device, listOf(group.copy(ratePercent = 100)))
+        WellApps.save(device, listOf(WellApp("com.yt"), WellApp("com.tt", groupId = "g1")))
+        BackupCodec.import(device, json, now = t0)
+
+        // The cut to 50% waits; at the held 100%, com.yt joining is stricter and
+        // applies now, while com.tt leaving the group waits.
+        assertEquals(100, WellGroups.find(device, "g1")!!.ratePercent)
+        assertEquals("g1", WellApps.find(device, "com.yt")!!.groupId)
+        assertEquals("g1", WellApps.find(device, "com.tt")!!.groupId)
+        val due = t0 + WellApps.REMOVAL_DELAY_MS
+        assertEquals(
+            setOf(
+                WellGroupChange(due, groupId = "g1", ratePercent = 50),
+                WellGroupChange(due, packageName = "com.tt", groupId = null)
+            ),
+            WellGroups.pendingChanges(device).toSet()
+        )
+    }
+
+    @Test
+    fun `restore keeps the device's own groups`() {
+        val json = BackupCodec.export(prefs, appVersionCode = 43, now = t0)
+        val device = FakeSharedPreferences()
+        WellGroups.save(device, listOf(WellGroup("mine", "Feeds", 100)))
+        WellApps.save(device, listOf(WellApp("com.a", groupId = "mine")))
+        BackupCodec.import(device, json, now = t0)
+        assertEquals(listOf(WellGroup("mine", "Feeds", 100)), WellGroups.load(device))
+        assertEquals("mine", WellApps.find(device, "com.a")!!.groupId)
     }
 
     @Test
