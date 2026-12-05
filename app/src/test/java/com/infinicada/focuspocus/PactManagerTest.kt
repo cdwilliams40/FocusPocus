@@ -2,6 +2,7 @@ package com.infinicada.focuspocus
 
 import com.infinicada.focuspocus.limit.PactManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -129,5 +130,89 @@ class PactManagerTest {
     fun `revokeAllowance is a no-op for unknown packages`() {
         manager.revokeAllowance("com.example.unknown")
         assertNull(manager.getAllowanceExpiry("com.example.unknown", t0))
+    }
+
+    // ── Cooldown ──
+
+    private val min = 60 * 1000L
+    private val other = "com.other.app"
+
+    @Test
+    fun `no cooldown before any pact`() {
+        assertNull(manager.cooldownUntil(pkg, t0))
+        assertTrue(manager.activeCooldowns(t0).isEmpty())
+    }
+
+    @Test
+    fun `a pact that runs out rests that app for its full length`() {
+        manager.grantAllowance(pkg, 10, t0)
+        // Running pacts don't start a cooldown yet.
+        assertNull(manager.cooldownUntil(pkg, t0 + 5 * min))
+        // Noticed late — the cooldown still counts from the expiry.
+        manager.takeLapsedAllowances(t0 + 12 * min)
+        assertEquals(t0 + 20 * min, manager.cooldownUntil(pkg, t0 + 12 * min))
+        assertNull(manager.cooldownUntil(pkg, t0 + 20 * min))
+    }
+
+    @Test
+    fun `a cooldown is only for the app that was used`() {
+        // activeCooldowns lists Well apps only.
+        com.infinicada.focuspocus.limit.WellApps.save(
+            prefs,
+            listOf(com.infinicada.focuspocus.limit.WellApp(pkg), com.infinicada.focuspocus.limit.WellApp(other))
+        )
+        manager.grantAllowance(pkg, 10, t0)
+        manager.takeLapsedAllowances(t0 + 10 * min)
+        assertTrue(manager.isCoolingDown(pkg, t0 + 10 * min))
+        assertFalse(manager.isCoolingDown(other, t0 + 10 * min))
+        assertEquals(mapOf(pkg to t0 + 20 * min), manager.activeCooldowns(t0 + 10 * min))
+    }
+
+    @Test
+    fun `a single lapsed pact taken on open starts its cooldown`() {
+        manager.grantAllowance(pkg, 5, t0)
+        manager.takeLapsedAllowance(pkg, t0 + 6 * min)
+        assertEquals(t0 + 10 * min, manager.cooldownUntil(pkg, t0 + 6 * min))
+    }
+
+    @Test
+    fun `ending a pact early rests the app only for the time used`() {
+        // revokeAllowance stamps the wall clock, so grant at the real now.
+        val start = System.currentTimeMillis()
+        manager.grantAllowance(pkg, 30, start)
+        manager.revokeAllowance(pkg)
+        val until = manager.cooldownUntil(pkg, start)
+        assertTrue(until == null || until - System.currentTimeMillis() <= 5_000L)
+
+        manager.grantAllowance(other, 30, t0)
+        manager.takeAllActiveAllowances(t0 + 4 * min)
+        assertEquals(t0 + 8 * min, manager.cooldownUntil(other, t0 + 4 * min))
+    }
+
+    @Test
+    fun `each app gets its own cooldown`() {
+        manager.grantAllowance(pkg, 30, t0)
+        manager.grantAllowance(other, 2, t0 + 28 * min)
+        manager.takeLapsedAllowances(t0 + 30 * min)
+        assertEquals(t0 + 60 * min, manager.cooldownUntil(pkg, t0 + 30 * min))
+        assertEquals(t0 + 32 * min, manager.cooldownUntil(other, t0 + 30 * min))
+    }
+
+    @Test
+    fun `extending a running pact keeps its first start`() {
+        manager.grantAllowance(pkg, 5, t0)
+        manager.grantAllowance(pkg, 5, t0 + 3 * min)
+        manager.takeLapsedAllowances(t0 + 8 * min)
+        assertEquals(t0 + 16 * min, manager.cooldownUntil(pkg, t0 + 8 * min))
+    }
+
+    @Test
+    fun `a pact from before cooldowns existed adds none`() {
+        prefs.putString(
+            com.infinicada.focuspocus.Constants.PrefsKeys.PACT_ALLOWANCES,
+            """{"$pkg":${t0 + 5 * min}}"""
+        )
+        manager.takeLapsedAllowances(t0 + 6 * min)
+        assertNull(manager.cooldownUntil(pkg, t0 + 6 * min))
     }
 }

@@ -177,6 +177,18 @@ class ManaWellTest {
     }
 
     @Test
+    fun `a group's draw rate scales what a pact takes from the Well`() {
+        turnOn()
+        assertTrue(ManaWell.tryDraw(prefs, 20, t0, today, ratePercent = 50))
+        assertEquals(20, minutesAt(t0))
+        assertTrue(ManaWell.tryDraw(prefs, 5, t0, today, ratePercent = 200))
+        assertEquals(10, minutesAt(t0))
+        // 30 minutes at half rate costs 15: more than the 10 left.
+        assertFalse(ManaWell.tryDraw(prefs, 30, t0, today, ratePercent = 50))
+        assertEquals(20, ManaWell.snapshot(prefs, t0, today).drawnTodayMinutes)
+    }
+
+    @Test
     fun `a draw the Well cannot cover is refused and changes nothing`() {
         turnOn()
         assertTrue(ManaWell.tryDraw(prefs, 30, t0, today))

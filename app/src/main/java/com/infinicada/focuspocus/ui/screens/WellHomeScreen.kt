@@ -109,7 +109,12 @@ fun WellHomeScreen(
     onClaimTrial: (Trial) -> Unit = {},
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
-    onBlockedBySession: (appName: String) -> Unit = {}
+    onBlockedBySession: (appName: String) -> Unit = {},
+    /** Apps resting after a pact: package -> epoch millis their cooldown ends. */
+    cooldowns: Map<String, Long> = emptyMap(),
+    /** Each Well app's draw rate (package -> percent); missing = 100. */
+    ratePercents: Map<String, Int> = emptyMap(),
+    onCoolingDown: (appName: String, remainingMillis: Long) -> Unit = { _, _ -> }
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -222,10 +227,14 @@ fun WellHomeScreen(
                     packages = requestable,
                     names = names,
                     blockedPackages = sessionBlockedPackages,
+                    cooldowns = cooldowns,
+                    nowMillis = wellNow,
                     onClick = {
                         // A pact for an app the session blocks would be paid
                         // for and then blocked anyway.
+                        val coolingFor = cooldowns[it]?.let { until -> until - wellNow }
                         if (it in sessionBlockedPackages) onBlockedBySession(names[it] ?: it)
+                        else if (coolingFor != null && coolingFor > 0L) onCoolingDown(names[it] ?: it, coolingFor)
                         else requestTarget = it
                     }
                 )
@@ -279,7 +288,10 @@ fun WellHomeScreen(
         PactRequestDialog(
             packageName = pkg,
             appName = names[pkg] ?: pkg,
-            choicesMinutes = WellMath.limitChoices(WellApps.PACT_CHOICES, well.availableMinutesAt(wellNow)),
+            choicesMinutes = WellMath.limitChoices(
+                WellApps.PACT_CHOICES, well.availableMinutesAt(wellNow), ratePercents[pkg] ?: 100
+            ),
+            ratePercent = ratePercents[pkg] ?: 100,
             well = well,
             nowMillis = wellNow,
             onRequest = { minutes ->
@@ -610,6 +622,9 @@ private fun RequestTimePanel(
     names: Map<String, String>,
     /** Shown dimmed: the running focus session blocks these. */
     blockedPackages: Set<String>,
+    /** Apps resting after a pact (package -> end millis): dimmed, with the wait shown. */
+    cooldowns: Map<String, Long>,
+    nowMillis: Long,
     onClick: (String) -> Unit
 ) {
     GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
@@ -623,6 +638,7 @@ private fun RequestTimePanel(
             if (index > 0) Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 rowPackages.forEach { pkg ->
+                    val coolingFor = cooldowns[pkg]?.let { it - nowMillis }?.takeIf { it > 0L }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
@@ -632,7 +648,7 @@ private fun RequestTimePanel(
                                 onClick = { onClick(pkg) },
                                 onClickLabel = stringResource(R.string.pacts_request_time)
                             )
-                            .alpha(if (pkg in blockedPackages) 0.38f else 1f)
+                            .alpha(if (pkg in blockedPackages || coolingFor != null) 0.38f else 1f)
                             .padding(horizontal = 4.dp, vertical = 8.dp)
                     ) {
                         AppIcon(packageName = pkg, contentDescription = null, modifier = Modifier.size(48.dp))
@@ -644,6 +660,18 @@ private fun RequestTimePanel(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        if (coolingFor != null) {
+                            Text(
+                                text = stringResource(
+                                    R.string.home_request_cooldown,
+                                    formatDuration(WellMath.wholeMinutesCeil(coolingFor))
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
                 // Pad partial rows so tiles keep the same width as full rows.
@@ -720,6 +748,8 @@ private fun PactRequestDialog(
     choicesMinutes: List<Int>,
     well: WellSnapshot,
     nowMillis: Long,
+    /** What a pact draws from the Well, as a percentage of its length. */
+    ratePercent: Int = 100,
     onRequest: (minutes: Int) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -727,7 +757,8 @@ private fun PactRequestDialog(
     val countdownDone = remainingSeconds <= 0
     // Too little in the Well for even the smallest choice: nothing to grant.
     val wellDry = choicesMinutes.isEmpty()
-    val neededMinutes = WellApps.PACT_CHOICES.min()
+    val pactMinutes = WellApps.PACT_CHOICES.min()
+    val neededMinutes = WellMath.wholeMinutesCeil(WellMath.costMillis(pactMinutes, ratePercent))
 
     LaunchedEffect(Unit) {
         while (remainingSeconds > 0) {
@@ -758,6 +789,13 @@ private fun PactRequestDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary
                 )
+                if (ratePercent != 100) {
+                    Text(
+                        stringResource(R.string.overlay_pact_rate_note, appName, ratePercent),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 if (wellDry) {
                     val waitMillis = well.millisUntilMinutes(neededMinutes, nowMillis)
@@ -765,7 +803,7 @@ private fun PactRequestDialog(
                         if (waitMillis != null) {
                             stringResource(
                                 R.string.overlay_well_dry_eta,
-                                neededMinutes,
+                                pactMinutes,
                                 formatDuration(WellMath.wholeMinutesCeil(waitMillis))
                             )
                         } else {

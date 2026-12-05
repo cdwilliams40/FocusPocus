@@ -296,6 +296,31 @@ object WellMath {
         return revoked.toSet().filter { it > now && it !in running }.sumOf { it - now }
     }
 
+    /**
+     * [refundableMillis] for pacts paid at a group's draw rate: [revoked]
+     * maps each ended pact's package to its expiry, and [ratePercents] the
+     * rate it was paid at (100 when missing). The unused time is refunded
+     * at that same rate.
+     */
+    fun refundableMillis(
+        revoked: Map<String, Long>,
+        ratePercents: Map<String, Int>,
+        stillRunning: Collection<Long>,
+        now: Long
+    ): Long {
+        val running = stillRunning.toSet()
+        return revoked.entries
+            .distinctBy { it.value }
+            .filter { it.value > now && it.value !in running }
+            .sumOf { scaledMillis(it.value - now, ratePercents[it.key] ?: 100) }
+    }
+
+    /** What a pact of [minutes] costs the Well at [ratePercent] of its length. */
+    fun costMillis(minutes: Int, ratePercent: Int = 100): Long =
+        scaledMillis(minutes * MINUTE_MS, ratePercent)
+
+    fun scaledMillis(millis: Long, ratePercent: Int): Long = millis * ratePercent / 100
+
     /** A wait in whole minutes, rounded up — "in 1 min" for anything under a minute. */
     fun wholeMinutesCeil(millis: Long): Int =
         if (millis <= 0L) 0 else ((millis + MINUTE_MS - 1) / MINUTE_MS).toInt()
@@ -304,8 +329,8 @@ object WellMath {
      * A pact's minute choices, limited to what the Well can pay for. Empty
      * means the Well is too low for even the smallest choice.
      */
-    fun limitChoices(choices: List<Int>, availableMinutes: Int): List<Int> =
-        choices.filter { it <= availableMinutes }
+    fun limitChoices(choices: List<Int>, availableMinutes: Int, ratePercent: Int = 100): List<Int> =
+        choices.filter { costMillis(it, ratePercent) <= availableMinutes * MINUTE_MS }
 
     /** Clamps stored or requested terms into their supported ranges. */
     fun sanitize(settings: WellSettings): WellSettings = settings.copy(
@@ -579,12 +604,14 @@ object ManaWell {
         /** The app the pact is for, for the day's per-app record. */
         packageName: String? = null,
         /** Optional 1-tap intention chosen on the pact screen. */
-        intention: PactIntention? = null
+        intention: PactIntention? = null,
+        /** The app's group draw rate: a pact costs this percentage of its length. */
+        ratePercent: Int = 100
     ): Boolean {
         if (minutes <= 0) return false
         applyDueRevision(prefs, now)
         val level = currentLevel(prefs, readSettings(prefs), now)
-        val cost = minutes * WellMath.MINUTE_MS
+        val cost = WellMath.costMillis(minutes, ratePercent)
         if (level < cost) return false
         val drawn = drawnTodayMillis(prefs, todayKey) + cost
         prefs.edit {
@@ -602,7 +629,7 @@ object ManaWell {
                 intentionsMap[intention.name] = (intentionsMap[intention.name] ?: 0) + 1
             }
             val byHour = day.drawsByHour.orEmpty().toMutableMap()
-            byHour[hour] = (byHour[hour] ?: 0) + minutes
+            byHour[hour] = (byHour[hour] ?: 0) + ((cost + WellMath.MINUTE_MS / 2) / WellMath.MINUTE_MS).toInt()
             day.copy(
                 drawnMillis = day.drawnMillis + cost,
                 draws = day.draws + 1,
@@ -611,7 +638,7 @@ object ManaWell {
                 drawsByHour = byHour
             )
         }
-        Log.d(TAG, "Drew ${minutes}m from the Well")
+        Log.d(TAG, "Drew ${cost / 1000}s from the Well for a ${minutes}m pact")
         return true
     }
 

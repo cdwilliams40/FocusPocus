@@ -85,6 +85,17 @@ object Constants {
 
         // Active pact allowances (packageName -> allowance expiry epoch millis)
         const val PACT_ALLOWANCES = "pactAllowances"
+        // When each running pact began (packageName -> epoch millis), to size the cooldown
+        const val PACT_STARTS = "pactStarts"
+        // Per-app cooldowns (packageName -> epoch millis): after a pact ends,
+        // no new pact for that app for as long as the pact was in use
+        const val PACT_COOLDOWNS = "pactCooldowns"
+        // Draw rate each running pact was paid at (packageName -> percent), for refunds
+        const val PACT_RATES = "pactRates"
+        // Well app groups (limit/WellGroups.kt): shared cooldown and draw rate
+        const val WELL_GROUPS = "wellGroups"
+        // Queued group changes that loosen the Well (applied 24 h after the request)
+        const val WELL_GROUP_CHANGES = "wellGroupChanges"
 
         // Per-day open/reflex-open counters for tracked apps
         const val APP_OPEN_STATS = "appOpenStats"
