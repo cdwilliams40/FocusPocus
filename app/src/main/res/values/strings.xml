@@ -369,6 +369,7 @@
     <string name="overlay_wait">Wait %ds\u2026</string>
     <string name="overlay_pact_prompt">%s is behind the Mana Well. Make a pact: how much time do you truly need?</string>
     <string name="overlay_pact_well_desc">These minutes come out of the Mana Well. When they run out, %s closes again.</string>
+    <string name="overlay_pact_cooldown_note">Afterwards, %s rests for as long as you used it. End early to rest less.</string>
     <string name="overlay_pact_wait">You can choose in %d…</string>
     <plurals name="overlay_pact_choice_minutes">
         <item quantity="one">%d minute</item>

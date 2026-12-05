@@ -640,6 +640,13 @@ fun PactOfferScreen(
                     // The price, right where it is paid: these minutes come
                     // out of the pool every Well app shares.
                     WellStatusLine(wellMinutes, wellCapacityMinutes)
+                    // ...and the other half of the price: the rest that follows.
+                    Text(
+                        text = stringResource(R.string.overlay_pact_cooldown_note, appName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
 
                     // Optional 1-tap intention chips usable right during the 3s pause.

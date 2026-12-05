@@ -371,6 +371,7 @@
     <string name="overlay_wait">Attendez %ds\u2026</string>
     <string name="overlay_pact_prompt">%s est derrière le Puits de mana. Faites un pacte : de combien de temps avez-vous vraiment besoin ?</string>
     <string name="overlay_pact_well_desc">Ces minutes sont puisées dans le Puits de mana. Une fois écoulées, %s se referme.</string>
+    <string name="overlay_pact_cooldown_note">Ensuite, %s se repose aussi longtemps que vous l\'avez utilisée. Terminez plus tôt pour vous reposer moins.</string>
     <string name="overlay_pact_wait">Vous pourrez choisir dans %d…</string>
     <plurals name="overlay_pact_choice_minutes">
         <item quantity="one">%d minute</item>
