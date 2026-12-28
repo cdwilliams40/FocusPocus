@@ -216,11 +216,10 @@ class MyAccessibilityService : AccessibilityService() {
         try {
             SessionManager.advance(this, sharedPreferences, loadSchedulesCached())
             dropLapsedPacts()
-            // A pact that has just run out must also close the app the user is
-            // still inside: no window event fires while they stay in it, and
-            // leaving this to the minute tick let every pact run up to a minute
-            // over.
-            currentForegroundPackage?.let { checkWellAndBlock(it) }
+            // A pact that has just run out, or a break that has just ended, must
+            // also close the app the user is still inside. Leaving this to the
+            // minute tick let every pact run up to a minute over.
+            rejudgeForegroundApp()
             DeviceOwnerManager.syncSuspensions(this)
         } catch (e: Exception) {
             Log.e("MyAccessibilityService", "Error in transition check", e)
@@ -288,9 +287,9 @@ class MyAccessibilityService : AccessibilityService() {
             }
         }
 
-        // Re-judge the app in front: no window event fires while the user
-        // stays inside it.
-        currentForegroundPackage?.let { checkWellAndBlock(it) }
+        // After the schedule check above, so a ritual starting this minute
+        // closes the app the user is already in.
+        rejudgeForegroundApp()
 
         // Device owner: catch-all reconciliation for anything the event-driven sync
         // points missed (apps installed mid-session, a missed transition).
@@ -651,6 +650,19 @@ class MyAccessibilityService : AccessibilityService() {
             return
         }
 
+        blockIfDue(packageName, now)
+    }
+
+    /**
+     * Judges the app the user is already in, for the timed checks: no window
+     * event fires while they stay inside it, so a session starting, a break
+     * ending or a pact running out would otherwise leave it open.
+     */
+    private fun rejudgeForegroundApp() {
+        val packageName = currentForegroundPackage ?: return
+        val now = System.currentTimeMillis()
+        // Just blocked: scheduleDebounceRecheck judges it once that has settled.
+        if (BlockDebounce.isRecent(lastAppBlockTimes[packageName], now)) return
         blockIfDue(packageName, now)
     }
 
