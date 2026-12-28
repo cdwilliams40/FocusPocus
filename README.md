@@ -10,7 +10,7 @@ A mystical focus app for Android built on three ideas: your most distracting app
 - Put your worst distractions behind the Well. A Well app is **closed by default**, not just during focus sessions
 - Opening one offers a **pact**: pick 2, 5, 10, 15 or 30 minutes — after a three-second pause, so muscle memory can't answer for you — and the minutes come out of the Well
 - Every Well app draws from **the same pool**, so hopping to the next app when one runs out spends the same time
-- The Well holds 30 minutes by default and **refills on its own** (one minute every 20 by default); there is no midnight reset to binge against
+- The Well holds 30 minutes by default and **refills on its own** (one minute every 20 by default); there is no midnight reset to binge against. Refill can also pause during **quiet hours** or until a **morning focus** session
 - When a pact runs out the app simply closes; a toast warns you a minute before
 - **End pact** closes a running pact early and pours the unused minutes back
 - The pact screen shows today's opens, and can offer a **healthier substitute** ("Open Kindle instead") first
@@ -20,7 +20,7 @@ A mystical focus app for Android built on three ideas: your most distracting app
 ### Focus Sessions
 - **Enchantments**: blocklists in **Blacklist** mode (block these apps) or **Whitelist** mode (allow only these); optionally auto-add newly installed apps
 - **Timed or open-ended** sessions from the Focus tab, with breaks and optional **auto-breaks (Pomodoro)**
-- **Rituals**: scheduled sessions for set days and times, with an exact-alarm backstop so they start and end on time; a ritual can require its **talisman** to end
+- **Rituals**: scheduled sessions for set days and times, with an exact-alarm backstop so they start and end on time; a ritual can require its **talisman** to end, and a day can be skipped with 24 hours' notice
 - **Talismans**: NFC tags. Each has its own setup (enchantments, length, breaks). Tap to start its session; tap again to end it. By default **only that talisman can end its session**
 - **Talisman lock**: optionally block Settings apps during a session
 - Live countdown notification, Do Not Disturb while focusing, a hidden stop button option, and a rare emergency stop
@@ -32,7 +32,8 @@ Every number lives in one place (`ManaRules.kt`) and the app shows the same rule
 |---|---|
 | Timed focus session | 1 per minute, up to 240 a day |
 | Ritual, or a talisman session with no length | 30 once a day, after an hour |
-| Time in a **productive app** you choose | 1 per 2 minutes, up to 60 a day |
+| Time in a **productive app** you choose, or in a Well app's substitute | 2 per minute, up to 120 a day |
+| Opening the substitute from a block or pact screen | 10, the first 3 times a day |
 | Daily trials (two a day) / weekly trial | 40–60 each / 150–200 |
 
 | Spend | |
@@ -40,7 +41,7 @@ Every number lives in one place (`ManaRules.kt`) and the app shows the same rule
 | Pour 5 minutes into the Well | 75, doubling with each pour that day |
 | One extra break in a session | 50 |
 
-Trials include focusing in timed sessions, starting one by hand, keeping Well draws under a limit, and time in productive apps.
+Trials include focusing in timed sessions, starting one by hand, keeping Well draws under a limit, time in productive apps, and choosing substitutes.
 
 ### Insights
 One switch — today, 7 days, 30 days — for every section: minutes drawn from the Well (per day, per app, pacts, pours, dry opens), app opens, focus minutes by source (by hand, rituals, talismans) with blocked attempts and session history, mana earned by source and spent on pours, your streak, and screen time. Tap any bar to read its day.
@@ -50,6 +51,7 @@ One switch — today, 7 days, 30 days — for every section: minutes drawn from 
 
 ### Backup & Restore
 - Export enchantments, Well apps, rituals, talismans, productive apps, history and settings to a JSON file; restore on a reinstall or a new phone
+- Optionally back up automatically to a folder you choose, daily or weekly
 - Running sessions, running pacts and the Well's level stay on the device
 - A restore can't be used to break a commitment: it's refused during a focus session, it can add Well apps but only queues the removal of ones it leaves out, and it can't loosen the Well without the usual 24 hours
 - Backups from older versions restore through the same migration an upgrade runs
@@ -122,7 +124,7 @@ cd FocusPocus
 
 ## Setup
 
-On first launch, a guided onboarding flow puts your first apps behind the Mana Well and walks you through the permissions (accessibility, Do Not Disturb access, usage access, and optional analytics). You then land on the Well tab. From there:
+On first launch, a guided onboarding flow puts your first apps behind the Mana Well and walks you through the permissions (accessibility, Do Not Disturb access, usage access, and optional crash reports, which stay off unless you turn them on). You then land on the Well tab. From there:
 
 1. **Create an Enchantment** in the Spellbook (the Focus tab offers this when you have none), then cast a session from the Focus tab.
 2. **Schedule a Ritual** for sessions that should start on their own, and **bind a Talisman** if you want an NFC tag to end it — or to start and end its own session.
@@ -156,9 +158,9 @@ The app has four tabs, plus Settings and the Mana page reached from the top bar 
 - **Language**: Kotlin
 - **UI**: Jetpack Compose with Material 3 (custom "Arcane Dusk" theme)
 - **Min SDK**: 29 (Android 10)
-- **Target SDK**: 36
+- **Target SDK**: 37
 - **Architecture**: Single activity, Compose UI with ViewModels, repository-based data layer on SharedPreferences, versioned migrations (`Migrations.kt`)
-- **Libraries**: Gson, Firebase Crashlytics & Analytics
+- **Libraries**: kotlinx.serialization, Firebase Crashlytics & Analytics
 
 ## Project Structure
 
