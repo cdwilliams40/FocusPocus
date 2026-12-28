@@ -1,8 +1,6 @@
 package com.infinicada.focuspocus
 
 import android.Manifest
-import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.nfc.NfcAdapter
@@ -35,7 +33,6 @@ import com.infinicada.focuspocus.viewmodel.SettingsViewModel
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
     private var nfcAdapter: NfcAdapter? = null
-    private lateinit var sharedPreferences: SharedPreferences
     private val nfcDebouncer = NfcTapDebouncer()
 
     private var lastScannedTagId by mutableStateOf<String?>(null)
@@ -46,7 +43,6 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
         enableEdgeToEdge()
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
-        sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
 
         // Run data cleanup via repositories
         val container = (application as FocusPocusApplication).container
@@ -70,7 +66,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         )
 
         // Apply analytics consent state (Firebase already initialized in FocusPocusApplication)
-        val analyticsConsent = sharedPreferences.getBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT, true)
+        val analyticsConsent = container.settings.getAnalyticsConsent()
         try {
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(analyticsConsent)
             FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsConsent)

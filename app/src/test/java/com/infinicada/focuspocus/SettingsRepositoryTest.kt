@@ -129,6 +129,40 @@ class SettingsRepositoryTest {
         assertTrue(prefs.getBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT_SHOWN, false))
     }
 
+    // ── analytics consent ──
+
+    @Test
+    fun `analytics consent is off until the user has been asked`() {
+        assertFalse(repo.getAnalyticsConsent())
+    }
+
+    @Test
+    fun `finishing onboarding without touching the switch stores a no`() {
+        repo.setOnboardingCompleted()
+        assertFalse(repo.getAnalyticsConsent())
+        assertTrue(prefs.contains(Constants.PrefsKeys.ANALYTICS_CONSENT))
+    }
+
+    @Test
+    fun `finishing onboarding keeps a yes`() {
+        repo.setAnalyticsConsent(true)
+        repo.setOnboardingCompleted()
+        assertTrue(repo.getAnalyticsConsent())
+    }
+
+    @Test
+    fun `users who left the old default on stay on after updating`() {
+        prefs.putBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT_SHOWN, true)
+        assertTrue(repo.getAnalyticsConsent())
+    }
+
+    @Test
+    fun `a stored no wins over having been asked`() {
+        repo.setAnalyticsConsent(false)
+        repo.setAnalyticsConsentShown()
+        assertFalse(repo.getAnalyticsConsent())
+    }
+
     // ── boolean settings round trips ──
 
     @Test
