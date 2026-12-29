@@ -70,6 +70,7 @@ import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.routes.FocusTabRoute
 import com.infinicada.focuspocus.ui.routes.InsightsTabRoute
 import com.infinicada.focuspocus.ui.routes.ManaRoute
+import com.infinicada.focuspocus.ui.routes.MovementRoute
 import com.infinicada.focuspocus.ui.routes.SessionSummaryDialog
 import com.infinicada.focuspocus.ui.routes.SettingsRoute
 import com.infinicada.focuspocus.ui.routes.SpellbookTabRoute
@@ -249,6 +250,9 @@ fun FocusPocusApp(
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showMana by rememberSaveable { mutableStateOf(false) }
+    var showMovement by rememberSaveable { mutableStateOf(false) }
+    // Settings was opened from the movement page, at the movement goal.
+    var settingsAtMovement by rememberSaveable { mutableStateOf(false) }
 
     if (showSettings) {
         SettingsRoute(
@@ -256,7 +260,24 @@ fun FocusPocusApp(
             sessionVM = sessionVM,
             spellbookVM = spellbookVM,
             progressionVM = progressionVM,
-            onNavigateBack = { showSettings = false },
+            onNavigateBack = {
+                showSettings = false
+                settingsAtMovement = false
+            },
+            startAtMovement = settingsAtMovement,
+            modifier = modifier
+        )
+        return
+    }
+
+    if (showMovement) {
+        MovementRoute(
+            settingsVM = settingsVM,
+            onOpenSettings = {
+                settingsAtMovement = true
+                showSettings = true
+            },
+            onNavigateBack = { showMovement = false },
             modifier = modifier
         )
         return
@@ -370,6 +391,7 @@ fun FocusPocusApp(
                         settingsVM = settingsVM,
                         progressionVM = progressionVM,
                         onOpenFocus = { currentDestination = AppDestinations.FOCUS },
+                        onOpenMovement = { showMovement = true },
                         modifier = contentModifier
                     )
 
@@ -399,6 +421,7 @@ fun FocusPocusApp(
                         settingsVM = settingsVM,
                         progressionVM = progressionVM,
                         onOpenMana = { showMana = true },
+                        onOpenMovement = { showMovement = true },
                         modifier = contentModifier
                     )
                 }

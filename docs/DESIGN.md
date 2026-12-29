@@ -100,6 +100,10 @@ hours and morning focus. Time on a day that hasn't met it counts for half in
   Android keystore key, so `BackupCodec` can't reach them. Exceptions from the
   client carry only a `GarminFailure`, never a request, so crash reports can't
   quote the key.
+- `MovementLog` keeps up to 90 days of figures next to the key, so they stay
+  out of backups and go when the key does. `runLog` reads the last 28 days from
+  Garmin on a new day, every six hours in use, or when asked. A past day is
+  judged by the goal it had; days from before the goal, by the current one.
 - `BuildConfig.GARMIN_GOAL` is always on in debug builds; `garminGoal` in
   `gradle.properties` decides for release builds (currently on).
 

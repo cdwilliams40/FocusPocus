@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -93,12 +94,15 @@ fun DayBarChart(
     colors: List<Color>,
     format: @Composable (Int) -> String,
     modifier: Modifier = Modifier,
-    height: Dp = 132.dp
+    height: Dp = 132.dp,
+    /** Drawn as a dashed line and named below the chart. */
+    goal: Int? = null
 ) {
     if (days.isEmpty()) return
     var selected by remember(days) { mutableStateOf<Int?>(null) }
     val totals = values.map { it.sum() }
-    val max = (totals.maxOrNull() ?: 0).coerceAtLeast(1)
+    val max = maxOf(totals.maxOrNull() ?: 0, goal ?: 0, 1)
+    val goalLine = MaterialTheme.colorScheme.onSurface
     val shown = selected ?: totals.lastIndex
     val baseline = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
     val captionValues = values[shown].mapIndexed { i, v -> seriesNames.getOrElse(i) { "" } to v }
@@ -167,13 +171,23 @@ fun DayBarChart(
                     bottom = top
                 }
             }
+            if (goal != null) {
+                val stroke = 1.5.dp.toPx()
+                val y = (size.height * (1f - goal.toFloat() / max)).coerceAtLeast(stroke)
+                val dash = 4.dp.toPx()
+                drawLine(
+                    goalLine, Offset(0f, y), Offset(size.width, y), stroke,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))
+                )
+            }
             drawLine(baseline, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
         }
         Spacer(modifier = Modifier.height(4.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(dayLabel(days.first(), withWeekday = false), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                stringResource(R.string.insights_chart_max, format(max)),
+                if (goal != null) stringResource(R.string.movement_chart_goal, format(goal))
+                else stringResource(R.string.insights_chart_max, format(max)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

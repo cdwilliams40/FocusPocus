@@ -146,6 +146,8 @@ fun SettingsScreen(
     onCancelWellGateRevision: () -> Unit = {},
     /** The movement goal's card; null in builds without the Garmin feature. */
     movementCard: (@Composable () -> Unit)? = null,
+    /** Open on the movement goal; going back then leaves Settings. */
+    startAtMovement: Boolean = false,
     autoBackupState: com.infinicada.focuspocus.AutoBackupState = com.infinicada.focuspocus.AutoBackupState(),
     onPickAutoBackupFolder: (android.net.Uri) -> Unit = {},
     onAutoBackupCadenceChanged: (com.infinicada.focuspocus.AutoBackupCadence) -> Unit = {},
@@ -174,8 +176,9 @@ fun SettingsScreen(
     focusMode: Boolean,
     onNavigateBack: () -> Unit
 ) {
-    var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
-    BackHandler(enabled = section != null) { section = null }
+    val start = SettingsSection.MOVEMENT.takeIf { startAtMovement }
+    var section by rememberSaveable { mutableStateOf(start) }
+    BackHandler(enabled = section != start) { section = start }
     val on = stringResource(R.string.label_on)
     val off = stringResource(R.string.label_off)
     val problems = protectionStatus.problemCount
@@ -225,7 +228,7 @@ fun SettingsScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = { if (section != null) section = null else onNavigateBack() }) {
+                    IconButton(onClick = { if (section != start) section = start else onNavigateBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 }

@@ -321,7 +321,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         // Progress already fetched may meet the new goal.
         movementSync.applyKnownProgress()
         _movementStatus.value = movementSync.status()
-        checkMovement(SyncReason.OPENED)
+        checkMovement(SyncReason.VIEWED)
     }
 
     /** "Keep current goal": withdraws only the queued change to the goal. */
@@ -361,7 +361,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             try {
                 withContext(Dispatchers.IO) {
                     if (movementSync.isDue(reason, System.currentTimeMillis(), DayKey.today())) {
-                        movementSync.run()
+                        movementSync.run(everything = true)
+                        // Today first; the past weeks can take a few seconds more.
+                        _movementStatus.value = movementSync.status()
+                        movementSync.runLog(force = reason == SyncReason.ASKED)
                     }
                 }
             } finally {

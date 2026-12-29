@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.infinicada.focuspocus.BuildConfig
 import com.infinicada.focuspocus.DisplayTicks
 import com.infinicada.focuspocus.ProtectionHealth
 import com.infinicada.focuspocus.R
@@ -62,6 +63,7 @@ fun WellTabRoute(
     settingsVM: SettingsViewModel,
     progressionVM: ProgressionViewModel,
     onOpenFocus: () -> Unit,
+    onOpenMovement: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -130,7 +132,7 @@ fun WellTabRoute(
         }
         val movementStatus by settingsVM.movementStatus.collectAsStateWithLifecycle()
         LaunchedEffect(homeTick) {
-            settingsVM.checkMovement(SyncReason.OPENED)
+            settingsVM.checkMovement(SyncReason.VIEWED)
         }
         // The goal was just met: show the Well refilling at full speed again.
         LaunchedEffect(movementStatus.goalMetToday) {
@@ -222,6 +224,7 @@ fun WellTabRoute(
             },
             trials = trials,
             movement = movementStatus,
+            onOpenMovement = onOpenMovement.takeIf { BuildConfig.GARMIN_GOAL },
             onClaimTrial = { trial -> progressionVM.claimTrial(trial.id) },
             modifier = modifier
         )

@@ -39,7 +39,8 @@ fun SettingsRoute(
     spellbookVM: SpellbookViewModel,
     progressionVM: ProgressionViewModel,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startAtMovement: Boolean = false
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -201,6 +202,7 @@ fun SettingsRoute(
             settingsVM.updateWellRefillGate(qEnabled, qStart, qEnd, mReq, mMin)
         },
         onCancelWellGateRevision = { settingsVM.cancelWellGateRevision() },
+        startAtMovement = startAtMovement,
         movementCard = if (BuildConfig.GARMIN_GOAL) {
             {
                 MovementGoalCard(

@@ -734,7 +734,7 @@
     <string name="movement_key_replace">Replace key</string>
     <string name="movement_key_remove">Remove key</string>
     <string name="movement_key_remove_title">Remove the Garmin key?</string>
-    <string name="movement_key_remove_message">The movement goal stays on, and can\'t be met without a key. To stop using it, turn the goal off; that takes 24 hours.</string>
+    <string name="movement_key_remove_message">The movement goal stays on, and can\'t be met without a key. The past days shown in the app are deleted. To stop using it, turn the goal off; that takes 24 hours.</string>
     <string name="movement_enable">Use a movement goal</string>
     <string name="movement_enable_desc">Turning it off takes 24 hours</string>
     <string name="movement_steps">Steps: %1$,d</string>
@@ -749,7 +749,41 @@
     <string name="movement_cooling_note">Making the goal harder applies at once. Making it easier, or turning it off, takes 24 hours.</string>
     <string name="movement_rest_today">Rest day: the movement goal doesn\'t apply</string>
     <string name="movement_met">Movement goal met today</string>
-    <string name="movement_progress" tools:ignore="PluralsCandidate">%1$,d of %2$,d steps, or %3$d of %4$d workout min</string>
+    <string name="movement_page_title">Movement</string>
+    <string name="movement_goal_off">No goal is set</string>
+    <string name="movement_to_go" tools:ignore="PluralsCandidate">%1$,d steps to go, or %2$d min of workout</string>
+    <string name="movement_steps_label">Steps</string>
+    <string name="movement_workout_label">Workout</string>
+    <string name="movement_steps_of">%1$,d of %2$,d</string>
+    <string name="movement_minutes_of" tools:ignore="PluralsCandidate">%1$d of %2$d min</string>
+    <string name="movement_number">%1$,d</string>
+    <string name="movement_steps_value" tools:ignore="PluralsCandidate">%1$,d steps</string>
+    <string name="movement_updated">Updated %1$s</string>
+    <string name="movement_range_four_weeks">4 weeks</string>
+    <string name="movement_streak">Streak</string>
+    <string name="movement_days_met">Days goal met</string>
+    <string name="movement_met_of">%1$d of %2$d</string>
+    <string name="movement_average_steps">Steps a day, on average</string>
+    <string name="movement_workout_time">Workout time</string>
+    <string name="movement_steps_chart">Steps per day</string>
+    <string name="movement_workout_chart">Workout per day</string>
+    <string name="movement_chart_goal">Goal: %1$s</string>
+    <string name="movement_workouts">Workouts</string>
+    <string name="movement_no_workouts">No workouts in this period</string>
+    <string name="movement_workout_unnamed">Workout</string>
+    <string name="movement_workout_manual">typed in, doesn\'t count</string>
+    <string name="movement_open_settings">Goal and Garmin settings</string>
+    <string name="movement_day_met">goal met</string>
+    <string name="movement_day_missed">goal missed</string>
+    <string name="movement_day_rest">rest day</string>
+    <string name="movement_day_open">not met yet</string>
+    <string name="movement_day_unknown">no data</string>
+    <string name="movement_insights_summary" tools:ignore="PluralsCandidate">%1$,d steps a day over the last week</string>
+    <string name="movement_insights_empty">Steps and workouts from Garmin</string>
+    <plurals name="movement_met_streak">
+        <item quantity="one">Goal met, %d day in a row</item>
+        <item quantity="other">Goal met, %d days in a row</item>
+    </plurals>
     <string name="movement_not_connected">Garmin isn\'t connected, so the movement goal can\'t be met. Add a key in Settings.</string>
     <string name="movement_failure_key">Garmin refused the key. It may have expired: create a new one and replace it in Settings.</string>
     <string name="movement_failure_rate">Garmin is limiting requests. Trying again later.</string>
