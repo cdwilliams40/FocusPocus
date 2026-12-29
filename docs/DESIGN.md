@@ -100,8 +100,8 @@ hours and morning focus. Time on a day that hasn't met it counts for half in
   Android keystore key, so `BackupCodec` can't reach them. Exceptions from the
   client carry only a `GarminFailure`, never a request, so crash reports can't
   quote the key.
-- `BuildConfig.GARMIN_GOAL` leaves the feature out of release builds unless
-  `-PgarminGoal=true` is passed.
+- `BuildConfig.GARMIN_GOAL` is always on in debug builds; `garminGoal` in
+  `gradle.properties` decides for release builds (currently on).
 
 ## Focus sessions
 

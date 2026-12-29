@@ -21,7 +21,7 @@ A focus app for Android built on three ideas: your most distracting apps share o
 - Set a daily goal of steps **or** workout minutes (6,000 steps or 20 minutes by default). Until you meet it, the time bank refills at **half speed**, or not at all if you choose
 - Read from your own Garmin account with a [personal API key](https://developer.garmin.com/gc-developer-program/personal/personal-api) you add in Settings. The key is stored encrypted on the phone and never goes into a backup. Workouts typed in by hand don't count
 - Making the goal harder is instant; making it easier or turning it off waits 24 hours. Three **rest days** a month, chosen by the day before
-- In debug builds only by default: Garmin's Personal API is for a person's own data, not for apps serving many users. `./gradlew assembleRelease -PgarminGoal=true` includes it in a release build
+- Included in release builds through `garminGoal=true` in `gradle.properties`. Garmin's Personal API is for a person's own data, not for apps serving many users, so set it to `false` before a wide public release
 
 ### Focus Sessions
 - **Block lists** either block the apps you pick or allow only those; optionally add newly installed apps automatically

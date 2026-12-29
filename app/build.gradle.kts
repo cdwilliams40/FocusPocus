@@ -38,8 +38,8 @@ android {
     }
 
     // The Garmin movement goal uses Garmin's Personal API, which is for a
-    // person's own data and not for apps serving many users. So it is in debug
-    // builds, and in a release build only when asked for: -PgarminGoal=true.
+    // person's own data and not for apps serving many users. It is always in
+    // debug builds; garminGoal in gradle.properties decides for release builds.
     val garminGoalInRelease = providers.gradleProperty("garminGoal").orNull == "true"
 
     buildTypes {
