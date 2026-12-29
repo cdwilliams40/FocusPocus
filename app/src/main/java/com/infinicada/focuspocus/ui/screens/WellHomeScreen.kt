@@ -1,7 +1,5 @@
 package com.infinicada.focuspocus.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,13 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
@@ -38,11 +35,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,10 +59,10 @@ import com.infinicada.focuspocus.limit.WellSnapshot
 import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.model.Perk
 import com.infinicada.focuspocus.model.Trial
-import com.infinicada.focuspocus.movement.MovementStatus
 import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.AppIcon
 import com.infinicada.focuspocus.ui.components.IconBadge
+import com.infinicada.focuspocus.ui.components.NavRow
 import com.infinicada.focuspocus.ui.components.RingGauge
 import com.infinicada.focuspocus.ui.components.SectionHeader
 import com.infinicada.focuspocus.ui.components.TrialRow
@@ -115,9 +109,9 @@ fun WellHomeScreen(
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
     onBlockedBySession: (appName: String) -> Unit = {},
-    movement: MovementStatus = MovementStatus(),
-    /** Null in builds without the Garmin feature. */
-    onOpenMovement: (() -> Unit)? = null
+    /** The daily goals that apply today; the row is left out when there are none. */
+    goals: List<GoalToday> = emptyList(),
+    onOpenGoals: () -> Unit = {}
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -138,14 +132,8 @@ fun WellHomeScreen(
 
     var requestTarget by remember { mutableStateOf<String?>(null) }
 
-    val movementItem: LazyListScope.() -> Unit = {
-        if (onOpenMovement != null && (well.refillGate.movement.enabled || movement.connected)) {
-            item(key = "movement") {
-                AppCard(onClick = onOpenMovement) {
-                    MovementHomeCard(well.refillGate.movement, movement, nowMillis)
-                }
-            }
-        }
+    val goalsItem: LazyListScope.() -> Unit = {
+        if (goals.isNotEmpty()) item(key = "goals") { GoalsRow(goals, onOpenGoals) }
     }
 
     LazyColumn(
@@ -173,7 +161,7 @@ fun WellHomeScreen(
 
         if (wellApps.isEmpty()) {
             item { WellEmptyState(onAddApps = onEditWellApps) }
-            movementItem()
+            goalsItem()
             return@LazyColumn
         }
 
@@ -188,7 +176,7 @@ fun WellHomeScreen(
             )
         }
 
-        movementItem()
+        goalsItem()
 
         item(key = "apps") {
             SectionHeader(stringResource(R.string.home_well_apps_header)) {
@@ -244,6 +232,21 @@ fun WellHomeScreen(
                 onRequestTime(pkg, minutes)
             },
             onDismiss = { requestTarget = null }
+        )
+    }
+}
+
+/** Which daily goals are still to do; leads to the Goals tab. */
+@Composable
+private fun GoalsRow(goals: List<GoalToday>, onClick: () -> Unit) {
+    val left = goals.filterNot { it.done }.map { stringResource(it.titleRes) }
+    AppCard(contentPadding = PaddingValues(0.dp)) {
+        NavRow(
+            icon = if (left.isEmpty()) Icons.Filled.Check else Icons.Filled.Flag,
+            title = stringResource(R.string.goals_today),
+            subtitle = if (left.isEmpty()) stringResource(R.string.goals_all_done)
+            else stringResource(R.string.goals_left, left.joinToString(", ")),
+            onClick = onClick
         )
     }
 }
@@ -391,6 +394,8 @@ private fun WellPanel(
                             stringResource(R.string.well_paused_quiet_hours)
                         pauseReason == RefillPauseReason.MOVEMENT ->
                             stringResource(R.string.well_paused_movement)
+                        pauseReason == RefillPauseReason.LEARNING ->
+                            stringResource(R.string.well_paused_learning)
                         else -> stringResource(
                             R.string.well_refill_line,
                             well.effectiveRefillIntervalAt(nowMillis),

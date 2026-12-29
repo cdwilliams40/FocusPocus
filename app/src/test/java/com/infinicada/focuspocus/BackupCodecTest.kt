@@ -200,6 +200,11 @@ class BackupCodecTest {
             Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STRICT,
             // A restore must not mark today's goal met or hand out rest days
             Constants.PrefsKeys.WELL_MOVEMENT_MET_DATE,
+            Constants.PrefsKeys.WELL_LEARNING_MET_DATE,
+            Constants.PrefsKeys.WELL_GATE_PENDING_LEARNING_ENABLED,
+            Constants.PrefsKeys.WELL_GATE_PENDING_LEARNING_MINUTES,
+            Constants.PrefsKeys.WELL_GATE_PENDING_LEARNING_APPS,
+            Constants.PrefsKeys.WELL_GATE_PENDING_LEARNING_STRICT,
             Constants.PrefsKeys.WELL_MOVEMENT_REST_DAYS,
             // Which migrations this device's data has been through
             Constants.PrefsKeys.SCHEMA_VERSION

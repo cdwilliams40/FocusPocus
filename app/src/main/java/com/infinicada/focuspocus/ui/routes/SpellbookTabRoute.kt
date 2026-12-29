@@ -47,7 +47,6 @@ import com.infinicada.focuspocus.ui.screens.EditBlockerScreen
 import com.infinicada.focuspocus.ui.screens.ProductiveAppsScreen
 import com.infinicada.focuspocus.ui.screens.ScheduleEditorScreen
 import com.infinicada.focuspocus.ui.screens.ScheduleListScreen
-import com.infinicada.focuspocus.ui.screens.SpellbookScreen
 import com.infinicada.focuspocus.ui.screens.TalismansScreen
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
@@ -55,6 +54,7 @@ import com.infinicada.focuspocus.viewmodel.SpellbookViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** The pages opened from the Focus tab: block lists, schedules, tags and productive apps. */
 @Composable
 fun SpellbookTabRoute(
     sessionVM: SessionViewModel,
@@ -83,17 +83,8 @@ fun SpellbookTabRoute(
     }
 
     when (val currentRoute = spellbookRoute) {
-        is SpellbookRoute.Overview -> SpellbookScreen(
-            blockerLists = blockerLists,
-            schedules = schedules,
-            talismans = talismans,
-            productiveAppCount = productiveApps.size,
-            onNavigateToProductiveApps = { spellbookVM.navigateTo(SpellbookRoute.ProductiveApps) },
-            onNavigateToEnchantments = { spellbookVM.navigateTo(SpellbookRoute.EnchantmentsList) },
-            onNavigateToRituals = { spellbookVM.navigateTo(SpellbookRoute.RitualsList) },
-            onNavigateToTalismans = { spellbookVM.navigateTo(SpellbookRoute.Talismans) },
-            modifier = modifier
-        )
+        // The Focus tab itself.
+        is SpellbookRoute.Overview -> Unit
 
         is SpellbookRoute.EnchantmentsList -> {
             val activeBlockersForList = if (focusMode) {

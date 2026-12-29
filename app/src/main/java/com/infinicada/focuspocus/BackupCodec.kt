@@ -2,6 +2,7 @@ package com.infinicada.focuspocus
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.infinicada.focuspocus.limit.LearningGoal
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.WellApp
@@ -60,6 +61,12 @@ object BackupCodec {
         Constants.PrefsKeys.WELL_MOVEMENT_STEPS,
         Constants.PrefsKeys.WELL_MOVEMENT_WORKOUT_MINUTES,
         Constants.PrefsKeys.WELL_MOVEMENT_STRICT,
+        Constants.PrefsKeys.WELL_LEARNING_ENABLED,
+        Constants.PrefsKeys.WELL_LEARNING_MINUTES,
+        Constants.PrefsKeys.WELL_LEARNING_APPS,
+        Constants.PrefsKeys.WELL_LEARNING_STRICT,
+        Constants.PrefsKeys.LEARNING_HISTORY,
+        Constants.PrefsKeys.DEVOTIONAL_ENABLED,
         Constants.PrefsKeys.RITUAL_EXCEPTIONS,
         Constants.PrefsKeys.PROGRESSION_ENABLED,
         Constants.PrefsKeys.TRIAL_ALERTS_ENABLED,
@@ -95,7 +102,9 @@ object BackupCodec {
         val formatVersion: Int = 0,
         val appVersionCode: Int = 0,
         val exportedAtMillis: Long = 0L,
-        val prefs: Map<String, PrefEntry?>? = null
+        val prefs: Map<String, PrefEntry?>? = null,
+        /** The devotional journal, which has a file of its own on the phone. */
+        val journal: Map<String, DevotionalEntry>? = null
     )
 
     sealed class ImportResult {
@@ -108,7 +117,8 @@ object BackupCodec {
     fun export(
         prefs: SharedPreferences,
         appVersionCode: Int,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        journal: Map<String, DevotionalEntry> = emptyMap()
     ): String {
         val all = prefs.all
         val entries = mutableMapOf<String, PrefEntry>()
@@ -130,7 +140,8 @@ object BackupCodec {
                 formatVersion = FORMAT_VERSION,
                 appVersionCode = appVersionCode,
                 exportedAtMillis = now,
-                prefs = entries
+                prefs = entries,
+                journal = journal.ifEmpty { null }
             )
         )
     }
@@ -138,7 +149,8 @@ object BackupCodec {
     fun import(
         prefs: SharedPreferences,
         json: String,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        journal: DevotionalStore? = null
     ): ImportResult {
         val file = try {
             AppJson.json.decodeFromString<BackupFile>(json)
@@ -188,6 +200,7 @@ object BackupCodec {
         Migrations.dropReflexTrials(prefs)
         holdWellApps(prefs, currentApps, currentRemovals, now)
         RitualExceptions.holdForRestore(prefs, currentSkips, now)
+        file.journal?.let { journal?.restore(it) }
         return ImportResult.Success(restored)
     }
 
@@ -241,6 +254,16 @@ object BackupCodec {
                     ?.toIntOrNull() ?: defaults.movement.workoutMinutes,
                 strict = backupValue(Constants.PrefsKeys.WELL_MOVEMENT_STRICT, "boolean")
                     ?.toBooleanStrictOrNull() ?: defaults.movement.strict
+            ),
+            learning = LearningGoal(
+                enabled = backupValue(Constants.PrefsKeys.WELL_LEARNING_ENABLED, "boolean")
+                    ?.toBooleanStrictOrNull() ?: defaults.learning.enabled,
+                minutes = backupValue(Constants.PrefsKeys.WELL_LEARNING_MINUTES, "int")
+                    ?.toIntOrNull() ?: defaults.learning.minutes,
+                packages = backupValue(Constants.PrefsKeys.WELL_LEARNING_APPS, "string")
+                    ?.split(',')?.toSet() ?: defaults.learning.packages,
+                strict = backupValue(Constants.PrefsKeys.WELL_LEARNING_STRICT, "boolean")
+                    ?.toBooleanStrictOrNull() ?: defaults.learning.strict
             )
         )
         return ManaWell.holdGateForRestore(prefs, incoming, now)

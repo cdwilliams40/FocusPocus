@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timer
@@ -146,8 +148,12 @@ fun SettingsScreen(
     onCancelWellGateRevision: () -> Unit = {},
     /** The movement goal's card; null in builds without the Garmin feature. */
     movementCard: (@Composable () -> Unit)? = null,
-    /** Open on the movement goal; going back then leaves Settings. */
-    startAtMovement: Boolean = false,
+    learningSummary: String,
+    learningCard: @Composable () -> Unit,
+    devotionalEnabled: Boolean,
+    onDevotionalEnabledChanged: (Boolean) -> Unit,
+    /** Open on this page; going back then leaves Settings. */
+    startAt: SettingsSection? = null,
     autoBackupState: com.infinicada.focuspocus.AutoBackupState = com.infinicada.focuspocus.AutoBackupState(),
     onPickAutoBackupFolder: (android.net.Uri) -> Unit = {},
     onAutoBackupCadenceChanged: (com.infinicada.focuspocus.AutoBackupCadence) -> Unit = {},
@@ -176,9 +182,8 @@ fun SettingsScreen(
     focusMode: Boolean,
     onNavigateBack: () -> Unit
 ) {
-    val start = SettingsSection.MOVEMENT.takeIf { startAtMovement }
-    var section by rememberSaveable { mutableStateOf(start) }
-    BackHandler(enabled = section != start) { section = start }
+    var section by rememberSaveable { mutableStateOf(startAt) }
+    BackHandler(enabled = section != startAt) { section = startAt }
     val on = stringResource(R.string.label_on)
     val off = stringResource(R.string.label_off)
     val problems = protectionStatus.problemCount
@@ -205,6 +210,8 @@ fun SettingsScreen(
                 else off
             )
         }
+        put(SettingsSection.LEARNING, learningSummary)
+        put(SettingsSection.DEVOTIONAL, if (devotionalEnabled) on else off)
         put(SettingsSection.FOCUS, stringResource(R.string.settings_focus_summary))
         put(SettingsSection.POINTS, if (progressionEnabled) on else off)
         put(SettingsSection.STRICT, if (isDeviceOwner) on else off)
@@ -228,7 +235,7 @@ fun SettingsScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = { if (section != start) section = start else onNavigateBack() }) {
+                    IconButton(onClick = { if (section != startAt) section = startAt else onNavigateBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 }
@@ -589,6 +596,25 @@ fun SettingsScreen(
                 }
             }
 
+            if (section == SettingsSection.LEARNING) {
+                learningCard()
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (section == SettingsSection.DEVOTIONAL) {
+                AppCard {
+                    SwitchRow(
+                        title = stringResource(R.string.devotional_enable),
+                        description = stringResource(R.string.devotional_enable_desc),
+                        checked = devotionalEnabled,
+                        onCheckedChange = onDevotionalEnabledChanged
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Hint(stringResource(R.string.devotional_privacy))
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             if (section == SettingsSection.STRICT) {
                 // Warden Mode (device owner) Card
                 var showRemoveWardenDialog by remember { mutableStateOf(false) }
@@ -882,10 +908,12 @@ fun SettingsScreen(
 }
 
 /** The pages of Settings, in the order the overview lists them. */
-private enum class SettingsSection(val titleRes: Int, val icon: ImageVector) {
+enum class SettingsSection(val titleRes: Int, val icon: ImageVector) {
     PROTECTION(R.string.settings_protection_health, Icons.Filled.Shield),
     TIME_BANK(R.string.settings_well_title, Icons.Filled.HourglassEmpty),
     MOVEMENT(R.string.movement_title, Icons.AutoMirrored.Filled.DirectionsRun),
+    LEARNING(R.string.learning_title, Icons.Filled.School),
+    DEVOTIONAL(R.string.devotional_title, Icons.AutoMirrored.Filled.MenuBook),
     FOCUS(R.string.settings_focus_behavior, Icons.Filled.Timer),
     POINTS(R.string.settings_progression_title, Icons.Filled.Star),
     STRICT(R.string.settings_device_owner, Icons.Filled.Lock),

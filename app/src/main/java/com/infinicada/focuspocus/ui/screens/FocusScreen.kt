@@ -106,7 +106,9 @@ fun FocusScreen(
     onEndBreak: () -> Unit,
     onEmergencyStop: () -> Unit = {},
     onBuyExtraBreak: () -> Unit = {},
-    onCreateEnchantment: () -> Unit = {}
+    onCreateEnchantment: () -> Unit = {},
+    /** Block lists, schedules and tags, after the session itself. */
+    setup: @Composable () -> Unit = {}
 ) {
     val activeTalisman = talismans.find { it.id == activeTalismanId }
     val activeTagName = activeTalisman?.name
@@ -152,6 +154,8 @@ fun FocusScreen(
                 onEmergencyStop = onEmergencyStop,
                 onBuyExtraBreak = onBuyExtraBreak
             )
+            Spacer(modifier = Modifier.height(24.dp))
+            setup()
         }
     } else {
         IdleContent(
@@ -165,6 +169,7 @@ fun FocusScreen(
             onSessionBreaksToggled = onSessionBreaksToggled,
             onStartClicked = onStartClicked,
             onCreateEnchantment = onCreateEnchantment,
+            setup = setup,
             modifier = modifier
         )
     }
@@ -186,6 +191,7 @@ private fun IdleContent(
     onSessionBreaksToggled: (Boolean) -> Unit,
     onStartClicked: () -> Unit,
     onCreateEnchantment: () -> Unit,
+    setup: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -221,6 +227,8 @@ private fun IdleContent(
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(4.dp))
+            setup()
         }
 
         // Pinned below the choices, so starting is always one tap away.

@@ -57,7 +57,7 @@ data class MovementGoal(
 }
 
 /**
- * Planned days off from the movement goal: a few a month, for illness or
+ * Planned days off from the daily goals: a few a month, for illness or
  * recovery, chosen no later than the day before. Pure date rules; the dates
  * are stored by [ManaWell] as "yyyyMMdd" keys.
  */

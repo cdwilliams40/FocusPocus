@@ -2,6 +2,7 @@ package com.infinicada.focuspocus.viewmodel
 
 import android.app.Application
 import android.util.Log
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.FirebaseApp
@@ -10,11 +11,17 @@ import com.infinicada.focuspocus.BackupCodec
 import com.infinicada.focuspocus.BuildConfig
 import com.infinicada.focuspocus.Constants
 import com.infinicada.focuspocus.DeviceOwnerManager
+import com.infinicada.focuspocus.DevotionalEntry
+import com.infinicada.focuspocus.DevotionalStatus
+import com.infinicada.focuspocus.DevotionalStore
 import com.infinicada.focuspocus.FocusPocusApplication
+import com.infinicada.focuspocus.Learning
+import com.infinicada.focuspocus.LearningStatus
 import com.infinicada.focuspocus.Progression
 import com.infinicada.focuspocus.SessionManager
 import com.infinicada.focuspocus.data.SettingsRepository
 import com.infinicada.focuspocus.limit.DayKey
+import com.infinicada.focuspocus.limit.LearningGoal
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.WellSettings
@@ -116,6 +123,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val movementSync = MovementSync(appPrefs, movementStore)
     private val _movementStatus = MutableStateFlow(movementSync.status())
     val movementStatus: StateFlow<MovementStatus> = _movementStatus.asStateFlow()
+
+    private val _learningStatus = MutableStateFlow(Learning.status(appPrefs))
+    val learningStatus: StateFlow<LearningStatus> = _learningStatus.asStateFlow()
+
+    private val devotionalStore = DevotionalStore.of(application)
+    private val _devotionalStatus = MutableStateFlow(readDevotional())
+    val devotionalStatus: StateFlow<DevotionalStatus> = _devotionalStatus.asStateFlow()
     private val _movementChecking = MutableStateFlow(false)
     val movementChecking: StateFlow<Boolean> = _movementChecking.asStateFlow()
 
@@ -310,6 +324,67 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _wellRefillGate.value = ManaWell.refillGateState(appPrefs)
         _autoBackupState.value = com.infinicada.focuspocus.AutoBackupManager.readState(appPrefs)
         _movementStatus.value = movementSync.status()
+        _learningStatus.value = Learning.status(appPrefs)
+    }
+
+    // ── Learning goal ──
+
+    /** Asks for new goal terms; easier ones wait 24 hours, like the Well's. */
+    fun updateLearningGoal(goal: LearningGoal) {
+        _wellRefillGate.value = ManaWell.updateLearningGoal(appPrefs, goal)
+        com.infinicada.focuspocus.RitualAlarmScheduler.scheduleNext(getApplication())
+        refreshLearning()
+    }
+
+    /** "Keep current goal": withdraws only the queued change to this goal. */
+    fun keepLearningGoal() = updateLearningGoal(ManaWell.refillGate(appPrefs).learning)
+
+    /** Brings every daily goal up to date; safe to call often. */
+    fun refreshGoals() {
+        checkMovement(SyncReason.VIEWED)
+        refreshLearning()
+        refreshDevotional()
+    }
+
+    /** Counts today's minutes again; time already spent may meet a new goal. */
+    fun refreshLearning() {
+        viewModelScope.launch {
+            _learningStatus.value = withContext(Dispatchers.IO) {
+                try {
+                    Learning.measure(getApplication(), appPrefs)
+                } catch (e: Exception) {
+                    Log.e("SettingsViewModel", "Learning time not measured", e)
+                }
+                Learning.status(appPrefs)
+            }
+        }
+    }
+
+    // ── Devotional ──
+
+    private fun readDevotional() = DevotionalStatus(
+        enabled = appPrefs.getBoolean(Constants.PrefsKeys.DEVOTIONAL_ENABLED, false),
+        entries = devotionalStore.entries()
+    )
+
+    /** Moves on to a new day; the entries only change from here. */
+    fun refreshDevotional() {
+        _devotionalStatus.value = _devotionalStatus.value.copy(todayKey = DayKey.today())
+    }
+
+    fun setDevotionalEnabled(enabled: Boolean) {
+        appPrefs.edit { putBoolean(Constants.PrefsKeys.DEVOTIONAL_ENABLED, enabled) }
+        _devotionalStatus.value = readDevotional()
+    }
+
+    fun saveDevotional(dayKey: String, entry: DevotionalEntry) {
+        devotionalStore.save(dayKey, entry)
+        _devotionalStatus.value = readDevotional()
+    }
+
+    fun deleteDevotional(dayKey: String) {
+        devotionalStore.delete(dayKey)
+        _devotionalStatus.value = readDevotional()
     }
 
     // ── Movement goal ──
@@ -450,7 +525,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     /** Writes the grimoire export to [uri]. Returns false on any failure. */
     fun exportBackup(uri: android.net.Uri): Boolean = try {
         val json = BackupCodec.export(
-            appPrefs, com.infinicada.focuspocus.BuildConfig.VERSION_CODE
+            appPrefs, com.infinicada.focuspocus.BuildConfig.VERSION_CODE,
+            journal = devotionalStore.entries()
         )
         val resolver = getApplication<Application>().contentResolver
         val stream = try {
@@ -471,7 +547,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         return try {
             getApplication<Application>().contentResolver.openInputStream(uri)
                 ?.use { it.readBytes().toString(Charsets.UTF_8) }
-                ?.let { BackupCodec.import(appPrefs, it) }
+                ?.let { BackupCodec.import(appPrefs, it, journal = devotionalStore) }
         } catch (e: Exception) {
             Log.e("SettingsViewModel", "Backup import failed", e)
             null

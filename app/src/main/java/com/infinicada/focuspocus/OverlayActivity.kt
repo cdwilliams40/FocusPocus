@@ -644,6 +644,8 @@ fun WellDryScreen(
                     stringResource(R.string.well_paused_quiet_hours)
                 pauseReason == RefillPauseReason.MOVEMENT ->
                     stringResource(R.string.well_paused_movement)
+                pauseReason == RefillPauseReason.LEARNING ->
+                    stringResource(R.string.well_paused_learning)
                 waitMillis != null -> stringResource(
                     R.string.overlay_well_dry_eta,
                     neededMinutes,

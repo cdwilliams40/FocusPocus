@@ -7,7 +7,7 @@
     <!-- Navigation -->
     <string name="nav_well">Accueil</string>
     <string name="nav_focus">Focus</string>
-    <string name="nav_spellbook">Règles</string>
+    <string name="nav_goals">Objectifs</string>
     <string name="nav_insights">Statistiques</string>
     <string name="nav_back">Retour</string>
 
@@ -142,8 +142,6 @@
     <string name="spellbook_no_enchantments">Choisissez les applications bloquées pendant les sessions</string>
     <string name="spellbook_no_rituals">Démarrez des sessions automatiquement</string>
     <string name="spellbook_more_count">+%d de plus</string>
-    <string name="spellbook_group_focus">Sessions de concentration</string>
-    <string name="spellbook_group_gear">Autres</string>
 
     <!-- Plurals for spellbook counts -->
     <plurals name="spellbook_app_count">
@@ -275,7 +273,7 @@
     <string name="onboarding_usage_granted">Accès à l\'utilisation autorisé</string>
     <string name="onboarding_grant_usage">Autoriser l\'accès</string>
     <string name="onboarding_done_title">Tout est prêt</string>
-    <string name="onboarding_done_desc">Vos applications limitées attendent maintenant que vous choisissiez une durée. Lancez une session depuis l\'onglet Focus, ou réglez des horaires et des tags NFC dans Règles.</string>
+    <string name="onboarding_done_desc">Vos applications limitées attendent maintenant que vous choisissiez une durée. Lancez une session depuis l\'onglet Focus, et réglez-y aussi des horaires et des tags NFC. Les objectifs quotidiens ont leur propre onglet.</string>
     <string name="onboarding_analytics_title">Aidez à améliorer Focus Pocus</string>
     <string name="onboarding_analytics_desc">Si l\'application plante, un rapport peut être envoyé via Firebase, un service de Google : ce qui s\'est passé, le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie. Vous pouvez changer cela à tout moment dans les paramètres.</string>
     <string name="onboarding_analytics_toggle">Envoyer les rapports de plantage</string>
@@ -543,7 +541,7 @@
 
     <!-- Sauvegarde / restauration -->
     <string name="settings_backup">Sauvegarde</string>
-    <string name="settings_backup_desc">Enregistrez vos listes, applications limitées, horaires, historique et réglages dans un fichier, pour ne pas perdre votre progression en changeant de téléphone ou en réinstallant. Une session en cours reste sur ce téléphone.</string>
+    <string name="settings_backup_desc">Enregistrez vos listes, applications limitées, horaires, historique, journal de méditation et réglages dans un fichier, pour ne pas perdre votre progression en changeant de téléphone ou en réinstallant. Une session en cours reste sur ce téléphone.</string>
     <string name="settings_backup_export">Enregistrer la sauvegarde…</string>
     <string name="settings_backup_import">Restaurer une sauvegarde…</string>
     <string name="backup_export_done">Sauvegarde enregistrée</string>
@@ -576,7 +574,7 @@
 
     <!-- Talisman sessions (2.0) -->
     <string name="toast_session_already_running">Une session est déjà en cours</string>
-    <string name="toast_talisman_no_setup">Choisissez d\'abord ce que fait ce tag dans Règles</string>
+    <string name="toast_talisman_no_setup">Choisissez d\'abord ce que fait ce tag dans l\'onglet Focus</string>
     <string name="toast_talisman_started">%1$s : session lancée</string>
     <string name="toast_talisman_ended">%1$s : session terminée</string>
     <string name="focus_talisman_locked">Scannez %1$s pour terminer cette session</string>
@@ -760,7 +758,7 @@
     <string name="movement_strict">Aucune recharge avant l\'objectif</string>
     <string name="movement_strict_desc">Au lieu de la mi-vitesse</string>
     <string name="movement_rest_title">Jours de repos</string>
-    <string name="movement_rest_desc">L\'objectif ne s\'applique pas un jour de repos. Jusqu\'à %1$d par mois, choisis au plus tard la veille.</string>
+    <string name="movement_rest_desc">Vos objectifs quotidiens ne s\'appliquent pas un jour de repos. Jusqu\'à %1$d par mois, choisis au plus tard la veille.</string>
     <string name="movement_pending">Un objectif plus facile prend effet dans %1$s. D\'ici là : %2$,d pas ou %3$d min de sport.</string>
     <string name="movement_keep">Garder l\'objectif actuel</string>
     <string name="movement_cooling_note">Durcir l\'objectif s\'applique tout de suite. L\'alléger ou le désactiver prend 24 heures.</string>
@@ -797,14 +795,61 @@
     <string name="movement_day_rest">jour de repos</string>
     <string name="movement_day_open">pas encore atteint</string>
     <string name="movement_day_unknown">aucune donnée</string>
-    <string name="movement_insights_summary">%1$,d pas par jour sur la dernière semaine</string>
-    <string name="movement_insights_empty">Pas et séances de Garmin</string>
     <plurals name="movement_met_streak">
         <item quantity="one">Objectif atteint, %d jour de suite</item>
         <item quantity="many">Objectif atteint, %d jours de suite</item>
         <item quantity="other">Objectif atteint, %d jours de suite</item>
     </plurals>
     <string name="movement_not_connected">Garmin n\'est pas connecté : l\'objectif de mouvement ne peut pas être atteint. Ajoutez une clé dans les Paramètres.</string>
+    <string name="well_paused_learning">Recharge en pause jusqu\'à l\'objectif d\'apprentissage du jour</string>
+    <string name="goals_add">Ajouter un objectif</string>
+    <string name="goals_add_movement">Des pas ou un entraînement, lus depuis Garmin</string>
+    <string name="goals_add_learning">Des minutes par jour dans une application comme Babbel</string>
+    <string name="goals_add_devotional">Noter ce que vous lisez chaque jour</string>
+    <string name="goals_today">Objectifs du jour</string>
+    <string name="goals_all_done">Tous atteints</string>
+    <string name="goals_left">Encore à faire : %1$s</string>
+    <string name="focus_setup_header">Votre configuration</string>
+    <string name="learning_title">Objectif d\'apprentissage</string>
+    <string name="learning_page_title">Apprentissage</string>
+    <string name="learning_desc">Votre réserve de temps se recharge à mi-vitesse chaque jour tant que vous n\'avez pas passé assez de temps dans les applications choisies, comme Babbel. C\'est le temps avec l\'application ouverte sur ce téléphone qui compte, pas les leçons terminées.</string>
+    <string name="learning_apps">Applications qui comptent</string>
+    <string name="learning_no_apps">Choisissez au moins une application pour utiliser l\'objectif</string>
+    <string name="learning_enable">Utiliser un objectif d\'apprentissage</string>
+    <string name="learning_minutes">%1$d min par jour</string>
+    <string name="learning_summary">%1$d min par jour</string>
+    <string name="learning_pending">Un objectif plus facile prend effet dans %1$s. D\'ici là : %2$d min dans %3$s.</string>
+    <string name="learning_cooling_note">Durcir l\'objectif s\'applique tout de suite. L\'alléger, ajouter ou changer des applications, ou le désactiver prend 24 heures.</string>
+    <string name="learning_needs_usage">Autorisez l\'accès à l\'utilisation pour compter votre temps dans ces applications. D\'ici là, l\'objectif ne peut pas être atteint.</string>
+    <string name="learning_to_go">Encore %1$d min</string>
+    <string name="learning_met">Objectif d\'apprentissage atteint aujourd\'hui</string>
+    <string name="learning_rest_today">Jour de repos : l\'objectif d\'apprentissage ne s\'applique pas</string>
+    <string name="learning_open_app">Ouvrir %1$s</string>
+    <string name="learning_total">Temps d\'apprentissage</string>
+    <string name="learning_chart">Apprentissage par jour</string>
+    <string name="learning_open_settings">Réglages de l\'objectif</string>
+    <string name="devotional_title">Méditation quotidienne</string>
+    <string name="devotional_page_title">Méditation</string>
+    <string name="devotional_enable">Suivre une méditation quotidienne</string>
+    <string name="devotional_enable_desc">Ajoute une carte à l\'onglet Objectifs pour noter ce que vous avez lu. La désactiver conserve votre journal.</string>
+    <string name="devotional_privacy">Votre journal reste sur ce téléphone et dans les sauvegardes que vous faites. Ces fichiers ne sont pas chiffrés : gardez-les en lieu sûr.</string>
+    <string name="devotional_question">Qu\'avez-vous lu aujourd\'hui ?</string>
+    <string name="devotional_read_today">Lu aujourd\'hui : %1$s</string>
+    <string name="devotional_done_today">Fait pour aujourd\'hui</string>
+    <string name="devotional_reading">Ce que vous avez lu</string>
+    <string name="devotional_reading_example">Jean 3:1–21</string>
+    <string name="devotional_notes">Notes (facultatif)</string>
+    <string name="devotional_save">Enregistrer</string>
+    <string name="devotional_saved">Enregistré</string>
+    <string name="devotional_delete">Supprimer</string>
+    <string name="devotional_delete_title">Supprimer cette entrée ?</string>
+    <string name="devotional_last_weeks">Jours sur 4 semaines</string>
+    <string name="devotional_journal">Journal</string>
+    <string name="devotional_empty">Vos lectures apparaîtront ici, jour après jour.</string>
+    <string name="devotional_search">Chercher dans le journal</string>
+    <string name="devotional_no_match">Aucun résultat</string>
+    <string name="devotional_day_done">lu</string>
+    <string name="devotional_day_none">rien de noté</string>
     <string name="movement_failure_key">Garmin a refusé la clé. Elle a peut-être expiré : créez-en une nouvelle et remplacez-la dans les Paramètres.</string>
     <string name="movement_failure_rate">Garmin limite les requêtes. Nouvel essai plus tard.</string>
     <string name="movement_failure_offline">Impossible de joindre Garmin. Vérifiez votre connexion.</string>

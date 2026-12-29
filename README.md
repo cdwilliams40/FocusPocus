@@ -21,8 +21,18 @@ A focus app for Android built on three ideas: your most distracting apps share o
 - Set a daily goal of steps **or** workout minutes (6,000 steps or 20 minutes by default). Until you meet it, the time bank refills at **half speed**, or not at all if you choose
 - Read from your own Garmin account with a [personal API key](https://developer.garmin.com/gc-developer-program/personal/personal-api) you add in Settings. The key is stored encrypted on the phone and never goes into a backup. Workouts typed in by hand don't count
 - Making the goal harder is instant; making it easier or turning it off waits 24 hours. Three **rest days** a month, chosen by the day before
-- Home shows today's steps and workout minutes against the goal and the last seven days. The **Movement** page adds the streak, averages, charts for 7 days or 4 weeks, and your workouts
+- The Goals tab shows today's steps and workout minutes against the goal and the last seven days. The **Movement** page adds the streak, averages, charts for 7 days or 4 weeks, and your workouts
 - Included in release builds through `garminGoal=true` in `gradle.properties`. Garmin's Personal API is for a person's own data, not for apps serving many users, so set it to `false` before a wide public release
+
+### Learning Goal
+- Set a number of minutes a day (15 by default) in apps you choose, such as Babbel. Until you reach it, the time bank refills at **half speed**, or not at all if you choose; with the movement goal unmet too, it is still half speed
+- Counted from the phone's own usage access, so it works with any app. It measures time with the app open, not lessons finished; a limited app can't be chosen
+- The same 24-hour rule and rest days as the movement goal, with its own streak and charts
+
+### Daily Devotional
+- Note what you read each day, with optional notes. A day with an entry is a day done; you can fill in or change an earlier day
+- A **journal** of every entry, newest first, that you can search. It is kept until you delete it, and never leaves the phone except in a backup file you make
+- It has a streak but doesn't affect the time bank
 
 ### Focus Sessions
 - **Block lists** either block the apps you pick or allow only those; optionally add newly installed apps automatically
@@ -57,7 +67,7 @@ One switch (today, 7 days, 30 days) for every section: minutes used in limited a
 - Settings → Permissions answers "am I actually protected right now?": accessibility service alive, usage access granted, notifications allowed, battery optimization exempted, each with a one-tap fix
 
 ### Backup & Restore
-- Export block lists, limited apps, schedules, NFC tags, productive apps, history and settings to a JSON file; restore on a reinstall or a new phone
+- Export block lists, limited apps, schedules, NFC tags, productive apps, history, the devotional journal and settings to a JSON file (not encrypted); restore on a reinstall or a new phone
 - Optionally back up automatically to a folder you choose, daily or weekly
 - Running sessions, open limited apps and the time bank's level stay on the device
 - A restore can't be used to break a commitment: it's refused during a focus session, it can add limited apps but only queues the removal of ones it leaves out, and it can't loosen the time bank without the usual 24 hours
@@ -134,9 +144,9 @@ cd FocusPocus
 
 On first launch, a guided setup lets you choose your first limited apps and walks you through the permissions (accessibility, Do Not Disturb access, usage access, and optional crash reports, which stay off unless you turn them on). You then land on Home. From there:
 
-1. **Create a block list** from the Focus tab or under Rules, then start a session from the Focus tab.
+1. **Create a block list** on the Focus tab, then start a session there.
 2. **Add a schedule** for sessions that should start on their own, and **add an NFC tag** if you want one to end it, or to start and end its own session.
-3. **Choose productive apps** (Rules → Productive apps) so time in them earns points.
+3. **Choose productive apps** (Focus → Productive apps) so time in them earns points.
 
 ## Usage
 
@@ -144,7 +154,7 @@ The app has four tabs, with your points and Settings in the top bar.
 
 ### Home
 - The time bank: what's left, when it's full again, minutes used today, and a button to add time for points
-- Your **movement** today and over the last week, if you use Garmin
+- Which of today's **goals** are still to do
 - Your **limited apps**, each with an **Open** or **Close** button. Open ones come first, then the most opened; apps the running focus session blocks are dimmed
 - **Edit** to add apps, set replacements, or remove apps (24 hours)
 - Today's **challenges**
@@ -153,14 +163,16 @@ The app has four tabs, with your points and Settings in the top bar.
 - Pick a length, what to block, and whether breaks are allowed, then tap **Start focusing**; take or end breaks while a session runs
 - While a session needs an NFC tag to end, the stop button shows **Locked**
 
-### Rules
-- **Block lists**, **Schedules**, **NFC tags** and **Productive apps**
+- **Your setup**, below the session: **Block lists**, **Schedules**, **NFC tags** and **Productive apps**
+
+### Goals
+- A card for each daily goal you use (**Movement**, **Learning**, **Devotional**) with today and the last seven days; tap one for its page. Goals you don't use yet are listed below, ready to set up
 
 ### Insights
 - See [Insights](#insights) above
 
 ### Settings
-- One page each for permissions (with the blocking log and a diagnostics report you can read, then share), the time bank, the movement goal, focus sessions (breaks, emergency stop, Do Not Disturb, NFC lock), points and challenges, strict mode, appearance (three color themes, dark by default), backup, and privacy
+- One page each for permissions (with the blocking log and a diagnostics report you can read, then share), the time bank, the movement goal, the learning goal, the devotional, focus sessions (breaks, emergency stop, Do Not Disturb, NFC lock), points and challenges, strict mode, appearance (three color themes, dark by default), backup, and privacy
 
 ## Tech Stack
 
@@ -181,6 +193,8 @@ app/src/main/java/com/infinicada/focuspocus/
 ├── OverlayActivity.kt                 # The blocked, "how long?" and "out of time" screens
 ├── SessionManager.kt, SessionRecorder.kt  # Session state and history
 ├── Progression.kt, ManaRules.kt, TrialEngine.kt  # Points, their rules, and challenges
+├── Learning.kt                        # Learning goal: minutes in chosen apps
+├── Devotional.kt                      # Devotional journal and streak
 ├── ProductiveApps.kt                  # Productive apps that earn points
 ├── Migrations.kt                      # Stored-data schema steps
 ├── BackupCodec.kt                     # Backup export / import

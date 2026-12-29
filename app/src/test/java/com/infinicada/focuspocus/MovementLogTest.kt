@@ -1,6 +1,8 @@
 package com.infinicada.focuspocus
 
 import com.infinicada.focuspocus.limit.DayKey
+import com.infinicada.focuspocus.limit.GoalDayState
+import com.infinicada.focuspocus.limit.GoalDays
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.RestDays
@@ -10,7 +12,6 @@ import com.infinicada.focuspocus.movement.GarminFailure
 import com.infinicada.focuspocus.movement.HttpReply
 import com.infinicada.focuspocus.movement.HttpTransport
 import com.infinicada.focuspocus.movement.MovementDay
-import com.infinicada.focuspocus.movement.MovementDayState
 import com.infinicada.focuspocus.movement.MovementLog
 import com.infinicada.focuspocus.movement.MovementStatus
 import com.infinicada.focuspocus.movement.MovementStore
@@ -30,14 +31,14 @@ class MovementLogTest {
     private val now = System.currentTimeMillis()
     private val today = DayKey.of(now)
     private val goal = MovementGoal(enabled = true, steps = 6_000, workoutMinutes = 20)
-    private fun ago(days: Int) = MovementLog.lastDays(today, days + 1).first()
+    private fun ago(days: Int) = GoalDays.lastDays(today, days + 1).first()
     private fun iso(days: Int) = RestDays.parse(ago(days)).toString()
 
     // ── The log's own rules ──
 
     @Test
     fun `days are oldest first and end today`() {
-        assertEquals(listOf("20260227", "20260228", "20260301"), MovementLog.lastDays("20260301", 3))
+        assertEquals(listOf("20260227", "20260228", "20260301"), GoalDays.lastDays("20260301", 3))
     }
 
     @Test
@@ -58,15 +59,15 @@ class MovementLogTest {
         assertEquals(4, log.streak(today, goal, restDays = setOf(ago(2)), metToday = true))
         assertEquals(1, log.streak(today, goal, restDays = emptySet(), metToday = false))
         assertEquals(0, MovementLog().streak(today, goal, emptySet(), metToday = false))
-        assertEquals(MovementDayState.UNKNOWN, log.state(ago(2), today, goal, emptySet(), false))
-        assertEquals(MovementDayState.MISSED, log.state(ago(5), today, goal, emptySet(), false))
+        assertEquals(GoalDayState.UNKNOWN, log.state(ago(2), today, goal, emptySet(), false))
+        assertEquals(GoalDayState.MISSED, log.state(ago(5), today, goal, emptySet(), false))
     }
 
     @Test
     fun `the average leaves out today and days without data`() {
         val log = MovementLog(mapOf(today to MovementDay(10), ago(1) to MovementDay(4_000), ago(3) to MovementDay(8_000)))
-        assertEquals(6_000, log.averageSteps(MovementLog.lastDays(today, 7), today))
-        assertNull(MovementLog().averageSteps(MovementLog.lastDays(today, 7), today))
+        assertEquals(6_000, log.averageSteps(GoalDays.lastDays(today, 7), today))
+        assertNull(MovementLog().averageSteps(GoalDays.lastDays(today, 7), today))
     }
 
     // ── Reading it from Garmin ──
