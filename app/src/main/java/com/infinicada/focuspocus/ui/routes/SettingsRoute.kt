@@ -44,6 +44,7 @@ fun SettingsRoute(
     val resources = LocalResources.current
 
     val themeMode by settingsVM.themeMode.collectAsStateWithLifecycle()
+    val colorTheme by settingsVM.colorTheme.collectAsStateWithLifecycle()
     val breakDurationMinutes by settingsVM.breakDurationMinutes.collectAsStateWithLifecycle()
     val maxBreaksPerSession by settingsVM.maxBreaksPerSession.collectAsStateWithLifecycle()
     val emergencyBreakCadenceWeeks by settingsVM.emergencyBreakCadenceWeeks.collectAsStateWithLifecycle()
@@ -107,6 +108,8 @@ fun SettingsRoute(
         },
         themeMode = themeMode,
         onThemeModeChanged = { settingsVM.setThemeMode(it) },
+        colorTheme = colorTheme,
+        onColorThemeChanged = { settingsVM.setColorTheme(it) },
         breakDurationMinutes = breakDurationMinutes,
         maxBreaksPerSession = maxBreaksPerSession,
         onBreakDurationChanged = { settingsVM.setBreakDuration(it) },

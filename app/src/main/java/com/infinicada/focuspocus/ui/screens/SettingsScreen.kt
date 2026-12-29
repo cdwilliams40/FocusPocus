@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -93,9 +95,11 @@ import com.infinicada.focuspocus.ui.components.AppBackground
 import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.NavRow
 import com.infinicada.focuspocus.ui.components.RadioRow
+import com.infinicada.focuspocus.ui.components.SectionHeader
 import com.infinicada.focuspocus.ui.components.SwitchRow
 import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -114,6 +118,8 @@ fun SettingsScreen(
     onClearEnforcementLog: () -> Unit = {},
     themeMode: ThemeMode,
     onThemeModeChanged: (ThemeMode) -> Unit,
+    colorTheme: ColorTheme,
+    onColorThemeChanged: (ColorTheme) -> Unit,
     breakDurationMinutes: Int,
     maxBreaksPerSession: Int,
     onBreakDurationChanged: (Int) -> Unit,
@@ -197,7 +203,7 @@ fun SettingsScreen(
         put(SettingsSection.FOCUS, stringResource(R.string.settings_focus_summary))
         put(SettingsSection.POINTS, if (progressionEnabled) on else off)
         put(SettingsSection.STRICT, if (isDeviceOwner) on else off)
-        put(SettingsSection.APPEARANCE, themeName(themeMode))
+        put(SettingsSection.APPEARANCE, "${colorThemeName(colorTheme)} · ${themeName(themeMode)}")
         put(SettingsSection.BACKUP, stringResource(R.string.settings_backup_summary))
         put(SettingsSection.PRIVACY, stringResource(R.string.settings_privacy_summary))
     }
@@ -337,10 +343,24 @@ fun SettingsScreen(
             }
 
             if (section == SettingsSection.APPEARANCE) {
-                // Appearance Card
+                SectionHeader(stringResource(R.string.settings_colors))
+                Spacer(modifier = Modifier.height(8.dp))
                 AppCard {
                     Column {
-
+                        ColorTheme.entries.forEach { theme ->
+                            RadioRow(
+                                title = colorThemeName(theme),
+                                selected = colorTheme == theme,
+                                onClick = { onColorThemeChanged(theme) }
+                            ) { ThemeSwatches(theme) }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionHeader(stringResource(R.string.settings_brightness))
+                Spacer(modifier = Modifier.height(8.dp))
+                AppCard {
+                    Column {
                         ThemeMode.entries.forEach { mode ->
                             RadioRow(
                                 title = themeName(mode),
@@ -875,6 +895,31 @@ private fun themeName(mode: ThemeMode): String = stringResource(
         ThemeMode.SYSTEM -> R.string.settings_theme_system
     }
 )
+
+@Composable
+private fun colorThemeName(theme: ColorTheme): String = stringResource(
+    when (theme) {
+        ColorTheme.SLATE -> R.string.settings_colors_slate
+        ColorTheme.OLIVE -> R.string.settings_colors_olive
+        ColorTheme.NAVY -> R.string.settings_colors_navy
+    }
+)
+
+/** The main colours of a theme, so it can be judged before picking it. */
+@Composable
+private fun ThemeSwatches(theme: ColorTheme) {
+    val scheme = theme.scheme(darkTheme = true)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf(scheme.primaryContainer, scheme.primary, scheme.secondary, scheme.errorContainer).forEach {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .background(it, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            )
+        }
+    }
+}
 
 /** Every page with a line on where it stands; one without a summary is left out. */
 @Composable

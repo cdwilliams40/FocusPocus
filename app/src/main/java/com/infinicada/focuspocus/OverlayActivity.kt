@@ -209,7 +209,9 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         // singleTask, so onNewIntent re-renders this same instance for the next
         // blocked app, and a leftover flag would leave its buttons dead.
         granting = false
-        val themeMode = (application as FocusPocusApplication).container.settings.getThemeMode()
+        val settings = (application as FocusPocusApplication).container.settings
+        val themeMode = settings.getThemeMode()
+        val colorTheme = settings.getColorTheme()
 
         val appName = intent.getStringExtra("appName")?.take(200) ?: "App"
         val spellName = intent.getStringExtra("spellName")?.take(200)
@@ -244,7 +246,7 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                 }
             } else null
             setContent {
-                FocusPocusTheme(themeMode = themeMode) { key(blocksShown) {
+                FocusPocusTheme(themeMode = themeMode, colorTheme = colorTheme) { key(blocksShown) {
                     if (choices.isEmpty()) {
                         WellDryScreen(
                             appName = appName,
@@ -291,7 +293,7 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         }
 
         setContent {
-            FocusPocusTheme(themeMode = themeMode) {
+            FocusPocusTheme(themeMode = themeMode, colorTheme = colorTheme) {
                 key(blocksShown) {
                     OverlayScreen(
                         appName = appName,

@@ -53,6 +53,7 @@ object Constants {
         // (set at session start and whenever a break ends)
         const val FOCUS_SEGMENT_START_MILLIS = "focusSegmentStartMillis"
         const val THEME_MODE = "themeMode"
+        const val COLOR_THEME = "colorTheme"
         const val HIDE_STOP_BUTTON = "hideStopButton"
 
         // Emergency break keys

@@ -25,6 +25,7 @@ import com.infinicada.focuspocus.movement.MovementStatus
 import com.infinicada.focuspocus.movement.MovementStore
 import com.infinicada.focuspocus.movement.MovementSync
 import com.infinicada.focuspocus.movement.SyncReason
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _themeMode = MutableStateFlow(repo.getThemeMode())
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    private val _colorTheme = MutableStateFlow(repo.getColorTheme())
+    val colorTheme: StateFlow<ColorTheme> = _colorTheme.asStateFlow()
 
     private val _breakDurationMinutes = MutableStateFlow(repo.getBreakDurationMinutes())
     val breakDurationMinutes: StateFlow<Int> = _breakDurationMinutes.asStateFlow()
@@ -139,6 +143,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
         repo.setThemeMode(mode)
+    }
+
+    fun setColorTheme(theme: ColorTheme) {
+        _colorTheme.value = theme
+        repo.setColorTheme(theme)
     }
 
     fun setBreakDuration(minutes: Int) {

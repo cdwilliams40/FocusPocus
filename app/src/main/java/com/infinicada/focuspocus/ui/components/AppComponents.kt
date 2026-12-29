@@ -197,7 +197,12 @@ fun SwitchRow(
 
 /** One choice of a set. */
 @Composable
-fun RadioRow(title: String, selected: Boolean, onClick: () -> Unit) {
+fun RadioRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    trailing: @Composable () -> Unit = {}
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -207,7 +212,8 @@ fun RadioRow(title: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         RadioButton(selected = selected, onClick = null)
         Spacer(modifier = Modifier.width(12.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        trailing()
     }
 }
 

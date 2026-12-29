@@ -39,6 +39,7 @@ object BackupCodec {
         Constants.PrefsKeys.MANA_HISTORY,
         Constants.PrefsKeys.WELL_HISTORY,
         Constants.PrefsKeys.THEME_MODE,
+        Constants.PrefsKeys.COLOR_THEME,
         Constants.PrefsKeys.MUTE_BLOCKED_NOTIFICATIONS,
         Constants.PrefsKeys.BREAK_DURATION_MINUTES,
         Constants.PrefsKeys.MAX_BREAKS_PER_SESSION,

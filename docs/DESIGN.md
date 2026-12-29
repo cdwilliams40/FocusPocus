@@ -30,11 +30,11 @@ migration for no gain. String resource names follow the code.
 ## Look
 
 - Dark unless the user picks otherwise, launch window included.
-- Flat surfaces from one palette: slate `2A3D45`, sand `DDC9B4`, taupes
-  `BCAC9B` and `7A6C5D`, rose `C17C74`. On dark, slate is the background and
-  sand is the accent for things to tap and time left; on light it is the
-  other way round. Taupe marks points and things that are waiting, rose what
-  needs attention. No gradients, glows or decorative fonts.
+- Three color themes (`ColorTheme` in `Color.kt`), each with a dark and a
+  light version: slate and sand (the default), olive and gold, navy and sky.
+  The roles do the same job in each: primary for things to tap and time left,
+  tertiary for points and things that are waiting, error for what needs
+  attention. Flat surfaces; no gradients, glows or decorative fonts.
 - The pieces are in `ui/components/AppComponents.kt`: `AppCard`, `NavRow`,
   `SwitchRow`, `RadioRow`, `RingGauge`, `IconBadge`, `SectionHeader`. Use
   them before writing a new row.

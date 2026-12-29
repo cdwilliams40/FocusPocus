@@ -172,6 +172,11 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_system">Match system</string>
+    <string name="settings_colors">Colors</string>
+    <string name="settings_brightness">Brightness</string>
+    <string name="settings_colors_slate">Slate and sand</string>
+    <string name="settings_colors_olive">Olive and gold</string>
+    <string name="settings_colors_navy">Navy and sky</string>
     <string name="settings_focus_behavior">Focus sessions</string>
     <string name="settings_cannot_change_active">Can\'t be changed during a session</string>
     <plurals name="settings_break_duration">

@@ -3,6 +3,7 @@ package com.infinicada.focuspocus.data
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.infinicada.focuspocus.Constants
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
 
 class SettingsRepository(private val prefs: SharedPreferences) {
@@ -18,6 +19,15 @@ class SettingsRepository(private val prefs: SharedPreferences) {
 
     fun setThemeMode(mode: ThemeMode) {
         prefs.edit { putString(Constants.PrefsKeys.THEME_MODE, mode.name) }
+    }
+
+    fun getColorTheme(): ColorTheme {
+        val stored = prefs.getString(Constants.PrefsKeys.COLOR_THEME, null)
+        return ColorTheme.entries.firstOrNull { it.name == stored } ?: ColorTheme.SLATE
+    }
+
+    fun setColorTheme(theme: ColorTheme) {
+        prefs.edit { putString(Constants.PrefsKeys.COLOR_THEME, theme.name) }
     }
 
     /**
