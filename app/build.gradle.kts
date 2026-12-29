@@ -14,8 +14,8 @@ android {
         applicationId = "com.infinicada.focuspocus"
         minSdk = 29
         targetSdk = 37
-        versionCode = 50
-        versionName = "2.1.1"
+        versionCode = 51
+        versionName = "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -37,8 +37,17 @@ android {
         }
     }
 
+    // The Garmin movement goal uses Garmin's Personal API, which is for a
+    // person's own data and not for apps serving many users. It is always in
+    // debug builds; garminGoal in gradle.properties decides for release builds.
+    val garminGoalInRelease = providers.gradleProperty("garminGoal").orNull == "true"
+
     buildTypes {
+        debug {
+            buildConfigField("boolean", "GARMIN_GOAL", "true")
+        }
         release {
+            buildConfigField("boolean", "GARMIN_GOAL", "$garminGoalInRelease")
             if (uploadStoreFile != null) {
                 signingConfig = signingConfigs.getByName("upload")
             }

@@ -1,21 +1,46 @@
 package com.infinicada.focuspocus.ui.routes
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.infinicada.focuspocus.Constants
 import com.infinicada.focuspocus.ProductiveApps
 import com.infinicada.focuspocus.UsageStatsHelper
 import com.infinicada.focuspocus.navigation.SpellbookRoute
+import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 import com.infinicada.focuspocus.ui.screens.BlockerListScreen
 import com.infinicada.focuspocus.ui.screens.CreateBlockerScreen
 import com.infinicada.focuspocus.ui.screens.EditBlockerScreen
@@ -170,7 +195,6 @@ fun SpellbookTabRoute(
                 onDeleteTag = {
                     if (it.id !in lockedTalismanIds) spellbookVM.deleteTalisman(it)
                 },
-                onNavigateBack = { spellbookVM.navigateTo(SpellbookRoute.Overview) },
                 modifier = modifier
             )
         }
@@ -203,7 +227,6 @@ fun SpellbookTabRoute(
                 usageAccessGranted = usageGranted,
                 onGrantUsageAccess = { UsageStatsHelper.openUsageAccessSettings(context) },
                 onSetApps = { spellbookVM.setProductiveApps(it) },
-                onNavigateBack = { spellbookVM.navigateTo(SpellbookRoute.Overview) },
                 modifier = modifier
             )
         }

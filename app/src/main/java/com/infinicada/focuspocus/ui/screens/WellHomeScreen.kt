@@ -1,9 +1,9 @@
 package com.infinicada.focuspocus.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,22 +11,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -34,25 +35,28 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.AppOpenStats
 import com.infinicada.focuspocus.limit.GuardStatus
+import com.infinicada.focuspocus.limit.RefillPauseReason
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
 import com.infinicada.focuspocus.limit.WellMath
@@ -60,17 +64,18 @@ import com.infinicada.focuspocus.limit.WellSnapshot
 import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.model.Perk
 import com.infinicada.focuspocus.model.Trial
-import com.infinicada.focuspocus.ui.components.TrialRow
+import com.infinicada.focuspocus.movement.MovementStatus
+import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.AppIcon
-import com.infinicada.focuspocus.ui.components.GlassCard
-import com.infinicada.focuspocus.ui.components.ManaChip
+import com.infinicada.focuspocus.ui.components.IconBadge
+import com.infinicada.focuspocus.ui.components.RingGauge
 import com.infinicada.focuspocus.ui.components.SectionHeader
+import com.infinicada.focuspocus.ui.components.TrialRow
 import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
 import kotlinx.coroutines.delay
 
 /** Tiles per row in the "Request time" app grid. */
-private const val REQUEST_GRID_COLUMNS = 4
 
 /**
  * The app's default screen: the Mana Well and the apps behind it. The Well
@@ -96,7 +101,6 @@ fun WellHomeScreen(
     manaBalance: Long,
     batteryUnrestricted: Boolean,
     onFixBattery: () -> Unit,
-    onOpenMana: () -> Unit,
     onOpenFocus: () -> Unit,
     onEditWellApps: () -> Unit,
     onEndPact: (packageName: String) -> Unit,
@@ -109,7 +113,8 @@ fun WellHomeScreen(
     onClaimTrial: (Trial) -> Unit = {},
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
-    onBlockedBySession: (appName: String) -> Unit = {}
+    onBlockedBySession: (appName: String) -> Unit = {},
+    movement: MovementStatus = MovementStatus()
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -117,35 +122,24 @@ fun WellHomeScreen(
     val running = remember(wellApps, activePacts, nowMillis) {
         wellApps.map { it.packageName }.filter { (activePacts[it] ?: 0L) > nowMillis }
     }
-    // Most-opened first, so the apps opened most sit where the thumb lands.
-    val requestable = remember(wellApps, running, todayOpenStats) {
-        wellApps.map { it.packageName }
-            .filter { it !in running }
-            .sortedByDescending { todayOpenStats[it]?.opens ?: 0 }
+    // Open apps first, then the ones opened most.
+    val sortedApps = remember(wellApps, running, todayOpenStats) {
+        wellApps.sortedWith(
+            compareByDescending<WellApp> { it.packageName in running }
+                .thenByDescending { todayOpenStats[it.packageName]?.opens ?: 0 }
+        )
     }
     // The dashboard's clock can trail the snapshot by a beat right after a
     // draw; never read the Well at an instant before it was taken.
     val wellNow = maxOf(nowMillis, well.takenAtMillis)
-    val opensToday = wellApps.sumOf { todayOpenStats[it.packageName]?.opens ?: 0 }
 
     var requestTarget by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
-            DashboardHeader(
-                runningCount = running.size,
-                opensToday = opensToday,
-                anyApps = wellApps.isNotEmpty(),
-                progressionEnabled = progressionEnabled,
-                manaBalance = manaBalance,
-                onOpenMana = onOpenMana
-            )
-        }
-
         if (sessionActive) {
             item {
                 SessionBanner(
@@ -155,27 +149,13 @@ fun WellHomeScreen(
                     breakTimeRemaining = breakTimeRemaining,
                     onClick = onOpenFocus
                 )
-                Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
         // OEM battery optimizers are the classic silent killer of the
         // enforcement service — warn as soon as there is something to break.
         if (!batteryUnrestricted && wellApps.isNotEmpty()) {
-            item {
-                GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-                    Text(
-                        stringResource(R.string.home_battery_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = onFixBattery) {
-                        Text(stringResource(R.string.home_battery_warning_fix))
-                    }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-            }
+            item { BatteryWarning(onFixBattery) }
         }
 
         if (wellApps.isEmpty()) {
@@ -192,85 +172,52 @@ fun WellHomeScreen(
                 channelCost = wellChannelCost,
                 onChannelMana = onChannelMana
             )
-            Spacer(modifier = Modifier.height(16.dp))
         }
 
-        if (running.isNotEmpty()) {
-            item(key = "live-header") {
-                SectionHeader(stringResource(R.string.home_section_live))
-                Spacer(modifier = Modifier.height(8.dp))
+        item(key = "apps") {
+            SectionHeader(stringResource(R.string.home_well_apps_header)) {
+                TextButton(onClick = onEditWellApps) { Text(stringResource(R.string.home_well_edit)) }
             }
-            items(running, key = { "running-$it" }) { pkg ->
-                RunningPactCard(
-                    packageName = pkg,
-                    appName = names[pkg] ?: pkg,
-                    minutesLeft = GuardStatus.minutesUntil(activePacts[pkg] ?: 0L, nowMillis),
-                    onEndPact = { onEndPact(pkg) }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-            item { Spacer(modifier = Modifier.height(8.dp)) }
-        }
-
-        if (requestable.isNotEmpty()) {
-            item(key = "request-header") {
-                SectionHeader(stringResource(R.string.pacts_request_time))
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-            item(key = "request-panel") {
-                RequestTimePanel(
-                    packages = requestable,
-                    names = names,
-                    blockedPackages = sessionBlockedPackages,
-                    onClick = {
-                        // A pact for an app the session blocks would be paid
-                        // for and then blocked anyway.
-                        if (it in sessionBlockedPackages) onBlockedBySession(names[it] ?: it)
-                        else requestTarget = it
-                    }
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+            AppCard(contentPadding = PaddingValues(vertical = 8.dp)) {
+                sortedApps.forEach { app ->
+                    val pkg = app.packageName
+                    WellAppRow(
+                        packageName = pkg,
+                        appName = names[pkg] ?: pkg,
+                        opensToday = todayOpenStats[pkg]?.opens ?: 0,
+                        openUntil = activePacts[pkg]?.takeIf { pkg in running },
+                        removalAt = pendingRemovals[pkg],
+                        blockedBySession = pkg in sessionBlockedPackages,
+                        nowMillis = nowMillis,
+                        onOpen = {
+                            // A pact for an app the session blocks would be paid
+                            // for and then blocked anyway.
+                            if (pkg in sessionBlockedPackages) onBlockedBySession(names[pkg] ?: pkg)
+                            else requestTarget = pkg
+                        },
+                        onEnd = { onEndPact(pkg) }
+                    )
+                }
             }
         }
 
-        // Today's trials sit below the Well's own actions: spending time is
-        // what this tab is opened for, so running pacts and "Request time"
-        // come first.
+        if (well.refillGate.movement.enabled) {
+            item(key = "movement") {
+                AppCard { MovementProgressLines(well.refillGate.movement, movement, nowMillis) }
+            }
+        }
+
         if (progressionEnabled && trials.isNotEmpty()) {
             item(key = "trials") {
                 SectionHeader(stringResource(R.string.home_trials_header))
                 Spacer(modifier = Modifier.height(8.dp))
-                GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+                AppCard {
                     trials.forEachIndexed { index, trial ->
                         TrialRow(trial = trial, onClaim = onClaimTrial)
-                        if (index != trials.lastIndex) Spacer(modifier = Modifier.height(12.dp))
+                        if (index != trials.lastIndex) Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
             }
-        }
-
-        item(key = "apps-header") {
-            SectionHeader(stringResource(R.string.home_well_apps_header))
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-        items(wellApps, key = { "app-${it.packageName}" }) { app ->
-            WellAppRow(
-                app = app,
-                appName = names[app.packageName] ?: app.packageName,
-                stats = todayOpenStats[app.packageName],
-                removalAt = pendingRemovals[app.packageName],
-                nowMillis = nowMillis,
-                onClick = onEditWellApps
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-        item(key = "bottom-actions") {
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = onEditWellApps, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_well_edit))
-            }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 
@@ -291,50 +238,27 @@ fun WellHomeScreen(
     }
 }
 
-// ────────────────────────────────────────────────────────────
-//  HEADER: status headline, today rollup, mana chip
-// ────────────────────────────────────────────────────────────
-
 @Composable
-private fun DashboardHeader(
-    runningCount: Int,
-    opensToday: Int,
-    anyApps: Boolean,
-    progressionEnabled: Boolean,
-    manaBalance: Long,
-    onOpenMana: () -> Unit
-) {
-    if (anyApps) {
-        Text(
-            text = if (runningCount > 0) {
-                pluralStringResource(R.plurals.home_guard_active_count, runningCount, runningCount)
-            } else {
-                stringResource(R.string.home_guard_all_quiet)
-            },
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = pluralStringResource(R.plurals.home_guard_rollup_opens, opensToday, opensToday),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-
-    if (progressionEnabled) {
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ManaChip(balance = manaBalance, onClick = onOpenMana)
+private fun BatteryWarning(onFix: () -> Unit) {
+    AppCard(
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentPadding = PaddingValues(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.home_battery_warning),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onFix) {
+                Text(
+                    stringResource(R.string.home_battery_warning_fix),
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
         }
     }
-    Spacer(modifier = Modifier.height(16.dp))
 }
 
 // ────────────────────────────────────────────────────────────
@@ -349,20 +273,21 @@ private fun SessionBanner(
     breakTimeRemaining: Int,
     onClick: () -> Unit
 ) {
-    val accent = if (isOnBreak) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
-    GlassCard(
+    val scheme = MaterialTheme.colorScheme
+    val accent = if (isOnBreak) scheme.onTertiaryContainer else scheme.onPrimaryContainer
+    AppCard(
         modifier = Modifier
-            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick),
-        contentPadding = PaddingValues(16.dp)
+        color = if (isOnBreak) scheme.tertiaryContainer else scheme.primaryContainer
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = if (isOnBreak) Icons.Filled.Coffee else Icons.Filled.AutoFixHigh,
+                imageVector = if (isOnBreak) Icons.Filled.Coffee else Icons.Filled.Timer,
                 contentDescription = null,
                 tint = accent
             )
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(
                     text = if (isOnBreak) stringResource(R.string.home_status_on_break)
@@ -388,13 +313,13 @@ private fun SessionBanner(
                     Text(
                         text = detail,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = accent
                     )
                 }
                 Text(
                     text = stringResource(R.string.home_session_banner_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = accent
                 )
             }
         }
@@ -402,13 +327,13 @@ private fun SessionBanner(
 }
 
 // ────────────────────────────────────────────────────────────
-//  MANA WELL PANEL
+//  TIME BANK
 // ────────────────────────────────────────────────────────────
 
 /**
- * The Mana Well at a glance: how much time is left in the shared pool, how
- * fast it comes back, and how much was drawn today. Pouring mana in is the
- * card's only action; drawing happens at the pact.
+ * The time bank at a glance: how much is left in the shared pool, how fast it
+ * comes back, and how much was used today. Buying time with points is the
+ * card's only action; time is spent by opening an app.
  */
 @Composable
 private fun WellPanel(
@@ -425,69 +350,62 @@ private fun WellPanel(
     val full = levelMillis >= capacityMillis
     var showChannelDialog by remember { mutableStateOf(false) }
 
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Filled.WaterDrop,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.well_title), style = MaterialTheme.typography.titleSmall)
+    AppCard(contentPadding = PaddingValues(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RingGauge(
+                fraction = levelMillis.toFloat() / capacityMillis,
+                color = MaterialTheme.colorScheme.primary,
+                size = 144.dp,
+                stroke = 12.dp,
+                modifier = Modifier.semantics(mergeDescendants = true) {}
+            ) {
+                Text("$minutes", style = MaterialTheme.typography.displayMedium)
                 Text(
-                    stringResource(R.string.well_subtitle),
+                    stringResource(R.string.well_ring_label, well.capacityMinutes),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 104.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(20.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val pauseReason = well.refillPauseReasonAt(nowMillis)
+                Text(
+                    text = when {
+                        full -> stringResource(R.string.well_full)
+                        well.refillIntervalMinutes <= 0 -> stringResource(R.string.well_refill_off)
+                        pauseReason == RefillPauseReason.MORNING_FOCUS ->
+                            stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
+                        pauseReason == RefillPauseReason.QUIET_HOURS ->
+                            stringResource(R.string.well_paused_quiet_hours)
+                        pauseReason == RefillPauseReason.MOVEMENT ->
+                            stringResource(R.string.well_paused_movement)
+                        else -> stringResource(
+                            R.string.well_refill_line,
+                            well.effectiveRefillIntervalAt(nowMillis),
+                            formatDuration(
+                                WellMath.wholeMinutesCeil(
+                                    well.millisUntilMinutes(well.capacityMinutes, nowMillis) ?: 0L
+                                )
+                            )
+                        )
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    stringResource(R.string.well_drawn_today, well.drawnTodayMinutes),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.well_level_value, minutes, well.capacityMinutes),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.tertiary
-            )
         }
-        LinearProgressIndicator(
-            progress = { (levelMillis.toFloat() / capacityMillis).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.tertiary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            strokeCap = StrokeCap.Round
-        )
-        val pauseReason = well.refillPauseReasonAt(nowMillis)
-        Text(
-            text = when {
-                full -> stringResource(R.string.well_full)
-                well.refillIntervalMinutes <= 0 -> stringResource(R.string.well_refill_off)
-                pauseReason == com.infinicada.focuspocus.limit.RefillPauseReason.MORNING_FOCUS ->
-                    stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
-                pauseReason == com.infinicada.focuspocus.limit.RefillPauseReason.QUIET_HOURS ->
-                    stringResource(R.string.well_paused_quiet_hours)
-                else -> stringResource(
-                    R.string.well_refill_line,
-                    well.refillIntervalMinutes,
-                    formatDuration(
-                        WellMath.wholeMinutesCeil(
-                            well.millisUntilMinutes(well.capacityMinutes, nowMillis) ?: 0L
-                        )
-                    )
-                )
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            stringResource(R.string.well_drawn_today, well.drawnTodayMinutes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         if (progressionEnabled) {
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = { showChannelDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            FilledTonalButton(
+                onClick = { showChannelDialog = true },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) {
                 Text(stringResource(R.string.well_channel_cta, Perk.WELL_CHANNEL_GRANT, channelCost))
             }
         }
@@ -565,139 +483,74 @@ private fun WellChannelDialog(
 }
 
 // ────────────────────────────────────────────────────────────
-//  RUNNING PACTS, REQUEST TIME, APP LIST
+//  APP LIST
 // ────────────────────────────────────────────────────────────
 
-@Composable
-private fun RunningPactCard(
-    packageName: String,
-    appName: String,
-    minutesLeft: Int,
-    onEndPact: () -> Unit
-) {
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(packageName = packageName, contentDescription = null, modifier = Modifier.size(40.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(appName, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(R.string.home_guard_pact_left, formatDuration(minutesLeft)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-            }
-            // Ending early hands the unused minutes back, and a slip costs
-            // nothing but asking again, so it goes straight through.
-            TextButton(onClick = onEndPact) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.home_end_pact))
-            }
-        }
-    }
-}
-
 /**
- * The fast lane: every Well app without a running pact as an icon tile. One
- * tap selects the app; the dialog then holds the same anti-reflex pause as
- * the pact overlay before the minute choice. Apps the running focus session
- * blocks are dimmed and only explain themselves.
+ * One limited app. Its button opens it (after the pause and the minute choice)
+ * or, while its time is running, ends that early and hands the rest back.
  */
 @Composable
-private fun RequestTimePanel(
-    packages: List<String>,
-    names: Map<String, String>,
-    /** Shown dimmed: the running focus session blocks these. */
-    blockedPackages: Set<String>,
-    onClick: (String) -> Unit
-) {
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-        Text(
-            stringResource(R.string.home_request_time_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        packages.chunked(REQUEST_GRID_COLUMNS).forEachIndexed { index, rowPackages ->
-            if (index > 0) Spacer(modifier = Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowPackages.forEach { pkg ->
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable(
-                                onClick = { onClick(pkg) },
-                                onClickLabel = stringResource(R.string.pacts_request_time)
-                            )
-                            .alpha(if (pkg in blockedPackages) 0.38f else 1f)
-                            .padding(horizontal = 4.dp, vertical = 8.dp)
-                    ) {
-                        AppIcon(packageName = pkg, contentDescription = null, modifier = Modifier.size(48.dp))
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = names[pkg] ?: pkg,
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                // Pad partial rows so tiles keep the same width as full rows.
-                repeat(REQUEST_GRID_COLUMNS - rowPackages.size) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun WellAppRow(
-    app: WellApp,
+    packageName: String,
     appName: String,
-    stats: AppOpenStats?,
+    opensToday: Int,
+    /** When the running pact ends; null while the app is closed. */
+    openUntil: Long?,
     removalAt: Long?,
+    /** Dimmed: the running focus session blocks it, and a tap says so. */
+    blockedBySession: Boolean,
     nowMillis: Long,
-    onClick: () -> Unit
+    onOpen: () -> Unit,
+    onEnd: () -> Unit
 ) {
-    GlassCard(
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick, onClickLabel = stringResource(R.string.home_guard_edit_label)),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .alpha(if (blockedBySession && openUntil == null) 0.45f else 1f)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(packageName = app.packageName, contentDescription = null, modifier = Modifier.size(32.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(appName, style = MaterialTheme.typography.titleSmall)
-                val opens = stats?.opens ?: 0
-                Text(
-                    pluralStringResource(R.plurals.pacts_today_opens, opens, opens),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (removalAt != null) {
-                    Text(
-                        stringResource(
-                            R.string.well_app_removal_pending,
-                            formatDuration(GuardStatus.minutesUntil(removalAt, nowMillis).coerceAtLeast(1))
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
+        AppIcon(packageName = packageName, contentDescription = null, modifier = Modifier.size(40.dp))
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                appName,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
+            Text(
+                if (openUntil != null) {
+                    stringResource(
+                        R.string.home_guard_pact_left,
+                        formatDuration(GuardStatus.minutesUntil(openUntil, nowMillis))
+                    )
+                } else {
+                    pluralStringResource(R.plurals.pacts_today_opens, opensToday, opensToday)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (openUntil != null) scheme.primary else scheme.onSurfaceVariant
+            )
+            if (removalAt != null) {
+                Text(
+                    stringResource(
+                        R.string.well_app_removal_pending,
+                        formatDuration(GuardStatus.minutesUntil(removalAt, nowMillis).coerceAtLeast(1))
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.tertiary
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        if (openUntil != null) {
+            // Ending early hands the unused minutes back, and a slip costs
+            // nothing but asking again, so it goes straight through.
+            OutlinedButton(onClick = onEnd) { Text(stringResource(R.string.home_end_pact)) }
+        } else {
+            FilledTonalButton(onClick = onOpen) { Text(stringResource(R.string.pacts_request_time)) }
         }
     }
 }
@@ -742,7 +595,7 @@ private fun PactRequestDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(packageName = packageName, contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(stringResource(R.string.pacts_request_time))
+                Text(appName)
             }
         },
         text = {
@@ -821,31 +674,13 @@ private fun PactRequestDialog(
 
 @Composable
 private fun WellEmptyState(onAddApps: () -> Unit) {
-    val glow = MaterialTheme.colorScheme.primary
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 32.dp),
+            .padding(horizontal = 16.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(96.dp)
-                .background(
-                    brush = Brush.radialGradient(
-                        listOf(glow.copy(alpha = 0.28f), glow.copy(alpha = 0.06f), Color.Transparent)
-                    ),
-                    shape = CircleShape
-                )
-        ) {
-            Icon(
-                imageVector = Icons.Filled.WaterDrop,
-                contentDescription = null,
-                tint = glow,
-                modifier = Modifier.size(48.dp)
-            )
-        }
+        IconBadge(Icons.Filled.HourglassEmpty, size = 88.dp)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             stringResource(R.string.home_well_empty_title),

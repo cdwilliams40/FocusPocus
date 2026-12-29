@@ -1,8 +1,6 @@
 package com.infinicada.focuspocus
 
 import android.Manifest
-import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.nfc.NfcAdapter
@@ -26,16 +24,13 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.infinicada.focuspocus.handler.NfcForegroundHelper
 import com.infinicada.focuspocus.handler.NfcTapDebouncer
 import com.infinicada.focuspocus.ui.FocusPocusApp
-import com.infinicada.focuspocus.ui.theme.DarkBackground
 import com.infinicada.focuspocus.ui.theme.FocusPocusTheme
-import com.infinicada.focuspocus.ui.theme.LightBackground
 import com.infinicada.focuspocus.ui.theme.ThemeMode
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
 
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
     private var nfcAdapter: NfcAdapter? = null
-    private lateinit var sharedPreferences: SharedPreferences
     private val nfcDebouncer = NfcTapDebouncer()
 
     private var lastScannedTagId by mutableStateOf<String?>(null)
@@ -46,7 +41,6 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
         enableEdgeToEdge()
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
-        sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
 
         // Run data cleanup via repositories
         val container = (application as FocusPocusApplication).container
@@ -60,7 +54,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             ThemeMode.SYSTEM -> systemNight
         }
         window.setBackgroundDrawable(
-            (if (windowNight) DarkBackground else LightBackground).toArgb().toDrawable()
+            container.settings.getColorTheme().scheme(windowNight).background.toArgb().toDrawable()
         )
         container.session.clearDanglingActiveBlocker(
             container.blockers.getBlockers().map { it.name }.toSet()
@@ -70,7 +64,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         )
 
         // Apply analytics consent state (Firebase already initialized in FocusPocusApplication)
-        val analyticsConsent = sharedPreferences.getBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT, true)
+        val analyticsConsent = container.settings.getAnalyticsConsent()
         try {
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(analyticsConsent)
             FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsConsent)
@@ -86,8 +80,9 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         setContent {
             val settingsVM: SettingsViewModel = viewModel()
             val themeMode by settingsVM.themeMode.collectAsStateWithLifecycle()
+            val colorTheme by settingsVM.colorTheme.collectAsStateWithLifecycle()
 
-            FocusPocusTheme(themeMode = themeMode) {
+            FocusPocusTheme(themeMode = themeMode, colorTheme = colorTheme) {
                 FocusPocusApp(
                     isServiceEnabled = isServiceEnabled,
                     lastScannedTagId = lastScannedTagId,

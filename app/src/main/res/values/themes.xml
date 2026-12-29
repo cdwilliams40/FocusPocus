@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.FocusPocus" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- Matches LightBackground in ui/theme/Color.kt so the pre-Compose
+    <!-- Dark whatever the phone uses: the app is dark unless the user picks
+         otherwise, and the launch window can't read that choice. MainActivity
+         repaints it for the light theme before Compose draws. -->
+    <style name="Theme.FocusPocus" parent="android:Theme.Material.NoActionBar">
+        <!-- Matches DarkBackground in ui/theme/Color.kt so the pre-Compose
              window frame doesn't flash a mismatched color. -->
         <item name="android:windowBackground">@color/window_background</item>
     </style>

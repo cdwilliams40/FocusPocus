@@ -1,52 +1,66 @@
 package com.infinicada.focuspocus.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Switch
-import androidx.compose.material3.TextButton
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.Blocker
-import com.infinicada.focuspocus.Talisman
 import com.infinicada.focuspocus.R
+import com.infinicada.focuspocus.Talisman
+import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.SectionHeader
+import com.infinicada.focuspocus.ui.components.SwitchRow
+import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +71,6 @@ fun TalismansScreen(
     onSaveTag: (String) -> Unit,
     onSaveSetup: (Talisman) -> Unit,
     onDeleteTag: (Talisman) -> Unit,
-    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     /** Talismans locking the running session; neither editable nor disenchantable. */
     lockedTalismanIds: Set<String> = emptySet()
@@ -71,36 +84,24 @@ fun TalismansScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { Text(stringResource(R.string.talismans_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
-                    }
-                }
-            )
-        },
+        contentWindowInsets = WindowInsets(0),
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(16.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // NFC Scan Section
             item {
                 val isFreshUnknownTag = lastScannedTagId != null && scannedExisting == null
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = if (isFreshUnknownTag) {
-                        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                    } else {
-                        CardDefaults.cardColors()
-                    }
+                AppCard(
+                    color = if (isFreshUnknownTag) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column {
                         Text(stringResource(R.string.talismans_bind_new), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))
                         lastScannedTagId?.let {
@@ -112,7 +113,7 @@ fun TalismansScreen(
                                 }
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            TextField(
+                            OutlinedTextField(
                                 value = tagName,
                                 onValueChange = { if (it.length <= 100) tagName = it },
                                 label = { Text(stringResource(R.string.talismans_name_label)) },
@@ -136,35 +137,24 @@ fun TalismansScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
             }
 
-            // Enchanted Items Header
+            // Saved tags
             if (talismans.isNotEmpty()) {
                 item {
-                    Text(stringResource(R.string.talismans_enchanted_items), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
+                    SectionHeader(stringResource(R.string.talismans_enchanted_items))
                 }
             }
 
             items(talismans) { tag ->
                 val isLocked = tag.id in lockedTalismanIds
-                ElevatedCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = if (isLocked) {
-                        CardDefaults.elevatedCardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
-                    } else {
-                        CardDefaults.elevatedCardColors()
-                    }
+                AppCard(
+                    color = if (isLocked) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
+                            .fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -202,10 +192,10 @@ fun TalismansScreen(
                             ) {
                                 Text(stringResource(R.string.talisman_setup_edit))
                             }
-                            Button(
+                            TextButton(
                                 onClick = { deletingTagId = tag.id },
                                 enabled = !isLocked,
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                             ) {
                                 Text(stringResource(R.string.talismans_disenchant))
                             }
@@ -336,8 +326,8 @@ private fun TalismanSetupDialog(
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                SetupSwitchRow(stringResource(R.string.home_allow_breaks), breaks) { breaks = it }
-                SetupSwitchRow(stringResource(R.string.talisman_setup_locked), locked) { locked = it }
+                SwitchRow(stringResource(R.string.home_allow_breaks), breaks, { breaks = it })
+                SwitchRow(stringResource(R.string.talisman_setup_locked), locked, { locked = it })
                 Text(
                     stringResource(R.string.talisman_setup_locked_desc),
                     style = MaterialTheme.typography.bodySmall,
@@ -367,16 +357,4 @@ private fun TalismanSetupDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
-}
-
-@Composable
-private fun SetupSwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
 }

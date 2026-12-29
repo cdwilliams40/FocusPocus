@@ -1,72 +1,84 @@
 package com.infinicada.focuspocus.ui.screens
 
-import androidx.compose.ui.graphics.Color
-import kotlin.math.roundToInt
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.Blocker
 import com.infinicada.focuspocus.R
-import com.infinicada.focuspocus.model.DayOfWeek
 import com.infinicada.focuspocus.Talisman
+import com.infinicada.focuspocus.model.DayOfWeek
 import com.infinicada.focuspocus.model.Schedule
 import com.infinicada.focuspocus.parseScheduleMinutes
 import com.infinicada.focuspocus.schedulesOverlap
+import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.NavRow
+import com.infinicada.focuspocus.ui.components.SwitchRow
+import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 import java.util.UUID
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,40 +110,44 @@ fun ScheduleListScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0),
         modifier = modifier,
         floatingActionButton = {
-            FloatingActionButton(onClick = onCreateClick) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.rituals_create_content_desc))
-            }
+            ExtendedFloatingActionButton(
+                onClick = onCreateClick,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.rituals_create_content_desc)) }
+            )
         }
     ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
-            item {
-                Text(stringResource(R.string.rituals_title), style = MaterialTheme.typography.headlineMedium)
-                Spacer(modifier = Modifier.height(16.dp))
+        LazyColumn(
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            // Room to scroll the last card clear of the button.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (schedules.isEmpty()) {
+                item {
+                    AppCard {
+                        Text(
+                            stringResource(R.string.spellbook_no_rituals),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
             items(schedules) { schedule ->
                     val isActive = schedule.id == activeScheduleId
-                    ElevatedCard(
+                    AppCard(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                            .then(
-                                if (isActive) Modifier else Modifier.clickable { onScheduleClick(schedule) }
-                            ),
-                        colors = if (isActive) {
-                            CardDefaults.elevatedCardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer
-                            )
-                        } else {
-                            CardDefaults.elevatedCardColors()
-                        }
+                            .clip(MaterialTheme.shapes.large)
+                            .clickable(enabled = !isActive) { onScheduleClick(schedule) },
+                        color = if (isActive) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 4.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -155,12 +171,19 @@ fun ScheduleListScreen(
                                     } else false
                                 }
                                 Text(
-                                    if (isOvernight) "${schedule.effectiveStartTime} - ${schedule.effectiveEndTime} ${stringResource(R.string.rituals_overnight_suffix)}"
-                                    else "${schedule.effectiveStartTime} - ${schedule.effectiveEndTime}"
+                                    if (isOvernight) "${schedule.effectiveStartTime}–${schedule.effectiveEndTime} ${stringResource(R.string.rituals_overnight_suffix)}"
+                                    else "${schedule.effectiveStartTime}–${schedule.effectiveEndTime}"
                                 )
-                                Text(schedule.effectiveDays.joinToString { it.name.take(3) })
+                                Text(
+                                    schedule.effectiveDays.sorted().joinToString {
+                                        java.time.DayOfWeek.valueOf(it.name)
+                                            .getDisplayName(java.time.format.TextStyle.SHORT, locale)
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 if (schedule.unbindingTalismanId != null) {
-                                    Text(stringResource(R.string.rituals_bound_to_talisman), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                                    Text(stringResource(R.string.rituals_bound_to_talisman), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 if (isActive) {
                                     Text(
@@ -196,25 +219,20 @@ fun ScheduleListScreen(
                                     }
                                 }
                             }
-                            Column(horizontalAlignment = Alignment.End) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                 TextButton(onClick = { skippingScheduleId = schedule.id }) {
                                     Text(stringResource(R.string.rituals_skip_day_button))
                                 }
-                                Button(
+                                TextButton(
                                     onClick = { deletingScheduleId = schedule.id },
                                     enabled = !isActive,
-                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                 ) {
                                     Text(stringResource(R.string.action_delete))
                                 }
                             }
-                        }
                     }
                 }
-
-            item {
-                Spacer(modifier = Modifier.height(80.dp)) // space for FAB
-            }
         }
     }
 
@@ -291,7 +309,7 @@ fun ScheduleListScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ScheduleEditorScreen(
     blockerLists: List<Blocker>,
@@ -432,7 +450,7 @@ fun ScheduleEditorScreen(
                                 .padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                            Icon(Icons.Default.Nfc, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(tag.name, modifier = Modifier.padding(start = 16.dp))
                         }
                     }
@@ -483,10 +501,7 @@ fun ScheduleEditorScreen(
     // Scrollable: with the break sliders open the form is taller than a small
     // screen (or any screen with the keyboard up), and Save sits at the bottom.
     Column(modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text(if (scheduleToEdit != null) stringResource(R.string.rituals_refine) else stringResource(R.string.rituals_concoct), style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TextField(
+        OutlinedTextField(
             value = name,
             onValueChange = { name = it },
             label = { Text(stringResource(R.string.rituals_name_label)) },
@@ -494,65 +509,26 @@ fun ScheduleEditorScreen(
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedButton(onClick = { showBlockerDialog = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                if (selectedBlockerNames.isEmpty()) stringResource(R.string.rituals_select_enchantment)
-                else selectedBlockerNames.joinToString(", ")
+        AppCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+            NavRow(
+                icon = Icons.Filled.Block,
+                title = stringResource(R.string.home_select_enchantment),
+                subtitle = if (selectedBlockerNames.isEmpty()) stringResource(R.string.rituals_select_enchantment)
+                else selectedBlockerNames.joinToString(", "),
+                onClick = { showBlockerDialog = true }
+            )
+            NavRow(
+                icon = Icons.Filled.Nfc,
+                title = stringResource(R.string.rituals_bind_optional),
+                subtitle = selectedTalisman?.name ?: stringResource(R.string.rituals_none_unbind),
+                onClick = { showTalismanDialog = true }
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-
-        OutlinedButton(onClick = { showTalismanDialog = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(selectedTalisman?.name?.let { stringResource(R.string.rituals_unbind_with, it) } ?: stringResource(R.string.rituals_bind_optional))
-        }
-
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Breaks toggle
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.rituals_allow_breaks))
-            Switch(
-                checked = breaksEnabled,
-                onCheckedChange = { breaksEnabled = it }
-            )
-        }
-
-        // Break settings (only shown when breaks are enabled)
-        if (breaksEnabled) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(pluralStringResource(R.plurals.rituals_break_duration, breakDurationMinutes, breakDurationMinutes), style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = breakDurationMinutes.toFloat(),
-                        onValueChange = { breakDurationMinutes = it.roundToInt() },
-                        valueRange = 1f..30f,
-                        steps = 28,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(stringResource(R.string.rituals_breaks_per_session, maxBreaksPerSession), style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = maxBreaksPerSession.toFloat(),
-                        onValueChange = { maxBreaksPerSession = it.roundToInt() },
-                        valueRange = 1f..10f,
-                        steps = 8,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(stringResource(R.string.rituals_days_active))
-        Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+        val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+        Text(stringResource(R.string.rituals_days_active), style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             DayOfWeek.entries.forEach { day ->
                 FilterChip(
                     selected = selectedDays.contains(day),
@@ -563,11 +539,16 @@ fun ScheduleEditorScreen(
                             selectedDayNames + day.name
                         }
                     },
-                    label = { Text(day.name.take(1)) }
+                    label = {
+                        Text(
+                            java.time.DayOfWeek.valueOf(day.name)
+                                .getDisplayName(java.time.format.TextStyle.SHORT, locale)
+                        )
+                    }
                 )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Row(modifier = Modifier.fillMaxWidth()) {
             // Start Time Picker Button
@@ -624,12 +605,43 @@ fun ScheduleEditorScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row {
-            Button(onClick = onCancel) {
+        AppCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+            SwitchRow(
+                title = stringResource(R.string.rituals_allow_breaks),
+                checked = breaksEnabled,
+                onCheckedChange = { breaksEnabled = it }
+            )
+            if (breaksEnabled) {
+                Text(pluralStringResource(R.plurals.rituals_break_duration, breakDurationMinutes, breakDurationMinutes), style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = breakDurationMinutes.toFloat(),
+                    onValueChange = { breakDurationMinutes = it.roundToInt() },
+                    valueRange = 1f..30f,
+                    steps = 28,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(stringResource(R.string.rituals_breaks_per_session, maxBreaksPerSession), style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = maxBreaksPerSession.toFloat(),
+                    onValueChange = { maxBreaksPerSession = it.roundToInt() },
+                    valueRange = 1f..10f,
+                    steps = 8,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = onCancel) {
                 Text(stringResource(R.string.action_cancel))
             }
             Spacer(modifier = Modifier.size(8.dp))
-            Button(onClick = {
+            Button(modifier = Modifier.weight(1f), onClick = {
                 onSaveSchedule(
                     Schedule(
                         id = scheduleToEdit?.id ?: UUID.randomUUID().toString(),

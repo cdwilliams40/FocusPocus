@@ -3,23 +3,36 @@ package com.infinicada.focuspocus.viewmodel
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.infinicada.focuspocus.BackupCodec
+import com.infinicada.focuspocus.BuildConfig
 import com.infinicada.focuspocus.Constants
 import com.infinicada.focuspocus.DeviceOwnerManager
 import com.infinicada.focuspocus.FocusPocusApplication
 import com.infinicada.focuspocus.Progression
 import com.infinicada.focuspocus.SessionManager
 import com.infinicada.focuspocus.data.SettingsRepository
+import com.infinicada.focuspocus.limit.DayKey
 import com.infinicada.focuspocus.limit.ManaWell
+import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.WellSettings
 import com.infinicada.focuspocus.limit.WellSettingsState
+import com.infinicada.focuspocus.movement.GarminClient
+import com.infinicada.focuspocus.movement.MovementStatus
+import com.infinicada.focuspocus.movement.MovementStore
+import com.infinicada.focuspocus.movement.MovementSync
+import com.infinicada.focuspocus.movement.SyncReason
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val repo: SettingsRepository =
@@ -31,6 +44,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _themeMode = MutableStateFlow(repo.getThemeMode())
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    private val _colorTheme = MutableStateFlow(repo.getColorTheme())
+    val colorTheme: StateFlow<ColorTheme> = _colorTheme.asStateFlow()
 
     private val _breakDurationMinutes = MutableStateFlow(repo.getBreakDurationMinutes())
     val breakDurationMinutes: StateFlow<Int> = _breakDurationMinutes.asStateFlow()
@@ -96,6 +112,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val _wellRefillGate = MutableStateFlow(ManaWell.refillGateState(appPrefs))
     val wellRefillGate: StateFlow<com.infinicada.focuspocus.limit.WellGateState> = _wellRefillGate.asStateFlow()
 
+    // Movement goal: where today stands. Its terms are part of the refill gate.
+    private val movementStore = MovementStore.of(application)
+    private val movementSync = MovementSync(appPrefs, movementStore)
+    private val _movementStatus = MutableStateFlow(movementSync.status())
+    val movementStatus: StateFlow<MovementStatus> = _movementStatus.asStateFlow()
+    private val _movementChecking = MutableStateFlow(false)
+    val movementChecking: StateFlow<Boolean> = _movementChecking.asStateFlow()
+
     // Automatic SAF folder backup state
     private val _autoBackupState = MutableStateFlow(com.infinicada.focuspocus.AutoBackupManager.readState(appPrefs))
     val autoBackupState: StateFlow<com.infinicada.focuspocus.AutoBackupState> = _autoBackupState.asStateFlow()
@@ -119,6 +143,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
         repo.setThemeMode(mode)
+    }
+
+    fun setColorTheme(theme: ColorTheme) {
+        _colorTheme.value = theme
+        repo.setColorTheme(theme)
     }
 
     fun setBreakDuration(minutes: Int) {
@@ -282,11 +311,80 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _wellSettingsState.value = ManaWell.settingsState(appPrefs)
         _wellRefillGate.value = ManaWell.refillGateState(appPrefs)
         _autoBackupState.value = com.infinicada.focuspocus.AutoBackupManager.readState(appPrefs)
+        _movementStatus.value = movementSync.status()
+    }
+
+    // ── Movement goal ──
+
+    /** Asks for new goal terms; easier ones wait 24 hours, like the Well's. */
+    fun updateMovementGoal(goal: MovementGoal) {
+        _wellRefillGate.value = ManaWell.updateMovementGoal(appPrefs, goal)
+        com.infinicada.focuspocus.RitualAlarmScheduler.scheduleNext(getApplication())
+        // Progress already fetched may meet the new goal.
+        movementSync.applyKnownProgress()
+        _movementStatus.value = movementSync.status()
+        checkMovement(SyncReason.OPENED)
+    }
+
+    /** "Keep current goal": withdraws only the queued change to the goal. */
+    fun keepMovementGoal() {
+        _wellRefillGate.value =
+            ManaWell.updateMovementGoal(appPrefs, _wellRefillGate.value.enforced.movement)
+        com.infinicada.focuspocus.RitualAlarmScheduler.scheduleNext(getApplication())
+    }
+
+    fun setRestDay(dayKey: String, rest: Boolean) {
+        if (rest) ManaWell.addRestDay(appPrefs, dayKey) else ManaWell.removeRestDay(appPrefs, dayKey)
+        refreshWellSettings()
+    }
+
+    /** Stores the pasted key encrypted and tries it. False when it can't be a key. */
+    fun saveGarminKey(pasted: String, validDays: Int): Boolean {
+        val key = GarminClient.cleanKey(pasted) ?: return false
+        try {
+            movementStore.saveKey(key, System.currentTimeMillis() + validDays * MovementStatus.DAY_MS)
+        } catch (e: Exception) {
+            Log.e("SettingsViewModel", "Garmin key not saved: ${e.javaClass.simpleName}")
+            return false
+        }
+        checkMovement(SyncReason.ASKED)
+        return true
+    }
+
+    fun removeGarminKey() {
+        movementStore.removeKey()
+        _movementStatus.value = movementSync.status()
+    }
+
+    fun checkMovement(reason: SyncReason) {
+        if (!BuildConfig.GARMIN_GOAL || _movementChecking.value) return
+        _movementChecking.value = true
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    if (movementSync.isDue(reason, System.currentTimeMillis(), DayKey.today())) {
+                        movementSync.run()
+                    }
+                }
+            } finally {
+                _movementStatus.value = movementSync.status()
+                _movementChecking.value = false
+            }
+        }
     }
 
     /** "Keep current settings": withdraws the queued loosening of the refill gate. */
     fun cancelWellGateRevision() {
-        ManaWell.cancelPendingGateRevision(appPrefs)
+        // Quiet hours and morning focus only; a queued movement goal stays queued.
+        val enforced = ManaWell.refillGate(appPrefs)
+        ManaWell.updateRefillGate(
+            prefs = appPrefs,
+            quietHoursEnabled = enforced.quietHoursEnabled,
+            quietStartMinute = enforced.quietStartMinute,
+            quietEndMinute = enforced.quietEndMinute,
+            morningFocusRequired = enforced.morningFocusRequired,
+            morningFocusMinutes = enforced.morningFocusMinutes
+        )
         refreshWellSettings()
         com.infinicada.focuspocus.RitualAlarmScheduler.scheduleNext(getApplication())
     }

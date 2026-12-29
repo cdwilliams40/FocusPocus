@@ -1,43 +1,59 @@
 package com.infinicada.focuspocus.ui.screens
 
-import kotlin.math.roundToInt
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -45,30 +61,47 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.DeviceOwnerManager
-import com.infinicada.focuspocus.Talisman
 import com.infinicada.focuspocus.ProtectionHealth
 import com.infinicada.focuspocus.R
+import com.infinicada.focuspocus.Talisman
 import com.infinicada.focuspocus.limit.GuardStatus
 import com.infinicada.focuspocus.limit.WellMath
 import com.infinicada.focuspocus.limit.WellSettings
 import com.infinicada.focuspocus.limit.WellSettingsState
-import com.infinicada.focuspocus.ui.components.ArcaneBackground
+import com.infinicada.focuspocus.ui.components.AppBackground
+import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.NavRow
+import com.infinicada.focuspocus.ui.components.RadioRow
+import com.infinicada.focuspocus.ui.components.SectionHeader
+import com.infinicada.focuspocus.ui.components.SwitchRow
+import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +118,8 @@ fun SettingsScreen(
     onClearEnforcementLog: () -> Unit = {},
     themeMode: ThemeMode,
     onThemeModeChanged: (ThemeMode) -> Unit,
+    colorTheme: ColorTheme,
+    onColorThemeChanged: (ColorTheme) -> Unit,
     breakDurationMinutes: Int,
     maxBreaksPerSession: Int,
     onBreakDurationChanged: (Int) -> Unit,
@@ -107,6 +142,8 @@ fun SettingsScreen(
     wellRefillGate: com.infinicada.focuspocus.limit.WellGateState = com.infinicada.focuspocus.limit.WellGateState(),
     onWellRefillGateChanged: (Boolean, Int, Int, Boolean, Int) -> Unit = { _, _, _, _, _ -> },
     onCancelWellGateRevision: () -> Unit = {},
+    /** The movement goal's card; null in builds without the Garmin feature. */
+    movementCard: (@Composable () -> Unit)? = null,
     autoBackupState: com.infinicada.focuspocus.AutoBackupState = com.infinicada.focuspocus.AutoBackupState(),
     onPickAutoBackupFolder: (android.net.Uri) -> Unit = {},
     onAutoBackupCadenceChanged: (com.infinicada.focuspocus.AutoBackupCadence) -> Unit = {},
@@ -135,15 +172,58 @@ fun SettingsScreen(
     focusMode: Boolean,
     onNavigateBack: () -> Unit
 ) {
-    ArcaneBackground(modifier = modifier) {
+    var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
+    BackHandler(enabled = section != null) { section = null }
+    val on = stringResource(R.string.label_on)
+    val off = stringResource(R.string.label_off)
+    val problems = protectionStatus.problemCount
+    val summaries: Map<SettingsSection, String> = buildMap {
+        put(
+            SettingsSection.PROTECTION,
+            if (problems == 0) stringResource(R.string.settings_protection_all_good)
+            else pluralStringResource(R.plurals.settings_protection_problems, problems, problems)
+        )
+        val well = wellSettingsState.enforced
+        put(
+            SettingsSection.TIME_BANK,
+            if (well.refillIntervalMinutes > 0) {
+                stringResource(R.string.settings_well_terms, well.capacityMinutes, well.refillIntervalMinutes)
+            } else {
+                stringResource(R.string.settings_well_terms_no_refill, well.capacityMinutes)
+            }
+        )
+        if (movementCard != null) {
+            val goal = wellRefillGate.enforced.movement
+            put(
+                SettingsSection.MOVEMENT,
+                if (goal.enabled) stringResource(R.string.movement_summary, goal.steps, goal.workoutMinutes)
+                else off
+            )
+        }
+        put(SettingsSection.FOCUS, stringResource(R.string.settings_focus_summary))
+        put(SettingsSection.POINTS, if (progressionEnabled) on else off)
+        put(SettingsSection.STRICT, if (isDeviceOwner) on else off)
+        put(SettingsSection.APPEARANCE, "${colorThemeName(colorTheme)} · ${themeName(themeMode)}")
+        put(SettingsSection.BACKUP, stringResource(R.string.settings_backup_summary))
+        put(SettingsSection.PRIVACY, stringResource(R.string.settings_privacy_summary))
+    }
+
+    AppBackground(modifier = modifier) {
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
+                title = {
+                    Text(
+                        stringResource(section?.titleRes ?: R.string.settings_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = { if (section != null) section = null else onNavigateBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 }
@@ -154,734 +234,705 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState())
+                // Each page starts at its own top.
+                .verticalScroll(key(section) { rememberScrollState() })
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // Protection Health Card — the "am I actually protected?" glance
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        stringResource(R.string.settings_protection_health),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    if (protectionStatus.allHealthy) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(R.string.settings_protection_all_good),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    ProtectionHealthRow(
-                        healthy = protectionStatus.accessibilityEnabled,
-                        title = stringResource(R.string.settings_protection_accessibility),
-                        problem = stringResource(R.string.settings_protection_accessibility_off),
-                        onFix = onFixAccessibility
-                    )
-                    ProtectionHealthRow(
-                        healthy = protectionStatus.usageAccessGranted,
-                        title = stringResource(R.string.settings_protection_usage),
-                        problem = stringResource(R.string.settings_protection_usage_off),
-                        onFix = onFixUsageAccess
-                    )
-                    ProtectionHealthRow(
-                        healthy = protectionStatus.notificationsEnabled,
-                        title = stringResource(R.string.settings_protection_notifications),
-                        problem = stringResource(R.string.settings_protection_notifications_off),
-                        onFix = onFixNotifications
-                    )
-                    ProtectionHealthRow(
-                        healthy = protectionStatus.batteryUnrestricted,
-                        title = stringResource(R.string.settings_protection_battery),
-                        problem = stringResource(R.string.settings_protection_battery_off),
-                        onFix = onFixBattery
-                    )
-                    ProtectionHealthRow(
-                        healthy = protectionStatus.exactAlarmsAllowed,
-                        title = stringResource(R.string.settings_protection_exact_alarms),
-                        problem = stringResource(R.string.settings_protection_exact_alarms_off),
-                        onFix = onFixExactAlarms
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    var showEnforcementLog by remember { mutableStateOf(false) }
-                    TextButton(onClick = { showEnforcementLog = true }) {
-                        Text(stringResource(R.string.settings_enforcement_log_button))
-                    }
-                    if (showEnforcementLog) {
-                        val timeFormat = remember {
-                            java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
-                        }
-                        AlertDialog(
-                            onDismissRequest = { showEnforcementLog = false },
-                            title = { Text(stringResource(R.string.settings_enforcement_log_title)) },
-                            text = {
-                                if (enforcementLog.isEmpty()) {
-                                    Text(
-                                        stringResource(R.string.settings_enforcement_log_empty),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                } else {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .verticalScroll(rememberScrollState()),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        enforcementLog.forEach { entry ->
-                                            Text(
-                                                text = "${timeFormat.format(java.util.Date(entry.timestampMillis))} [${entry.category}] ${entry.message}",
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                        }
-                                    }
-                                }
-                            },
-                            confirmButton = {
-                                TextButton(onClick = { showEnforcementLog = false }) {
-                                    Text(stringResource(R.string.action_done))
-                                }
-                            },
-                            dismissButton = if (enforcementLog.isNotEmpty()) {
-                                {
-                                    TextButton(onClick = { onClearEnforcementLog() }) {
-                                        Text(stringResource(R.string.settings_enforcement_log_clear))
-                                    }
-                                }
-                            } else null
-                        )
-                    }
-                }
+            if (section == null) {
+                SettingsOverview(
+                    summaries = summaries,
+                    onOpen = { section = it }
+                )
             }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Appearance Card
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_appearance), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    ThemeMode.entries.forEach { mode ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onThemeModeChanged(mode) }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = themeMode == mode,
-                                onClick = { onThemeModeChanged(mode) }
-                            )
+            if (section == SettingsSection.PROTECTION) {
+                // Protection Health Card — the "am I actually protected?" glance
+                AppCard {
+                    Column {
+                        if (protectionStatus.allHealthy) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = when (mode) {
-                                    ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                                    ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
-                                    ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
-                                },
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
-                        }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Focus Behavior Card
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_focus_behavior), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    if (focusMode) {
-                        Text(
-                            stringResource(R.string.settings_cannot_change_active),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    Text(
-                        pluralStringResource(R.plurals.settings_break_duration, breakDurationMinutes, breakDurationMinutes),
-                        color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
-                    )
-                    Slider(
-                        value = breakDurationMinutes.coerceIn(1, 30).toFloat(),
-                        onValueChange = { onBreakDurationChanged(it.roundToInt()) },
-                        valueRange = 1f..30f,
-                        steps = 28,
-                        enabled = !focusMode,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        stringResource(R.string.settings_breaks_per_session, maxBreaksPerSession),
-                        color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
-                    )
-                    Slider(
-                        value = maxBreaksPerSession.coerceIn(1, 10).toFloat(),
-                        onValueChange = { onMaxBreaksChanged(it.roundToInt()) },
-                        valueRange = 1f..10f,
-                        steps = 8,
-                        enabled = !focusMode,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_auto_break))
-                            Text(
-                                stringResource(R.string.settings_auto_break_desc),
+                                stringResource(R.string.settings_protection_all_good),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        Spacer(modifier = Modifier.height(4.dp))
+                        ProtectionHealthRow(
+                            healthy = protectionStatus.accessibilityEnabled,
+                            title = stringResource(R.string.settings_protection_accessibility),
+                            problem = stringResource(R.string.settings_protection_accessibility_off),
+                            onFix = onFixAccessibility
+                        )
+                        ProtectionHealthRow(
+                            healthy = protectionStatus.usageAccessGranted,
+                            title = stringResource(R.string.settings_protection_usage),
+                            problem = stringResource(R.string.settings_protection_usage_off),
+                            onFix = onFixUsageAccess
+                        )
+                        ProtectionHealthRow(
+                            healthy = protectionStatus.notificationsEnabled,
+                            title = stringResource(R.string.settings_protection_notifications),
+                            problem = stringResource(R.string.settings_protection_notifications_off),
+                            onFix = onFixNotifications
+                        )
+                        ProtectionHealthRow(
+                            healthy = protectionStatus.batteryUnrestricted,
+                            title = stringResource(R.string.settings_protection_battery),
+                            problem = stringResource(R.string.settings_protection_battery_off),
+                            onFix = onFixBattery
+                        )
+                        ProtectionHealthRow(
+                            healthy = protectionStatus.exactAlarmsAllowed,
+                            title = stringResource(R.string.settings_protection_exact_alarms),
+                            problem = stringResource(R.string.settings_protection_exact_alarms_off),
+                            onFix = onFixExactAlarms
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        var showEnforcementLog by remember { mutableStateOf(false) }
+                        TextButton(onClick = { showEnforcementLog = true }) {
+                            Text(stringResource(R.string.settings_enforcement_log_button))
+                        }
+                        if (showEnforcementLog) {
+                            val timeFormat = remember {
+                                java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
+                            }
+                            AlertDialog(
+                                onDismissRequest = { showEnforcementLog = false },
+                                title = { Text(stringResource(R.string.settings_enforcement_log_title)) },
+                                text = {
+                                    if (enforcementLog.isEmpty()) {
+                                        Text(
+                                            stringResource(R.string.settings_enforcement_log_empty),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .verticalScroll(rememberScrollState()),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            enforcementLog.forEach { entry ->
+                                                Text(
+                                                    text = "${timeFormat.format(java.util.Date(entry.timestampMillis))} [${entry.category}] ${entry.message}",
+                                                    style = MaterialTheme.typography.bodySmall
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                                confirmButton = {
+                                    TextButton(onClick = { showEnforcementLog = false }) {
+                                        Text(stringResource(R.string.action_done))
+                                    }
+                                },
+                                dismissButton = if (enforcementLog.isNotEmpty()) {
+                                    {
+                                        TextButton(onClick = { onClearEnforcementLog() }) {
+                                            Text(stringResource(R.string.settings_enforcement_log_clear))
+                                        }
+                                    }
+                                } else null
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (section == SettingsSection.APPEARANCE) {
+                SectionHeader(stringResource(R.string.settings_colors))
+                Spacer(modifier = Modifier.height(8.dp))
+                AppCard {
+                    Column {
+                        ColorTheme.entries.forEach { theme ->
+                            RadioRow(
+                                title = colorThemeName(theme),
+                                selected = colorTheme == theme,
+                                onClick = { onColorThemeChanged(theme) }
+                            ) { ThemeSwatches(theme) }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionHeader(stringResource(R.string.settings_brightness))
+                Spacer(modifier = Modifier.height(8.dp))
+                AppCard {
+                    Column {
+                        ThemeMode.entries.forEach { mode ->
+                            RadioRow(
+                                title = themeName(mode),
+                                selected = themeMode == mode,
+                                onClick = { onThemeModeChanged(mode) }
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (section == SettingsSection.FOCUS) {
+                // Focus Behavior Card
+                AppCard {
+                    Column {
+                        if (focusMode) {
+                            Text(
+                                stringResource(R.string.settings_cannot_change_active),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+
+                        Text(
+                            pluralStringResource(R.plurals.settings_break_duration, breakDurationMinutes, breakDurationMinutes),
+                            color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
+                        )
+                        Slider(
+                            value = breakDurationMinutes.coerceIn(1, 30).toFloat(),
+                            onValueChange = { onBreakDurationChanged(it.roundToInt()) },
+                            valueRange = 1f..30f,
+                            steps = 28,
+                            enabled = !focusMode,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            stringResource(R.string.settings_breaks_per_session, maxBreaksPerSession),
+                            color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
+                        )
+                        Slider(
+                            value = maxBreaksPerSession.coerceIn(1, 10).toFloat(),
+                            onValueChange = { onMaxBreaksChanged(it.roundToInt()) },
+                            valueRange = 1f..10f,
+                            steps = 8,
+                            enabled = !focusMode,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        SwitchRow(
+                            title = stringResource(R.string.settings_auto_break),
+                            description = stringResource(R.string.settings_auto_break_desc),
                             checked = autoBreakEnabled,
                             onCheckedChange = onAutoBreakEnabledChanged,
                             enabled = !focusMode
                         )
-                    }
 
-                    if (autoBreakEnabled) {
-                        Spacer(modifier = Modifier.height(8.dp))
+                        if (autoBreakEnabled) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                stringResource(R.string.settings_auto_break_interval, autoBreakIntervalMinutes),
+                                color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
+                            )
+                            Slider(
+                                value = autoBreakIntervalMinutes.coerceIn(5, 60).toFloat(),
+                                onValueChange = { onAutoBreakIntervalChanged((it / 5).roundToInt() * 5) },
+                                valueRange = 5f..60f,
+                                steps = 10,
+                                enabled = !focusMode,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
                         Text(
-                            stringResource(R.string.settings_auto_break_interval, autoBreakIntervalMinutes),
+                            pluralStringResource(R.plurals.settings_emergency_cooldown, emergencyBreakCadenceWeeks, emergencyBreakCadenceWeeks),
                             color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
                         )
+                        Text(
+                            stringResource(R.string.settings_emergency_cooldown_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Slider(
-                            value = autoBreakIntervalMinutes.coerceIn(5, 60).toFloat(),
-                            onValueChange = { onAutoBreakIntervalChanged((it / 5).roundToInt() * 5) },
-                            valueRange = 5f..60f,
-                            steps = 10,
+                            value = emergencyBreakCadenceWeeks.coerceIn(2, 8).toFloat(),
+                            onValueChange = { onEmergencyBreakCadenceChanged(it.roundToInt()) },
+                            valueRange = 2f..8f,
+                            steps = 5,
                             enabled = !focusMode,
                             modifier = Modifier.fillMaxWidth()
                         )
-                    }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                    Text(
-                        pluralStringResource(R.plurals.settings_emergency_cooldown, emergencyBreakCadenceWeeks, emergencyBreakCadenceWeeks),
-                        color = if (focusMode) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        stringResource(R.string.settings_emergency_cooldown_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Slider(
-                        value = emergencyBreakCadenceWeeks.coerceIn(2, 8).toFloat(),
-                        onValueChange = { onEmergencyBreakCadenceChanged(it.roundToInt()) },
-                        valueRange = 2f..8f,
-                        steps = 5,
-                        enabled = !focusMode,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_hide_stop_button))
-                            Text(
-                                stringResource(R.string.settings_hide_stop_button_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
+                        SwitchRow(
+                            title = stringResource(R.string.settings_hide_stop_button),
+                            description = stringResource(R.string.settings_hide_stop_button_desc),
                             checked = hideStopButton,
                             onCheckedChange = onHideStopButtonChanged,
                             enabled = !focusMode
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Progression Card
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_progression_title), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
+            if (section == SettingsSection.POINTS) {
+                // Progression Card
+                AppCard {
+                    Column {
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_progression_toggle))
-                            Text(
-                                stringResource(R.string.settings_progression_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
+                        SwitchRow(
+                            title = stringResource(R.string.settings_progression_toggle),
+                            description = stringResource(R.string.settings_progression_desc),
                             checked = progressionEnabled,
                             onCheckedChange = onProgressionEnabledChanged
                         )
-                    }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_trial_alerts_toggle))
-                            Text(
-                                stringResource(R.string.settings_trial_alerts_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
+                        SwitchRow(
+                            title = stringResource(R.string.settings_trial_alerts_toggle),
+                            description = stringResource(R.string.settings_trial_alerts_desc),
                             checked = trialAlertsEnabled,
                             onCheckedChange = onTrialAlertsEnabledChanged,
                             enabled = progressionEnabled
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Notifications Card
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_notifications), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
+            if (section == SettingsSection.FOCUS) {
+                // Notifications Card
+                AppCard {
+                    Column {
+                        Text(stringResource(R.string.settings_notifications), style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_mute_during_focus))
-                            Text(
-                                stringResource(R.string.settings_mute_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
+                        SwitchRow(
+                            title = stringResource(R.string.settings_mute_during_focus),
+                            description = stringResource(R.string.settings_mute_desc),
                             checked = muteNotifications,
                             onCheckedChange = onMuteNotificationsChanged,
                             enabled = isDndAccessGranted
                         )
-                    }
 
-                    if (!isDndAccessGranted) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = onOpenDndSettings,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.settings_grant_notification))
-                        }
-                        Text(
-                            stringResource(R.string.settings_notification_required),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Security Card
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_security), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_talisman_lock))
-                            Text(
-                                stringResource(R.string.settings_talisman_lock_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = nfcLockMode,
-                            onCheckedChange = onNfcLockModeChanged,
-                            enabled = !focusMode && talismans.isNotEmpty()
-                        )
-                    }
-
-                    if (talismans.isEmpty()) {
-                        Text(
-                            stringResource(R.string.settings_add_talisman_first),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Mana Well Card — one slowly refilling pool of time for the Well apps
-            WellSettingsCard(
-                state = wellSettingsState,
-                gateState = wellRefillGate,
-                onRequest = onWellSettingsRequested,
-                onCancelRevision = onCancelWellRevision,
-                onRefillGateChanged = onWellRefillGateChanged,
-                onCancelGateRevision = onCancelWellGateRevision
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Warden Mode (device owner) Card
-            var showRemoveWardenDialog by remember { mutableStateOf(false) }
-            var showRequestRemovalDialog by remember { mutableStateOf(false) }
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_device_owner), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    if (isDeviceOwner) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.settings_device_owner_suspend))
-                                Text(
-                                    stringResource(R.string.settings_device_owner_suspend_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = deviceOwnerEnforcement,
-                                onCheckedChange = onDeviceOwnerEnforcementChanged
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.settings_device_owner_suspend_pacts))
-                                Text(
-                                    stringResource(R.string.settings_device_owner_suspend_pacts_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = deviceOwnerSuspendPacts,
-                                onCheckedChange = onDeviceOwnerSuspendPactsChanged,
-                                // Greying rides on the master enforcement toggle above.
-                                enabled = deviceOwnerEnforcement
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(R.string.settings_device_owner_active),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        val warnContext = LocalContext.current
-                        val isTestOnlyBuild = remember {
-                            DeviceOwnerManager.isTestOnlyBuild(warnContext)
-                        }
-                        if (isTestOnlyBuild) {
+                        if (!isDndAccessGranted) {
                             Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = onOpenDndSettings,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.settings_grant_notification))
+                            }
                             Text(
-                                stringResource(R.string.settings_device_owner_testonly_warning),
+                                stringResource(R.string.settings_notification_required),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
-                        // Removal is a two-step act: request it, wait out the
-                        // 24-hour cooling-off period, then remove for real. A
-                        // 30-second tick keeps the countdown (and the unlock
-                        // moment) live while the screen stays open.
-                        var wardenNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
-                        LaunchedEffect(wardenRemovalRequestMillis) {
-                            while (wardenRemovalRequestMillis > 0L) {
-                                wardenNow = System.currentTimeMillis()
-                                delay(30_000L)
-                            }
-                        }
-                        val removalUnlocked =
-                            DeviceOwnerManager.isRemovalUnlocked(wardenRemovalRequestMillis, wardenNow)
-                        when {
-                            wardenRemovalRequestMillis <= 0L -> {
-                                OutlinedButton(
-                                    onClick = { showRequestRemovalDialog = true },
-                                    enabled = !focusMode,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(stringResource(R.string.settings_device_owner_remove_request))
-                                }
-                            }
-                            !removalUnlocked -> {
-                                Text(
-                                    stringResource(
-                                        R.string.settings_device_owner_remove_pending,
-                                        formatDuration(
-                                            GuardStatus.minutesUntil(
-                                                wardenRemovalRequestMillis +
-                                                    DeviceOwnerManager.REMOVAL_COOLDOWN_MS,
-                                                wardenNow
-                                            )
-                                        )
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.tertiary
-                                )
-                                TextButton(onClick = onCancelWardenRemoval) {
-                                    Text(stringResource(R.string.settings_device_owner_remove_cancel_request))
-                                }
-                            }
-                            else -> {
-                                OutlinedButton(
-                                    onClick = { showRemoveWardenDialog = true },
-                                    enabled = !focusMode,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(stringResource(R.string.settings_device_owner_remove))
-                                }
-                                TextButton(onClick = onCancelWardenRemoval) {
-                                    Text(stringResource(R.string.settings_device_owner_remove_cancel_request))
-                                }
-                            }
-                        }
-                        Text(
-                            stringResource(R.string.settings_device_owner_remove_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        WardenSetupGuide(onRefreshDeviceOwner = onRefreshDeviceOwner)
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            if (showRemoveWardenDialog) {
-                AlertDialog(
-                    onDismissRequest = { showRemoveWardenDialog = false },
-                    title = { Text(stringResource(R.string.settings_device_owner_remove_confirm_title)) },
-                    text = { Text(stringResource(R.string.settings_device_owner_remove_confirm_message)) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            showRemoveWardenDialog = false
-                            onRemoveDeviceOwner()
-                        }) {
-                            Text(stringResource(R.string.settings_device_owner_remove_confirm_yes))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showRemoveWardenDialog = false }) {
-                            Text(stringResource(R.string.action_cancel))
-                        }
-                    }
-                )
-            }
-            if (showRequestRemovalDialog) {
-                AlertDialog(
-                    onDismissRequest = { showRequestRemovalDialog = false },
-                    title = { Text(stringResource(R.string.settings_device_owner_request_confirm_title)) },
-                    text = { Text(stringResource(R.string.settings_device_owner_request_confirm_message)) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            showRequestRemovalDialog = false
-                            onRequestWardenRemoval()
-                        }) {
-                            Text(stringResource(R.string.settings_device_owner_request_confirm_yes))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showRequestRemovalDialog = false }) {
-                            Text(stringResource(R.string.action_cancel))
-                        }
-                    }
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Privacy Card
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_privacy), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
+            if (section == SettingsSection.FOCUS) {
+                // Security Card
+                AppCard {
+                    Column {
+                        Text(stringResource(R.string.settings_security), style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_analytics))
+                        SwitchRow(
+                            title = stringResource(R.string.settings_talisman_lock),
+                            description = stringResource(R.string.settings_talisman_lock_desc),
+                            checked = nfcLockMode,
+                            onCheckedChange = onNfcLockModeChanged,
+                            enabled = !focusMode && talismans.isNotEmpty()
+                        )
+
+                        if (talismans.isEmpty()) {
                             Text(
-                                stringResource(R.string.settings_analytics_desc),
+                                stringResource(R.string.settings_add_talisman_first),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (section == SettingsSection.TIME_BANK) {
+                // Mana Well Card — one slowly refilling pool of time for the Well apps
+                WellSettingsCard(
+                    state = wellSettingsState,
+                    gateState = wellRefillGate,
+                    onRequest = onWellSettingsRequested,
+                    onCancelRevision = onCancelWellRevision,
+                    onRefillGateChanged = onWellRefillGateChanged,
+                    onCancelGateRevision = onCancelWellGateRevision
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (section == SettingsSection.MOVEMENT) {
+                movementCard?.let { card ->
+                    card()
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+
+            if (section == SettingsSection.STRICT) {
+                // Warden Mode (device owner) Card
+                var showRemoveWardenDialog by remember { mutableStateOf(false) }
+                var showRequestRemovalDialog by remember { mutableStateOf(false) }
+                AppCard {
+                    Column {
+
+                        if (isDeviceOwner) {
+                            SwitchRow(
+                                title = stringResource(R.string.settings_device_owner_suspend),
+                                description = stringResource(R.string.settings_device_owner_suspend_desc),
+                                checked = deviceOwnerEnforcement,
+                                onCheckedChange = onDeviceOwnerEnforcementChanged
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            SwitchRow(
+                                title = stringResource(R.string.settings_device_owner_suspend_pacts),
+                                description = stringResource(R.string.settings_device_owner_suspend_pacts_desc),
+                                checked = deviceOwnerSuspendPacts,
+                                onCheckedChange = onDeviceOwnerSuspendPactsChanged,
+                                // Greying rides on the master enforcement toggle above.
+                                enabled = deviceOwnerEnforcement
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                stringResource(R.string.settings_device_owner_active),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+
+                            val warnContext = LocalContext.current
+                            val isTestOnlyBuild = remember {
+                                DeviceOwnerManager.isTestOnlyBuild(warnContext)
+                            }
+                            if (isTestOnlyBuild) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    stringResource(R.string.settings_device_owner_testonly_warning),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            // Removal is a two-step act: request it, wait out the
+                            // 24-hour cooling-off period, then remove for real. A
+                            // 30-second tick keeps the countdown (and the unlock
+                            // moment) live while the screen stays open.
+                            var wardenNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                            LaunchedEffect(wardenRemovalRequestMillis) {
+                                while (wardenRemovalRequestMillis > 0L) {
+                                    wardenNow = System.currentTimeMillis()
+                                    delay(30_000L)
+                                }
+                            }
+                            val removalUnlocked =
+                                DeviceOwnerManager.isRemovalUnlocked(wardenRemovalRequestMillis, wardenNow)
+                            when {
+                                wardenRemovalRequestMillis <= 0L -> {
+                                    OutlinedButton(
+                                        onClick = { showRequestRemovalDialog = true },
+                                        enabled = !focusMode,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(stringResource(R.string.settings_device_owner_remove_request))
+                                    }
+                                }
+                                !removalUnlocked -> {
+                                    Text(
+                                        stringResource(
+                                            R.string.settings_device_owner_remove_pending,
+                                            formatDuration(
+                                                GuardStatus.minutesUntil(
+                                                    wardenRemovalRequestMillis +
+                                                        DeviceOwnerManager.REMOVAL_COOLDOWN_MS,
+                                                    wardenNow
+                                                )
+                                            )
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
+                                    TextButton(onClick = onCancelWardenRemoval) {
+                                        Text(stringResource(R.string.settings_device_owner_remove_cancel_request))
+                                    }
+                                }
+                                else -> {
+                                    OutlinedButton(
+                                        onClick = { showRemoveWardenDialog = true },
+                                        enabled = !focusMode,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(stringResource(R.string.settings_device_owner_remove))
+                                    }
+                                    TextButton(onClick = onCancelWardenRemoval) {
+                                        Text(stringResource(R.string.settings_device_owner_remove_cancel_request))
+                                    }
+                                }
+                            }
+                            Text(
+                                stringResource(R.string.settings_device_owner_remove_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            WardenSetupGuide(onRefreshDeviceOwner = onRefreshDeviceOwner)
                         }
-                        Switch(
+                    }
+                }
+                if (showRemoveWardenDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showRemoveWardenDialog = false },
+                        title = { Text(stringResource(R.string.settings_device_owner_remove_confirm_title)) },
+                        text = { Text(stringResource(R.string.settings_device_owner_remove_confirm_message)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showRemoveWardenDialog = false
+                                onRemoveDeviceOwner()
+                            }) {
+                                Text(stringResource(R.string.settings_device_owner_remove_confirm_yes))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showRemoveWardenDialog = false }) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
+                        }
+                    )
+                }
+                if (showRequestRemovalDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showRequestRemovalDialog = false },
+                        title = { Text(stringResource(R.string.settings_device_owner_request_confirm_title)) },
+                        text = { Text(stringResource(R.string.settings_device_owner_request_confirm_message)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showRequestRemovalDialog = false
+                                onRequestWardenRemoval()
+                            }) {
+                                Text(stringResource(R.string.settings_device_owner_request_confirm_yes))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showRequestRemovalDialog = false }) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
+                        }
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (section == SettingsSection.PRIVACY) {
+                // Privacy Card
+                AppCard {
+                    Column {
+
+                        SwitchRow(
+                            title = stringResource(R.string.settings_analytics),
+                            description = stringResource(R.string.settings_analytics_desc),
                             checked = analyticsConsent,
                             onCheckedChange = onAnalyticsConsentChanged
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Backup Card
-            val exportLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.CreateDocument("application/json")
-            ) { uri -> uri?.let(onExportBackup) }
-            val importLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.OpenDocument()
-            ) { uri -> uri?.let(onImportBackup) }
-            val folderPickerLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.OpenDocumentTree()
-            ) { uri -> uri?.let(onPickAutoBackupFolder) }
-            var showImportConfirm by remember { mutableStateOf(false) }
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_backup), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.settings_backup_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedButton(
-                        onClick = { exportLauncher.launch("focus-pocus-backup.json") },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.settings_backup_export))
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { showImportConfirm = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.settings_backup_import))
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(stringResource(R.string.settings_auto_backup_title), style = MaterialTheme.typography.titleSmall)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        stringResource(R.string.settings_auto_backup_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { folderPickerLauncher.launch(null) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+            if (section == SettingsSection.BACKUP) {
+                // Backup Card
+                val exportLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.CreateDocument("application/json")
+                ) { uri -> uri?.let(onExportBackup) }
+                val importLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument()
+                ) { uri -> uri?.let(onImportBackup) }
+                val folderPickerLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocumentTree()
+                ) { uri -> uri?.let(onPickAutoBackupFolder) }
+                var showImportConfirm by remember { mutableStateOf(false) }
+                AppCard {
+                    Column {
                         Text(
-                            if (autoBackupState.treeUri != null) stringResource(R.string.settings_auto_backup_change_folder)
-                            else stringResource(R.string.settings_auto_backup_pick_folder)
+                            stringResource(R.string.settings_backup_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    }
-                    if (autoBackupState.treeUri != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { exportLauncher.launch("focus-pocus-backup.json") },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            com.infinicada.focuspocus.AutoBackupCadence.entries.forEach { cadence ->
-                                androidx.compose.material3.FilterChip(
-                                    selected = autoBackupState.cadence == cadence,
-                                    onClick = { onAutoBackupCadenceChanged(cadence) },
-                                    label = {
-                                        Text(
-                                            when (cadence) {
-                                                com.infinicada.focuspocus.AutoBackupCadence.OFF -> stringResource(R.string.auto_backup_off)
-                                                com.infinicada.focuspocus.AutoBackupCadence.DAILY -> stringResource(R.string.auto_backup_daily)
-                                                com.infinicada.focuspocus.AutoBackupCadence.WEEKLY -> stringResource(R.string.auto_backup_weekly)
-                                            }
-                                        )
-                                    }
-                                )
-                            }
+                            Text(stringResource(R.string.settings_backup_export))
                         }
-                        if (autoBackupState.lastBackupMillis > 0L) {
-                            val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
-                            val fmt = remember(locale) {
-                                java.text.SimpleDateFormat("MMM d, HH:mm", locale)
-                            }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { showImportConfirm = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.settings_backup_import))
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(stringResource(R.string.settings_auto_backup_title), style = MaterialTheme.typography.titleSmall)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            stringResource(R.string.settings_auto_backup_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { folderPickerLauncher.launch(null) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Text(
-                                stringResource(
-                                    R.string.settings_auto_backup_last,
-                                    fmt.format(java.util.Date(autoBackupState.lastBackupMillis))
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                if (autoBackupState.treeUri != null) stringResource(R.string.settings_auto_backup_change_folder)
+                                else stringResource(R.string.settings_auto_backup_pick_folder)
                             )
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        TextButton(onClick = onRunAutoBackupNow) {
-                            Text(stringResource(R.string.settings_auto_backup_now))
+                        if (autoBackupState.treeUri != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                com.infinicada.focuspocus.AutoBackupCadence.entries.forEach { cadence ->
+                                    androidx.compose.material3.FilterChip(
+                                        selected = autoBackupState.cadence == cadence,
+                                        onClick = { onAutoBackupCadenceChanged(cadence) },
+                                        label = {
+                                            Text(
+                                                when (cadence) {
+                                                    com.infinicada.focuspocus.AutoBackupCadence.OFF -> stringResource(R.string.auto_backup_off)
+                                                    com.infinicada.focuspocus.AutoBackupCadence.DAILY -> stringResource(R.string.auto_backup_daily)
+                                                    com.infinicada.focuspocus.AutoBackupCadence.WEEKLY -> stringResource(R.string.auto_backup_weekly)
+                                                }
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                            if (autoBackupState.lastBackupMillis > 0L) {
+                                val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+                                val fmt = remember(locale) {
+                                    java.text.SimpleDateFormat("MMM d, HH:mm", locale)
+                                }
+                                Text(
+                                    stringResource(
+                                        R.string.settings_auto_backup_last,
+                                        fmt.format(java.util.Date(autoBackupState.lastBackupMillis))
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            TextButton(onClick = onRunAutoBackupNow) {
+                                Text(stringResource(R.string.settings_auto_backup_now))
+                            }
                         }
                     }
                 }
-            }
-            if (showImportConfirm) {
-                AlertDialog(
-                    onDismissRequest = { showImportConfirm = false },
-                    title = { Text(stringResource(R.string.backup_import_confirm_title)) },
-                    text = { Text(stringResource(R.string.backup_import_confirm_message)) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            showImportConfirm = false
-                            importLauncher.launch(arrayOf("application/json", "text/plain"))
-                        }) {
-                            Text(stringResource(R.string.backup_import_confirm_yes))
+                if (showImportConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showImportConfirm = false },
+                        title = { Text(stringResource(R.string.backup_import_confirm_title)) },
+                        text = { Text(stringResource(R.string.backup_import_confirm_message)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showImportConfirm = false
+                                importLauncher.launch(arrayOf("application/json", "text/plain"))
+                            }) {
+                                Text(stringResource(R.string.backup_import_confirm_yes))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showImportConfirm = false }) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
                         }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showImportConfirm = false }) {
-                            Text(stringResource(R.string.action_cancel))
-                        }
-                    }
-                )
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
+    }
+}
+
+/** The pages of Settings, in the order the overview lists them. */
+private enum class SettingsSection(val titleRes: Int, val icon: ImageVector) {
+    PROTECTION(R.string.settings_protection_health, Icons.Filled.Shield),
+    TIME_BANK(R.string.settings_well_title, Icons.Filled.HourglassEmpty),
+    MOVEMENT(R.string.movement_title, Icons.AutoMirrored.Filled.DirectionsRun),
+    FOCUS(R.string.settings_focus_behavior, Icons.Filled.Timer),
+    POINTS(R.string.settings_progression_title, Icons.Filled.Star),
+    STRICT(R.string.settings_device_owner, Icons.Filled.Lock),
+    APPEARANCE(R.string.settings_appearance, Icons.Filled.Palette),
+    BACKUP(R.string.settings_backup, Icons.Filled.Backup),
+    PRIVACY(R.string.settings_privacy, Icons.Filled.PrivacyTip)
+}
+
+@Composable
+private fun themeName(mode: ThemeMode): String = stringResource(
+    when (mode) {
+        ThemeMode.LIGHT -> R.string.settings_theme_light
+        ThemeMode.DARK -> R.string.settings_theme_dark
+        ThemeMode.SYSTEM -> R.string.settings_theme_system
+    }
+)
+
+@Composable
+private fun colorThemeName(theme: ColorTheme): String = stringResource(
+    when (theme) {
+        ColorTheme.SLATE -> R.string.settings_colors_slate
+        ColorTheme.OLIVE -> R.string.settings_colors_olive
+        ColorTheme.NAVY -> R.string.settings_colors_navy
+    }
+)
+
+/** The main colours of a theme, so it can be judged before picking it. */
+@Composable
+private fun ThemeSwatches(theme: ColorTheme) {
+    val scheme = theme.scheme(darkTheme = true)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf(scheme.primaryContainer, scheme.primary, scheme.secondary, scheme.errorContainer).forEach {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .background(it, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            )
+        }
+    }
+}
+
+/** Every page with a line on where it stands; one without a summary is left out. */
+@Composable
+private fun SettingsOverview(
+    summaries: Map<SettingsSection, String>,
+    onOpen: (SettingsSection) -> Unit
+) {
+    AppCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+        SettingsSection.entries.forEach { page ->
+            summaries[page]?.let { summary ->
+                NavRow(icon = page.icon, title = stringResource(page.titleRes), subtitle = summary, onClick = { onOpen(page) })
+            }
+        }
     }
 }
 
@@ -1041,11 +1092,8 @@ private fun WellSettingsCard(
     val target = state.target
     // The controls show where the user is steering; a loosening may still be queued.
     val refillGate = gateState.target
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.settings_well_title), style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-
+    AppCard {
+        Column {
             Text(
                 stringResource(R.string.settings_well_desc),
                 style = MaterialTheme.typography.bodySmall,
@@ -1070,36 +1118,24 @@ private fun WellSettingsCard(
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_well_refill_toggle))
-                        Text(
-                            stringResource(R.string.settings_well_refill_toggle_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                SwitchRow(
+                    title = stringResource(R.string.settings_well_refill_toggle),
+                    description = stringResource(R.string.settings_well_refill_toggle_desc),
+                    checked = target.refillIntervalMinutes > 0,
+                    onCheckedChange = { on ->
+                        onRequest(
+                            target.copy(
+                                refillIntervalMinutes = when {
+                                    !on -> 0
+                                    // Back on: resume the rate in force, if there is one.
+                                    state.enforced.refillIntervalMinutes > 0 ->
+                                        state.enforced.refillIntervalMinutes
+                                    else -> WellMath.DEFAULT_REFILL_INTERVAL_MINUTES
+                                }
+                            )
                         )
                     }
-                    Switch(
-                        checked = target.refillIntervalMinutes > 0,
-                        onCheckedChange = { on ->
-                            onRequest(
-                                target.copy(
-                                    refillIntervalMinutes = when {
-                                        !on -> 0
-                                        // Back on: resume the rate in force, if there is one.
-                                        state.enforced.refillIntervalMinutes > 0 ->
-                                            state.enforced.refillIntervalMinutes
-                                        else -> WellMath.DEFAULT_REFILL_INTERVAL_MINUTES
-                                    }
-                                )
-                            )
-                        }
-                    )
-                }
+                )
 
                 if (target.refillIntervalMinutes > 0) {
                     Spacer(modifier = Modifier.height(16.dp))
@@ -1130,36 +1166,24 @@ private fun WellSettingsCard(
 
                     // Quiet Well hours ("No Morning Windfall")
                     Spacer(modifier = Modifier.height(16.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_well_quiet_hours))
-                            Text(
-                                stringResource(
+                    SwitchRow(
+                        title = stringResource(R.string.settings_well_quiet_hours),
+                        description = stringResource(
                                     R.string.settings_well_quiet_hours_desc,
                                     formatHourMinute(refillGate.quietStartMinute),
                                     formatHourMinute(refillGate.quietEndMinute)
                                 ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        checked = refillGate.quietHoursEnabled,
+                        onCheckedChange = { on ->
+                            onRefillGateChanged(
+                                on,
+                                refillGate.quietStartMinute,
+                                refillGate.quietEndMinute,
+                                refillGate.morningFocusRequired,
+                                refillGate.morningFocusMinutes
                             )
                         }
-                        Switch(
-                            checked = refillGate.quietHoursEnabled,
-                            onCheckedChange = { on ->
-                                onRefillGateChanged(
-                                    on,
-                                    refillGate.quietStartMinute,
-                                    refillGate.quietEndMinute,
-                                    refillGate.morningFocusRequired,
-                                    refillGate.morningFocusMinutes
-                                )
-                            }
-                        )
-                    }
+                    )
                     if (refillGate.quietHoursEnabled) {
                         var startHour by remember(refillGate.quietStartMinute) {
                             mutableFloatStateOf((refillGate.quietStartMinute / 60).toFloat())
@@ -1212,32 +1236,20 @@ private fun WellSettingsCard(
 
                     // Morning focus unlock toggle
                     Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_well_morning_focus))
-                            Text(
-                                stringResource(R.string.settings_well_morning_focus_desc, refillGate.morningFocusMinutes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                    SwitchRow(
+                        title = stringResource(R.string.settings_well_morning_focus),
+                        description = stringResource(R.string.settings_well_morning_focus_desc, refillGate.morningFocusMinutes),
+                        checked = refillGate.morningFocusRequired,
+                        onCheckedChange = { on ->
+                            onRefillGateChanged(
+                                refillGate.quietHoursEnabled,
+                                refillGate.quietStartMinute,
+                                refillGate.quietEndMinute,
+                                on,
+                                refillGate.morningFocusMinutes
                             )
                         }
-                        Switch(
-                            checked = refillGate.morningFocusRequired,
-                            onCheckedChange = { on ->
-                                onRefillGateChanged(
-                                    refillGate.quietHoursEnabled,
-                                    refillGate.quietStartMinute,
-                                    refillGate.quietEndMinute,
-                                    on,
-                                    refillGate.morningFocusMinutes
-                                )
-                            }
-                        )
-                    }
+                    )
                     if (refillGate.morningFocusRequired) {
                         var reqMin by remember(refillGate.morningFocusMinutes) {
                             mutableFloatStateOf(refillGate.morningFocusMinutes.toFloat())
@@ -1265,7 +1277,10 @@ private fun WellSettingsCard(
                     }
                 }
 
-                val gatePending = gateState.pending
+                // A queued movement goal is shown on that goal's own card.
+                val gatePending = gateState.pending?.takeIf { pending ->
+                    pending.gate.copy(movement = gateState.enforced.movement) != gateState.enforced
+                }
                 if (gatePending != null) {
                     var gateNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(gatePending.appliesAtMillis) {

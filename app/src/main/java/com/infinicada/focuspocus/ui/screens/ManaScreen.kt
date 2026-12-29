@@ -1,47 +1,65 @@
 package com.infinicada.focuspocus.ui.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.ManaRules
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.model.ManaDay
-import androidx.compose.material3.OutlinedButton
 import com.infinicada.focuspocus.model.Perk
-import com.infinicada.focuspocus.ui.components.ArcaneBackground
-import com.infinicada.focuspocus.ui.components.GlassCard
+import com.infinicada.focuspocus.ui.components.AppBackground
+import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.SectionHeader
+import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 
 /**
  * Full-screen mana page (Settings pattern: own Scaffold over the arcane
@@ -67,20 +85,13 @@ fun ManaScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
 
-    ArcaneBackground(modifier = modifier) {
+    AppBackground(modifier = modifier) {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = {
-                        Column {
-                            Text(stringResource(R.string.mana_screen_title))
-                            Text(
-                                stringResource(R.string.mana_screen_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(stringResource(R.string.mana_screen_title), style = MaterialTheme.typography.headlineSmall)
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
@@ -101,10 +112,10 @@ fun ManaScreen(
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                AppCard(modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.AutoAwesome,
+                            Icons.Filled.Star,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(28.dp)
@@ -198,7 +209,7 @@ fun ManaScreen(
 /** The earn and spend rules, read straight from [ManaRules]. */
 @Composable
 private fun HowManaWorks() {
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         Text(stringResource(R.string.mana_how_earn), style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.height(4.dp))
         RuleLine(stringResource(R.string.mana_rule_timed, ManaRules.TIMED_MANA_PER_MINUTE, ManaRules.TIMED_DAILY_CAP))
@@ -239,14 +250,14 @@ private fun PerkCard(
     enabled: Boolean,
     onBuy: () -> Unit
 ) {
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     description,
                     style = MaterialTheme.typography.bodySmall,
@@ -260,12 +271,9 @@ private fun PerkCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Button(onClick = onBuy, enabled = enabled) {
-                Text(
-                    stringResource(R.string.perk_buy) + " · " +
-                        stringResource(R.string.mana_cost_format, cost)
-                )
+                Text(stringResource(R.string.mana_cost_format, cost))
             }
         }
     }

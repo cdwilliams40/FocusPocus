@@ -4,6 +4,45 @@ How the app is put together as of 2.0, and why. This replaces the earlier
 plan documents (`ROADMAP.md`, `PROGRESSION_PLAN.md`, `PACTS_FIRST_UI_PLAN.md`,
 `MANA_WELL_PLAN.md`, `SIMPLIFICATION_PLAN.md`); git history has them.
 
+## Names
+
+The screens use plain words. The code, stored data and the rest of this
+document keep the original names, because renaming stored keys would need a
+migration for no gain. String resource names follow the code.
+
+| In code and here | On screen |
+|---|---|
+| Mana Well, Well | Time bank |
+| Well tab / Well app | Home / Limited app |
+| Pact; end a pact | "Open, 9 min left"; Close |
+| Channel or pour mana | Add time |
+| Substitute | Replacement app |
+| Mana / trial | Points / challenge |
+| Spellbook | Rules |
+| Enchantment, blocker | Block list |
+| Banish / shield | Block these apps / Allow only these apps |
+| Ritual | Schedule |
+| Talisman | NFC tag |
+| Cast / dispel | Start focusing / End session |
+| Warden Mode | Strict mode |
+| Protection Health | Permissions |
+
+## Look
+
+- Dark unless the user picks otherwise, launch window included.
+- Three color themes (`ColorTheme` in `Color.kt`), each with a dark and a
+  light version: slate and sand (the default), olive and gold, navy and sky.
+  The roles do the same job in each: primary for things to tap and time left,
+  tertiary for points and things that are waiting, error for what needs
+  attention. Flat surfaces; no gradients, glows or decorative fonts.
+- The pieces are in `ui/components/AppComponents.kt`: `AppCard`, `NavRow`,
+  `SwitchRow`, `RadioRow`, `RingGauge`, `IconBadge`, `SectionHeader`. Use
+  them before writing a new row.
+- One top bar per screen. A page inside a tab gets its title and back arrow
+  from `FocusPocusApp`, not a bar of its own.
+- Rows must survive French at a large font size: let text wrap, and never
+  put two long buttons in a fixed `Row`.
+
 ## The three parts
 
 The app does three things, and each has one mechanism.
@@ -39,6 +78,30 @@ Enforcement lives in `MyAccessibilityService.checkWellAndBlock`: a Well app
 with no running pact is closed and the pact screen (`OverlayActivity`) is
 shown. A one-shot wakeup closes the app the moment its pact ends; the minute
 tick is the backstop. Warden Mode greys out Well apps with no running pact.
+
+### The movement goal
+
+The refill gate (`WellRefillGate`) carries a `MovementGoal` next to quiet
+hours and morning focus. Time on a day that hasn't met it counts for half in
+`WellMath.effectiveRefillElapsedMillis`, or for nothing when strict.
+
+- `movement/MovementSync` asks Garmin's Personal API for today's steps, then
+  for recorded workouts if the steps aren't enough. It runs from the minute
+  tick (every 15 minutes at most), when a Well app is blocked, and from the
+  Well tab.
+- **Unmet until proven.** Offline, a refused key or no key all leave the goal
+  unmet, so none of them is a way round it. Once met, it stays met for the day.
+- `ManaWell.onMovementGoalMet` settles the level first, so the hours before
+  keep their slower refill.
+- Terms follow the 24-hour rule one by one: more steps apply now even while
+  fewer workout minutes wait. Terms travel in a backup; the met date and rest
+  days don't.
+- The key and token live in their own preferences file, encrypted under an
+  Android keystore key, so `BackupCodec` can't reach them. Exceptions from the
+  client carry only a `GarminFailure`, never a request, so crash reports can't
+  quote the key.
+- `BuildConfig.GARMIN_GOAL` is always on in debug builds; `garminGoal` in
+  `gradle.properties` decides for release builds (currently on).
 
 ## Focus sessions
 
@@ -110,8 +173,8 @@ also writes the per-day `ManaHistory`.
   every figure on the Insights screen, for today, 7 days or 30 days. It has
   no Android dependencies and is unit-tested.
 - Charts (`ui/screens/insights/InsightsCharts.kt`) are thin bars with a
-  tap-to-read caption. Stacked series use the first three colours of the
-  data-viz reference palette, with a legend that carries values.
+  tap-to-read caption. Stacked series use rose, blue and gold in that
+  order (`seriesColors`), with a legend that carries values.
 
 ## Stored data and migrations
 

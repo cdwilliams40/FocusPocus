@@ -1,6 +1,7 @@
 package com.infinicada.focuspocus
 
 import com.infinicada.focuspocus.data.SettingsRepository
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -119,6 +120,15 @@ class SettingsRepositoryTest {
         assertEquals(ThemeMode.LIGHT, repo.getThemeMode())
     }
 
+    @Test
+    fun `colorTheme defaults to SLATE, survives garbage and round trips`() {
+        assertEquals(ColorTheme.SLATE, repo.getColorTheme())
+        prefs.putString(Constants.PrefsKeys.COLOR_THEME, "INVALID_GARBAGE")
+        assertEquals(ColorTheme.SLATE, repo.getColorTheme())
+        repo.setColorTheme(ColorTheme.NAVY)
+        assertEquals(ColorTheme.NAVY, repo.getColorTheme())
+    }
+
     // ── setOnboardingCompleted ──
 
     @Test
@@ -127,6 +137,40 @@ class SettingsRepositoryTest {
         assertTrue(prefs.getBoolean(Constants.PrefsKeys.ONBOARDING_COMPLETED, false))
         assertEquals(1, prefs.getInt(Constants.PrefsKeys.ONBOARDING_VERSION, 0))
         assertTrue(prefs.getBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT_SHOWN, false))
+    }
+
+    // ── analytics consent ──
+
+    @Test
+    fun `analytics consent is off until the user has been asked`() {
+        assertFalse(repo.getAnalyticsConsent())
+    }
+
+    @Test
+    fun `finishing onboarding without touching the switch stores a no`() {
+        repo.setOnboardingCompleted()
+        assertFalse(repo.getAnalyticsConsent())
+        assertTrue(prefs.contains(Constants.PrefsKeys.ANALYTICS_CONSENT))
+    }
+
+    @Test
+    fun `finishing onboarding keeps a yes`() {
+        repo.setAnalyticsConsent(true)
+        repo.setOnboardingCompleted()
+        assertTrue(repo.getAnalyticsConsent())
+    }
+
+    @Test
+    fun `users who left the old default on stay on after updating`() {
+        prefs.putBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT_SHOWN, true)
+        assertTrue(repo.getAnalyticsConsent())
+    }
+
+    @Test
+    fun `a stored no wins over having been asked`() {
+        repo.setAnalyticsConsent(false)
+        repo.setAnalyticsConsentShown()
+        assertFalse(repo.getAnalyticsConsent())
     }
 
     // ── boolean settings round trips ──

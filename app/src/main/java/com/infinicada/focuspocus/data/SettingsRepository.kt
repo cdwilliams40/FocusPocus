@@ -3,6 +3,7 @@ package com.infinicada.focuspocus.data
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.infinicada.focuspocus.Constants
+import com.infinicada.focuspocus.ui.theme.ColorTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
 
 class SettingsRepository(private val prefs: SharedPreferences) {
@@ -20,8 +21,22 @@ class SettingsRepository(private val prefs: SharedPreferences) {
         prefs.edit { putString(Constants.PrefsKeys.THEME_MODE, mode.name) }
     }
 
+    fun getColorTheme(): ColorTheme {
+        val stored = prefs.getString(Constants.PrefsKeys.COLOR_THEME, null)
+        return ColorTheme.entries.firstOrNull { it.name == stored } ?: ColorTheme.SLATE
+    }
+
+    fun setColorTheme(theme: ColorTheme) {
+        prefs.edit { putString(Constants.PrefsKeys.COLOR_THEME, theme.name) }
+    }
+
+    /**
+     * Off until the user has been asked. Earlier versions showed the question
+     * with the switch already on and stored an answer only when it was moved,
+     * so "asked, but nothing stored" means the user left it on.
+     */
     fun getAnalyticsConsent(): Boolean =
-        prefs.getBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT, true)
+        prefs.getBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT, isAnalyticsConsentShown())
 
     fun setAnalyticsConsent(enabled: Boolean) {
         prefs.edit { putBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT, enabled) }
@@ -38,7 +53,11 @@ class SettingsRepository(private val prefs: SharedPreferences) {
         prefs.getBoolean(Constants.PrefsKeys.ONBOARDING_COMPLETED, false)
 
     fun setOnboardingCompleted() {
+        // Store the answer even if the switch was never touched: once the
+        // question counts as asked, a missing answer reads as yes.
+        val consent = getAnalyticsConsent()
         prefs.edit {
+            putBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT, consent)
             putBoolean(Constants.PrefsKeys.ONBOARDING_COMPLETED, true)
             putInt(Constants.PrefsKeys.ONBOARDING_VERSION, 1)
             putBoolean(Constants.PrefsKeys.ANALYTICS_CONSENT_SHOWN, true)

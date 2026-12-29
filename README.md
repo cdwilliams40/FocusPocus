@@ -2,66 +2,74 @@
 
 [![CI](https://github.com/cdwilliams40/FocusPocus/actions/workflows/ci.yml/badge.svg)](https://github.com/cdwilliams40/FocusPocus/actions/workflows/ci.yml)
 
-A mystical focus app for Android built on three ideas: your most distracting apps stay closed until you make a conscious **pact**, paid from one slowly refilling pool of time — the **Mana Well**; **focus sessions** block whole lists of apps, started by hand, on a schedule, or with an NFC talisman; and **mana**, earned for focusing, buys extra time when you really need it.
+A focus app for Android built on three ideas: your most distracting apps share one slowly refilling **time bank**, and you choose how many minutes to spend before one opens; **focus sessions** block whole lists of apps, started by hand, on a schedule, or with an NFC tag; and **points**, earned for focusing, buy extra time when you really need it.
 
 ## Features
 
-### The Mana Well
-- Put your worst distractions behind the Well. A Well app is **closed by default**, not just during focus sessions
-- Opening one offers a **pact**: pick 2, 5, 10, 15 or 30 minutes — after a three-second pause, so muscle memory can't answer for you — and the minutes come out of the Well
-- Every Well app draws from **the same pool**, so hopping to the next app when one runs out spends the same time
-- The Well holds 30 minutes by default and **refills on its own** (one minute every 20 by default); there is no midnight reset to binge against
-- When a pact runs out the app simply closes; a toast warns you a minute before
-- **End pact** closes a running pact early and pours the unused minutes back
-- The pact screen shows today's opens, and can offer a **healthier substitute** ("Open Kindle instead") first
-- When the Well is dry, the screen says when time will be back and offers a **pour** of mana
-- **Taking an app off the Well waits 24 hours**, and loosening the Well's capacity or refill rate does too; adding apps and tightening are instant
+### Limited Apps and the Time Bank
+- Put your worst distractions on the limited list. A limited app is **closed by default**, not just during focus sessions
+- Opening one asks how long you need: 2, 5, 10, 15 or 30 minutes, after a three-second pause so muscle memory can't answer for you. The minutes come out of the time bank
+- Every limited app draws from **the same time bank**, so hopping to the next app when one runs out spends the same time
+- The time bank holds 30 minutes by default and **refills on its own** (one minute every 20 by default); there is no midnight reset to binge against. Refill can also pause during **quiet hours** or until you have finished a focus session that day
+- When the minutes run out the app simply closes; a message warns you a minute before
+- **Close** ends an open app's time early and returns the unused minutes
+- The question screen shows how often you opened the app today, and can offer a **replacement app** ("Open Kindle instead") first
+- When you are out of time, the screen says when there will be enough again and offers to add time for points
+- **Removing an app from the list waits 24 hours**, and loosening the time bank's size or refill does too; adding apps and tightening are instant
+
+### Movement Goal (Garmin)
+- Set a daily goal of steps **or** workout minutes (6,000 steps or 20 minutes by default). Until you meet it, the time bank refills at **half speed**, or not at all if you choose
+- Read from your own Garmin account with a [personal API key](https://developer.garmin.com/gc-developer-program/personal/personal-api) you add in Settings. The key is stored encrypted on the phone and never goes into a backup. Workouts typed in by hand don't count
+- Making the goal harder is instant; making it easier or turning it off waits 24 hours. Three **rest days** a month, chosen by the day before
+- Included in release builds through `garminGoal=true` in `gradle.properties`. Garmin's Personal API is for a person's own data, not for apps serving many users, so set it to `false` before a wide public release
 
 ### Focus Sessions
-- **Enchantments**: blocklists in **Blacklist** mode (block these apps) or **Whitelist** mode (allow only these); optionally auto-add newly installed apps
-- **Timed or open-ended** sessions from the Focus tab, with breaks and optional **auto-breaks (Pomodoro)**
-- **Rituals**: scheduled sessions for set days and times, with an exact-alarm backstop so they start and end on time; a ritual can require its **talisman** to end
-- **Talismans**: NFC tags. Each has its own setup (enchantments, length, breaks). Tap to start its session; tap again to end it. By default **only that talisman can end its session**
-- **Talisman lock**: optionally block Settings apps during a session
+- **Block lists** either block the apps you pick or allow only those; optionally add newly installed apps automatically
+- **Timed or open-ended** sessions from the Focus tab, with breaks and optional **automatic breaks (Pomodoro)**
+- **Schedules** start sessions on set days and times, with an exact-alarm backstop so they start and end on time; a schedule can require an **NFC tag** to end, and a day can be skipped with 24 hours' notice
+- **NFC tags** each have their own setup (block lists, length, breaks). Scan one to start its session; scan it again to end it. By default **only that tag can end its session**
+- **NFC lock**: optionally end sessions only with a tag, and block the phone's Settings during a session
 - Live countdown notification, Do Not Disturb while focusing, a hidden stop button option, and a rare emergency stop
 
-### Mana
-Every number lives in one place (`ManaRules.kt`) and the app shows the same rules on the Mana page:
+### Points
+Every number lives in one place (`ManaRules.kt`) and the app shows the same rules on the Points page:
 
 | Earn | |
 |---|---|
 | Timed focus session | 1 per minute, up to 240 a day |
-| Ritual, or a talisman session with no length | 30 once a day, after an hour |
-| Time in a **productive app** you choose | 1 per 2 minutes, up to 60 a day |
-| Daily trials (two a day) / weekly trial | 40–60 each / 150–200 |
+| Scheduled session, or an NFC session with no length | 30 once a day, after an hour |
+| Time in a **productive app** you choose, or in a limited app's replacement | 2 per minute, up to 120 a day |
+| Opening the replacement from a block screen | 10, the first 3 times a day |
+| Daily challenges (two a day) / weekly challenge | 40–60 each / 150–200 |
 
 | Spend | |
 |---|---|
-| Pour 5 minutes into the Well | 75, doubling with each pour that day |
+| Add 5 minutes to the time bank | 75, doubling each time that day |
 | One extra break in a session | 50 |
 
-Trials include focusing in timed sessions, starting one by hand, keeping Well draws under a limit, and time in productive apps.
+Challenges include focusing in timed sessions, starting one by hand, keeping limited apps under a number of minutes, time in productive apps, and choosing replacements.
 
 ### Insights
-One switch — today, 7 days, 30 days — for every section: minutes drawn from the Well (per day, per app, pacts, pours, dry opens), app opens, focus minutes by source (by hand, rituals, talismans) with blocked attempts and session history, mana earned by source and spent on pours, your streak, and screen time. Tap any bar to read its day.
+One switch (today, 7 days, 30 days) for every section: minutes used in limited apps, app opens, focus minutes by source (by hand, schedules, NFC tags) with blocked attempts and session history, points earned by source and spent, your streak, and screen time. Tap any bar to read its day.
 
-### Protection Health
-- A Settings card answers "am I actually protected right now?": accessibility service alive, usage access granted, notifications allowed, battery optimization exempted — each with a one-tap fix
+### Permissions Check
+- Settings → Permissions answers "am I actually protected right now?": accessibility service alive, usage access granted, notifications allowed, battery optimization exempted, each with a one-tap fix
 
 ### Backup & Restore
-- Export enchantments, Well apps, rituals, talismans, productive apps, history and settings to a JSON file; restore on a reinstall or a new phone
-- Running sessions, running pacts and the Well's level stay on the device
-- A restore can't be used to break a commitment: it's refused during a focus session, it can add Well apps but only queues the removal of ones it leaves out, and it can't loosen the Well without the usual 24 hours
+- Export block lists, limited apps, schedules, NFC tags, productive apps, history and settings to a JSON file; restore on a reinstall or a new phone
+- Optionally back up automatically to a folder you choose, daily or weekly
+- Running sessions, open limited apps and the time bank's level stay on the device
+- A restore can't be used to break a commitment: it's refused during a focus session, it can add limited apps but only queues the removal of ones it leaves out, and it can't loosen the time bank without the usual 24 hours
 - Backups from older versions restore through the same migration an upgrade runs
 
-### Warden Mode (Device Owner)
-- Optionally provision FocusPocus as the Android *device owner* for OS-level enforcement
-- Blocked apps are **suspended** during focus sessions: their launcher icons grey out and the system refuses to open them — no race with the accessibility service
-- **Well apps stay greyed out around the clock** — suspended (and absent from launcher suggestions) whenever no pact is running. To open one, tap it in the **Request time** panel on the Well tab; the pact un-greys the app for exactly the minutes you chose
-- FocusPocus cannot be uninstalled while it holds device-owner status, so a moment of weakness can't undo your setup
-- Fully reversible from Settings (but never mid-session), and removal must be **requested 24 hours in advance** — a cancelable cooling-off countdown separates the urge from the act
+### Strict Mode (Device Owner)
+- Optionally provision Focus Pocus as the Android *device owner* for OS-level enforcement
+- Blocked apps are **suspended** during focus sessions: their launcher icons gray out and the system refuses to open them, with no race against the accessibility service
+- **Limited apps stay grayed out around the clock**, suspended (and absent from launcher suggestions) until you open them from Home, for exactly the minutes you chose
+- Focus Pocus cannot be uninstalled while it holds device-owner status, so a moment of weakness can't undo your setup
+- Fully reversible from Settings (but never mid-session), and turning it off must be **requested 24 hours in advance**
 
-Provisioning requires a one-time `adb` command from a computer (the same steps are shown in-app under Settings → Warden Mode, with tap-to-copy commands):
+Provisioning requires a one-time `adb` command from a computer (the same steps are shown in-app under Settings → Strict mode, with a tap-to-copy command):
 
 1. Temporarily remove **all** accounts from the phone (Settings → Passwords & accounts). Every account can be added back as soon as setup is done.
 2. Enable USB debugging (Settings → Developer options) and connect the phone to a computer with `adb`.
@@ -71,9 +79,9 @@ Provisioning requires a one-time `adb` command from a computer (the same steps a
    adb shell dpm set-device-owner com.infinicada.focuspocus/.FocusDeviceAdminReceiver
    ```
 
-Then enable **Grey Out Blocked Apps** in Settings → Warden Mode (**Grey Out Well Apps** rides on the same switch and is on by default). The accessibility service stays the fallback; suspension is layered on top.
+Then enable **Gray out blocked apps** in Settings → Strict mode (**Gray out limited apps** rides on the same switch and is on by default). The accessibility service stays the fallback; suspension is layered on top.
 
-> **⚠️ Uninstall protection and Android Studio builds:** apps deployed with Android Studio's *Run* button are flagged **test-only**, and Android deliberately allows removing a test-only device owner — so FocusPocus *can* still be uninstalled in that setup, Warden Mode or not. For real uninstall protection, install a normal build instead: `./gradlew assembleDebug && adb install app/build/outputs/apk/debug/app-debug.apk` (or a release build). The app shows a warning in Settings → Warden Mode when it detects a test-only install.
+> **⚠️ Uninstall protection and Android Studio builds:** apps deployed with Android Studio's *Run* button are flagged **test-only**, and Android deliberately allows removing a test-only device owner — so FocusPocus *can* still be uninstalled in that setup, strict mode or not. For real uninstall protection, install a normal build instead: `./gradlew assembleDebug && adb install app/build/outputs/apk/debug/app-debug.apk` (or a release build). The app shows a warning in Settings → Strict mode when it detects a test-only install.
 
 <details>
 <summary><strong>Troubleshooting: "Not allowed to set the device owner because there are already some accounts on the device"</strong></summary>
@@ -85,14 +93,14 @@ adb shell dumpsys account   # each "Account {name=..., type=...}" names the owni
 adb shell pm list users     # extra users and work profiles count too
 ```
 
-Uninstall (or clear the storage of) each app that still owns an account, remove extra users with `adb shell pm remove-user <id>`, reboot, and run the `set-device-owner` command again. As a last resort, a factory reset with every sign-in step skipped gives a clean slate. Nothing is lost permanently: once Warden Mode is active, all accounts and apps can be restored — the no-accounts rule only applies at the moment of provisioning.
+Uninstall (or clear the storage of) each app that still owns an account, remove extra users with `adb shell pm remove-user <id>`, reboot, and run the `set-device-owner` command again. As a last resort, a factory reset with every sign-in step skipped gives a clean slate. Nothing is lost permanently: once strict mode is active, all accounts and apps can be restored — the no-accounts rule only applies at the moment of provisioning.
 
 </details>
 
 ## Requirements
 
 - Android 10.0 (API 29) or higher
-- NFC-capable device (optional, for talisman features)
+- NFC-capable device (optional, for NFC tag features)
 
 ## Permissions
 
@@ -101,11 +109,12 @@ Focus Pocus requires the following permissions:
 | Permission | Purpose |
 |------------|---------|
 | **Accessibility Service** | Detect when you open apps and redirect from blocked apps |
-| **Usage Stats** | Count time in productive apps (mana) and show screen time in Insights |
-| **NFC** | Read NFC tags for talisman features |
-| **Notifications** | Show notifications for scheduled rituals and breaks, plus the live countdown while a session is active |
+| **Usage Stats** | Count time in productive apps (points) and show screen time in Insights |
+| **Internet** | Send crash reports if you agree to them, and read your steps and workouts from Garmin if you connect it |
+| **NFC** | Read NFC tags for NFC tag features |
+| **Notifications** | Show notifications for schedules and breaks, plus the live countdown while a session is active |
 | **Do Not Disturb Access** | Mute notifications during focus sessions |
-| **Device Owner** (optional) | Suspend blocked apps system-wide and block uninstall in Warden Mode |
+| **Device Owner** (optional) | Suspend blocked apps system-wide and block uninstall in strict mode |
 
 ## Installation
 
@@ -122,43 +131,43 @@ cd FocusPocus
 
 ## Setup
 
-On first launch, a guided onboarding flow puts your first apps behind the Mana Well and walks you through the permissions (accessibility, Do Not Disturb access, usage access, and optional analytics). You then land on the Well tab. From there:
+On first launch, a guided setup lets you choose your first limited apps and walks you through the permissions (accessibility, Do Not Disturb access, usage access, and optional crash reports, which stay off unless you turn them on). You then land on Home. From there:
 
-1. **Create an Enchantment** in the Spellbook (the Focus tab offers this when you have none), then cast a session from the Focus tab.
-2. **Schedule a Ritual** for sessions that should start on their own, and **bind a Talisman** if you want an NFC tag to end it — or to start and end its own session.
-3. **Choose productive apps** (Spellbook → Productive apps) so time in them earns mana.
+1. **Create a block list** from the Focus tab or under Rules, then start a session from the Focus tab.
+2. **Add a schedule** for sessions that should start on their own, and **add an NFC tag** if you want one to end it, or to start and end its own session.
+3. **Choose productive apps** (Rules → Productive apps) so time in them earns points.
 
 ## Usage
 
-The app has four tabs, plus Settings and the Mana page reached from the top bar and the mana chip.
+The app has four tabs, with your points and Settings in the top bar.
 
-### Well Tab (home)
-- The **Mana Well** card: what's left, when it's full again, minutes drawn today, and a pour button with today's price
-- Running pacts with **End pact**, a **Request time** grid of your Well apps (most-opened first; apps the running focus session blocks are dimmed), then **today's trials**
-- The Well apps list and **Edit Well apps**: add apps, set substitutes, take apps off (24 hours)
+### Home
+- The time bank: what's left, when it's full again, minutes used today, and a button to add time for points
+- Your **limited apps**, each with an **Open** or **Close** button. Open ones come first, then the most opened; apps the running focus session blocks are dimmed
+- **Edit** to add apps, set replacements, or remove apps (24 hours)
+- The movement goal and today's **challenges**
 
-### Focus Tab
-- Choose enchantments, a length and breaks, and tap **Cast**; take or end breaks while a session runs
-- While a ritual or a locking talisman's session runs, the stop button shows **Bound**
+### Focus
+- Pick a length, what to block, and whether breaks are allowed, then tap **Start focusing**; take or end breaks while a session runs
+- While a session needs an NFC tag to end, the stop button shows **Locked**
 
-### Spellbook Tab
-- **Enchantments** and **Rituals**
-- **Talismans** (bind a tag and set up what it starts) and **Productive apps**
+### Rules
+- **Block lists**, **Schedules**, **NFC tags** and **Productive apps**
 
-### Insights Tab
+### Insights
 - See [Insights](#insights) above
 
 ### Settings
-- Appearance, focus behaviour (breaks, auto-breaks, emergency stop, hide stop button), notifications, talisman lock, the Mana Well's capacity and refill, Warden Mode, Protection Health, backup, and privacy
+- One page each for permissions, the time bank, the movement goal, focus sessions (breaks, emergency stop, Do Not Disturb, NFC lock), points and challenges, strict mode, appearance (three color themes, dark by default), backup, and privacy
 
 ## Tech Stack
 
 - **Language**: Kotlin
-- **UI**: Jetpack Compose with Material 3 (custom "Arcane Dusk" theme)
+- **UI**: Jetpack Compose with Material 3 (three color themes, each dark and light, dark by default)
 - **Min SDK**: 29 (Android 10)
-- **Target SDK**: 36
+- **Target SDK**: 37
 - **Architecture**: Single activity, Compose UI with ViewModels, repository-based data layer on SharedPreferences, versioned migrations (`Migrations.kt`)
-- **Libraries**: Gson, Firebase Crashlytics & Analytics
+- **Libraries**: kotlinx.serialization, Firebase Crashlytics & Analytics
 
 ## Project Structure
 
@@ -166,22 +175,23 @@ The app has four tabs, plus Settings and the Mana page reached from the top bar 
 app/src/main/java/com/infinicada/focuspocus/
 ├── MainActivity.kt                    # Single activity; NFC tag reading
 ├── FocusPocusApplication.kt           # Initialization; runs Migrations
-├── MyAccessibilityService.kt          # Enforcement: sessions, the Well, timers, breaks
-├── OverlayActivity.kt                 # Block screen and the pact / dry-Well screens
+├── MyAccessibilityService.kt          # Enforcement: sessions, the time bank, timers, breaks
+├── OverlayActivity.kt                 # The blocked, "how long?" and "out of time" screens
 ├── SessionManager.kt, SessionRecorder.kt  # Session state and history
-├── Progression.kt, ManaRules.kt, TrialEngine.kt  # Mana, its rules, and trials
-├── ProductiveApps.kt                  # Productive apps that earn mana
+├── Progression.kt, ManaRules.kt, TrialEngine.kt  # Points, their rules, and challenges
+├── ProductiveApps.kt                  # Productive apps that earn points
 ├── Migrations.kt                      # Stored-data schema steps
 ├── BackupCodec.kt                     # Backup export / import
-├── DeviceOwnerManager.kt              # Warden Mode
+├── DeviceOwnerManager.kt              # Strict mode
 ├── handler/TriggerHandler.kt          # What an NFC tap means
 ├── limit/                             # ManaWell, WellApps, PactManager, DailyHistory
+├── movement/                          # Movement goal: Garmin client, key storage, sync
 ├── insights/InsightsReport.kt         # Every Insights figure, from stored history
 ├── data/, model/, navigation/, viewmodel/
 └── ui/                                # Theme, components, and screens
 ```
 
-Design notes: [`docs/DESIGN.md`](docs/DESIGN.md).
+The code keeps its original names (`ManaWell`, `Talisman`, …); [`docs/DESIGN.md`](docs/DESIGN.md) lists what each is called on screen, along with the design notes.
 
 ## Building
 

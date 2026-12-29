@@ -5,9 +5,9 @@
     <string name="accessibility_service_description">Ce service vous aide à rester concentré en surveillant les applications que vous utilisez.</string>
 
     <!-- Navigation -->
-    <string name="nav_well">Puits</string>
-    <string name="nav_focus">Concentration</string>
-    <string name="nav_spellbook">Grimoire</string>
+    <string name="nav_well">Accueil</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_spellbook">Règles</string>
     <string name="nav_insights">Statistiques</string>
     <string name="nav_back">Retour</string>
 
@@ -21,28 +21,21 @@
     <string name="action_back">Retour</string>
     <string name="action_next">Suivant</string>
     <string name="action_skip">Passer</string>
-    <string name="action_see_all">Tout voir</string>
 
     <!-- Common terms -->
     <string name="label_active">Actif</string>
-    <string name="label_banish">Bannir</string>
-    <string name="label_shield">Bouclier</string>
-    <string name="label_banish_blacklist">Bannir (Liste noire)</string>
-    <string name="label_shield_whitelist">Bouclier (Liste blanche)</string>
-    <string name="label_unknown_talisman">Talisman inconnu</string>
+    <string name="label_banish">Bloque</string>
+    <string name="label_shield">Autorise seulement</string>
+    <string name="label_banish_blacklist">Bloquer ces applications</string>
+    <string name="label_shield_whitelist">Autoriser seulement ces applications</string>
+    <string name="label_unknown_talisman">Tag inconnu</string>
 
     <!-- Duration labels -->
-    <string name="duration_15_min">15 minutes</string>
-    <string name="duration_25_min">25 minutes</string>
-    <string name="duration_45_min">45 minutes</string>
-    <string name="duration_1_hour">1 heure</string>
-    <string name="duration_2_hours">2 heures</string>
-    <string name="duration_unlimited">Illimité</string>
-    <string name="duration_select">Choisir la durée</string>
-    <string name="duration_label">Durée</string>
+    <string name="duration_unlimited">Sans limite</string>
+    <string name="duration_label">Combien de temps ?</string>
 
     <!-- formatDuration function strings -->
-    <string name="format_duration_unlimited">Illimité</string>
+    <string name="format_duration_unlimited">Sans limite</string>
     <string name="format_duration_minutes">%d min</string>
     <string name="format_duration_hours_minutes">%1$dh %2$dm</string>
     <plurals name="format_duration_hours">
@@ -53,20 +46,17 @@
 
     <!-- HomeScreen -->
     <string name="home_status_on_break">En pause</string>
-    <string name="home_status_active">Sort de concentration actif</string>
-    <string name="home_status_ready">Prêt à lancer</string>
-    <string name="home_session_setup">Configuration de session</string>
-    <string name="home_unlimited_session">Illimité</string>
+    <string name="home_status_active">Concentration en cours</string>
     <string name="home_elapsed">écoulé</string>
     <string name="session_complete_icon_desc">Session terminée</string>
-    <string name="home_select_enchantment">Choisir un enchantement</string>
+    <string name="home_select_enchantment">Que bloquer ?</string>
     <string name="home_allow_breaks">Autoriser les pauses</string>
     <string name="home_remaining">restant</string>
     <string name="home_break_remaining">pause restante</string>
-    <string name="home_ritual_name">Rituel : %s</string>
-    <string name="home_unbind_with">Délier avec : %s</string>
+    <string name="home_ritual_name">Horaire : %s</string>
+    <string name="home_unbind_with">Se termine avec : %s</string>
     <string name="home_breaks_used">Pauses : %1$d / %2$d utilisées</string>
-    <string name="home_end_break_early">Terminer la pause</string>
+    <string name="home_end_break_early">Finir la pause plus tôt</string>
     <string name="home_emergency_stop">Arrêt d\'urgence</string>
     <string name="home_emergency_stop_confirm_text">Ceci utilise votre arrêt d\'urgence pour mettre fin à la session immédiatement. Vous n\'en aurez pas d\'autre pendant plusieurs semaines. Êtes-vous sûr ?</string>
     <string name="home_use_emergency_stop">Utiliser l\'arrêt d\'urgence</string>
@@ -75,104 +65,85 @@
         <item quantity="many">Arrêt d\'urgence disponible dans %d jours</item>
         <item quantity="other">Arrêt d\'urgence disponible dans %d jours</item>
     </plurals>
-    <string name="home_dispel_content_desc">Dissiper le sort</string>
-    <string name="home_cast_content_desc">Lancer le sort</string>
-    <string name="home_button_bound">Lié</string>
-    <string name="home_button_dispel">Dissiper</string>
-    <string name="home_button_cast">Lancer</string>
-    <string name="home_triggered_by_talisman">Déclenché par le talisman : %s</string>
-    <string name="home_scan_to_dispel">Scanner %s pour dissiper</string>
-    <string name="home_scan_talisman_to_dispel">Scannez votre talisman pour dissiper</string>
-    <string name="home_cast_hint">Choisissez un enchantement ci-dessous pour commencer</string>
+    <string name="home_button_bound">Verrouillé</string>
+    <string name="home_button_dispel">Terminer la session</string>
+    <string name="home_button_cast">Commencer</string>
+    <string name="home_triggered_by_talisman">Démarrée avec le tag : %s</string>
+    <string name="home_scan_to_dispel">Scannez %s pour terminer la session</string>
+    <string name="home_scan_talisman_to_dispel">Scannez votre tag NFC pour terminer la session</string>
+    <string name="home_cast_hint">Choisissez d\'abord que bloquer</string>
 
     <!-- PactsHomeScreen (tableau de bord des pactes) -->
-    <plurals name="home_guard_active_count">
-        <item quantity="one">%d pacte actif</item>
-        <item quantity="many">%d pactes actifs</item>
-        <item quantity="other">%d pactes actifs</item>
-    </plurals>
-    <string name="home_guard_all_quiet">Tout est calme</string>
-    <plurals name="home_guard_rollup_opens">
-        <item quantity="one">Aujourd\'hui : %d ouverture</item>
-        <item quantity="many">Aujourd\'hui : %d ouvertures</item>
-        <item quantity="other">Aujourd\'hui : %d ouvertures</item>
-    </plurals>
     <string name="home_session_banner_detail">%1$s · %2$s restantes</string>
     <string name="home_session_banner_time_left">%1$s restantes</string>
-    <string name="home_session_banner_hint">Touchez pour gérer dans l\'onglet Concentration</string>
-    <string name="home_guard_pact_left">Pacte en cours — %1$s restantes</string>
-    <string name="pacts_request_time">Demander du temps</string>
-    <string name="home_guard_empty_focus_hint">Vous préférez les sessions minutées ? Lancez-en une depuis l\'onglet Concentration.</string>
-    <string name="home_create_enchantment">Créer un enchantement</string>
-    <string name="home_request_time_hint">Touchez une appli pour choisir vos minutes et l\'ouvrir.</string>
+    <string name="home_session_banner_hint">Touchez pour ouvrir le minuteur</string>
+    <string name="home_guard_pact_left">Ouverte, encore %1$s</string>
+    <string name="pacts_request_time">Ouvrir</string>
+    <string name="home_guard_empty_focus_hint">Vous préférez des sessions minutées ? Lancez-en une depuis l\'onglet Focus.</string>
+    <string name="home_create_enchantment">Nouvelle liste</string>
     <string name="home_request_blocked_by_session">%1$s est bloqué par votre session de concentration pour le moment</string>
 
-    <!-- Puits de mana : une réserve de temps commune aux applis sous pacte, qui se remplit lentement -->
-    <string name="well_title">Puits de mana</string>
-    <string name="well_subtitle">temps partagé par vos applis du Puits</string>
-    <string name="well_level_value">%1$d / %2$d min</string>
-    <string name="well_level_line">Puits de mana : %1$d min sur %2$d</string>
-    <string name="well_full">Plein</string>
-    <string name="well_refill_line">+1 min toutes les %1$d min · plein dans %2$s</string>
-    <string name="well_refill_off">Ne se remplit que lorsque vous y canalisez du mana</string>
-    <string name="well_drawn_today">Puisé aujourd\'hui : %1$d min</string>
-    <string name="well_draw_refused_toast">Le Puits de mana ne contient plus autant</string>
-    <string name="well_channel_cta">Canaliser du mana : +%1$d min pour %2$d mana</string>
-    <string name="well_channel_title">Canaliser du mana dans le Puits</string>
-    <string name="well_channel_message">Dépensez %1$d mana pour ajouter %2$d minutes au Puits.</string>
-    <string name="well_channel_doubling_note">Chaque canalisation coûte le double de la précédente, jusqu\'à demain.</string>
-    <string name="well_channel_no_room">Le Puits doit d\'abord avoir de la place pour %1$d minutes de plus.</string>
-    <string name="well_channel_balance">Pas assez de mana — vous en avez %1$d.</string>
-    <string name="well_channel_confirm">Canaliser</string>
-    <string name="well_channel_done">+%1$d minutes dans le Puits</string>
-    <string name="well_channel_failed">Canalisation impossible — vérifiez votre mana et la place restante dans le Puits</string>
-    <string name="overlay_well_dry_title">Le Puits de mana est à sec</string>
-    <string name="overlay_well_dry_body">%s puise dans le temps que partagent vos applis du Puits, et il n\'en reste pas assez.</string>
-    <string name="overlay_well_dry_eta">De quoi faire un pacte de %1$d minutes dans %2$s.</string>
-    <string name="overlay_well_dry_no_refill">Le Puits ne se remplit que lorsque vous y canalisez du mana.</string>
-    <string name="settings_well_title">Puits de mana</string>
-    <string name="settings_well_desc">Chaque pacte puise ses minutes dans un même puits qui se remplit lentement : passer à l\'appli suivante dépense le même temps. Quand le Puits est vide, les applis du Puits restent fermées jusqu\'à ce qu\'il se remplisse ou que vous y versiez du mana.</string>
-    <string name="settings_well_capacity">Le Puits contient : %d min</string>
+    <!-- Puits de mana : une réserve de temps commune aux applications sous pacte, qui se remplit lentement -->
+    <string name="well_level_line">Il reste %1$d min sur %2$d dans votre réserve de temps</string>
+    <string name="well_full">Pleine</string>
+    <string name="well_refill_line">+1 min toutes les %1$d min, pleine dans %2$s</string>
+    <string name="well_refill_off">Se recharge seulement quand vous ajoutez du temps avec des points</string>
+    <string name="well_drawn_today">%1$d min utilisées aujourd\'hui</string>
+    <string name="well_draw_refused_toast">Il ne reste pas autant de temps</string>
+    <string name="well_channel_cta">Ajouter %1$d min pour %2$d points</string>
+    <string name="well_channel_title">Ajouter du temps ?</string>
+    <string name="well_channel_message">Dépensez %1$d points pour ajouter %2$d minutes à votre réserve de temps.</string>
+    <string name="well_channel_doubling_note">Le prix double à chaque ajout dans la journée.</string>
+    <string name="well_channel_no_room">Votre réserve doit d\'abord avoir de la place pour %1$d minutes de plus.</string>
+    <string name="well_channel_balance">Pas assez de points. Vous en avez %1$d.</string>
+    <string name="well_channel_confirm">Ajouter</string>
+    <string name="well_channel_done">+%1$d minutes ajoutées</string>
+    <string name="well_channel_failed">Impossible d\'ajouter du temps. Vérifiez vos points et la place restante dans votre réserve.</string>
+    <string name="overlay_well_dry_title">Vous n\'avez plus de temps</string>
+    <string name="overlay_well_dry_body">%s partage son temps avec vos autres applications limitées, et il n\'en reste pas assez.</string>
+    <string name="overlay_well_dry_eta">Vous aurez %1$d minutes dans %2$s</string>
+    <string name="overlay_well_dry_no_refill">Votre réserve se recharge seulement quand vous ajoutez du temps avec des points.</string>
+    <string name="settings_well_title">Réserve de temps</string>
+    <string name="settings_well_desc">Toutes vos applications limitées partagent ce temps : passer à l\'application suivante utilise les mêmes minutes. Quand il n\'en reste plus, elles restent fermées jusqu\'à la recharge ou jusqu\'à ce que vous ajoutiez du temps avec des points.</string>
+    <string name="settings_well_capacity">Contient jusqu\'à %d min</string>
     <string name="settings_well_refill_toggle">Se remplir avec le temps</string>
-    <string name="settings_well_refill_toggle_desc">Désactivé : le Puits ne se remplit que lorsque vous y canalisez du mana.</string>
-    <string name="settings_well_refill">Remplissage : 1 min toutes les %d min</string>
+    <string name="settings_well_refill_toggle_desc">Si désactivé, le temps ne revient que si vous en ajoutez avec des points.</string>
+    <string name="settings_well_refill">Recharge de 1 min toutes les %d min</string>
     <string name="settings_well_refill_per_day">Environ %d min par jour au maximum</string>
-    <string name="settings_well_terms">contient %1$d min, +1 min toutes les %2$d min</string>
-    <string name="settings_well_terms_no_refill">contient %1$d min, sans remplissage avec le temps</string>
-    <string name="settings_well_pending_change">Les termes assouplis prendront effet dans %1$s. D\'ici là, le Puits %2$s.</string>
-    <string name="settings_well_gate_pending_change">Les heures calmes ou la concentration matinale assouplies prendront effet dans %1$s. D\'ici là, les réglages actuels suspendent toujours le remplissage.</string>
-    <string name="settings_well_gate_keep">Garder les pauses actuelles</string>
-    <string name="settings_well_cooling_note">Un resserrement s\'applique aussitôt. Un assouplissement — ou la désactivation du Puits — prend 24 heures.</string>
-    <string name="perk_well_channel_title">Canaliser dans le Puits de mana</string>
-    <string name="perk_well_channel_desc">%1$d minutes de plus de temps de pacte partagé. Le prix double à chaque canalisation d\'une même journée.</string>
-    <string name="ledger_perk_well_channel">Avantage : mana canalisé dans le Puits</string>
-    <string name="home_end_pact">Terminer le pacte</string>
+    <string name="settings_well_terms">%1$d min max, +1 min toutes les %2$d min</string>
+    <string name="settings_well_terms_no_refill">%1$d min max, sans recharge automatique</string>
+    <string name="settings_well_pending_change">Vos réglages plus souples s\'appliquent dans %1$s. D\'ici là : %2$s.</string>
+    <string name="settings_well_gate_pending_change">Les heures calmes ou la concentration du matin plus souples s\'appliquent dans %1$s. D\'ici là, les réglages actuels restent en place.</string>
+    <string name="settings_well_gate_keep">Garder les réglages actuels</string>
+    <string name="settings_well_cooling_note">Un réglage plus strict s\'applique tout de suite. Un réglage plus souple prend 24 heures.</string>
+    <string name="perk_well_channel_title">Ajouter du temps</string>
+    <string name="perk_well_channel_desc">%1$d minutes de plus dans votre réserve. Le prix double à chaque fois dans la journée.</string>
+    <string name="ledger_perk_well_channel">Temps ajouté</string>
+    <string name="home_end_pact">Fermer</string>
     <plurals name="home_end_pact_result">
-        <item quantity="one">%d pacte terminé</item>
-        <item quantity="many">%d pactes terminés</item>
-        <item quantity="other">%d pactes terminés</item>
+        <item quantity="one">%d application fermée</item>
+        <item quantity="many">%d applications fermées</item>
+        <item quantity="other">%d applications fermées</item>
     </plurals>
-    <string name="well_refund_toast">%1$d min rendues au Puits</string>
-    <string name="home_section_live">En ce moment</string>
-    <string name="home_guard_edit_label">Modifier</string>
+    <string name="well_refund_toast">%1$d min rendues</string>
 
     <!-- Révision de pacte : les modifications d'un pacte existant patientent 24 h -->
-    <string name="pact_revision_keep">Garder les termes actuels</string>
-    <string name="pact_revision_queued_removal_toast">Elle quittera le Puits dans 24 heures</string>
+    <string name="pact_revision_keep">Garder les réglages actuels</string>
+    <string name="pact_revision_queued_removal_toast">Elle sera retirée dans 24 heures</string>
 
-    <string name="pacts_home_intro_title">Les pactes sont désormais votre accueil</string>
-    <string name="pacts_home_intro_message">Votre protection permanente — pactes et limites de temps — vous accueille désormais en premier. Le lancement des sessions de concentration vit dans l\'onglet Concentration, à un geste de là. Tout le reste fonctionne exactement comme avant.</string>
+    <string name="pacts_home_intro_title">Vos applications limitées sont sur l\'Accueil</string>
+    <string name="pacts_home_intro_message">L\'Accueil affiche le temps qu\'il vous reste et permet d\'ouvrir vos applications limitées. Les sessions de concentration sont dans l\'onglet Focus.</string>
     <string name="pacts_home_intro_ok">Compris</string>
 
     <!-- SpellbookScreen -->
-    <string name="spellbook_enchantments">Enchantements</string>
-    <string name="spellbook_rituals">Rituels</string>
-    <string name="spellbook_talismans">Talismans</string>
-    <string name="spellbook_no_enchantments">Aucun enchantement. Créez-en un pour définir les applications à bloquer.</string>
-    <string name="spellbook_no_rituals">Aucun rituel. Planifiez des sessions de concentration automatiques.</string>
+    <string name="spellbook_enchantments">Listes de blocage</string>
+    <string name="spellbook_rituals">Horaires</string>
+    <string name="spellbook_talismans">Tags NFC</string>
+    <string name="spellbook_no_enchantments">Choisissez les applications bloquées pendant les sessions</string>
+    <string name="spellbook_no_rituals">Démarrez des sessions automatiquement</string>
     <string name="spellbook_more_count">+%d de plus</string>
     <string name="spellbook_group_focus">Sessions de concentration</string>
-    <string name="spellbook_group_gear">Autres magies</string>
+    <string name="spellbook_group_gear">Autres</string>
 
     <!-- Plurals for spellbook counts -->
     <plurals name="spellbook_app_count">
@@ -182,100 +153,103 @@
     </plurals>
 
     <!-- SpellsScreen (Enchantments) -->
-    <string name="spells_title">Enchantements</string>
-    <string name="spells_description">Bannissez les applications distrayantes ou protégez uniquement celles dont vous avez besoin. Chaque enchantement définit les applications bloquées pendant la concentration.</string>
-    <string name="spells_empty">Aucun enchantement. Appuyez sur + pour créer le premier !</string>
-    <string name="spells_create_content_desc">Créer un nouvel enchantement</string>
-    <string name="spells_cannot_edit_active">Modification impossible pendant l\'activation</string>
-    <string name="spells_create_title">Créer un enchantement</string>
-    <string name="spells_edit_title">Modifier l\'enchantement : %s</string>
-    <string name="spells_enchantment_name_label">Nom de l\'enchantement</string>
-    <string name="spells_select_target_apps">Sélectionner les applications cibles</string>
-    <string name="spells_save_enchantment">Enregistrer l\'enchantement</string>
-    <string name="spells_auto_add_new_apps">Bannir les nouvelles applications</string>
-    <string name="spells_auto_add_new_apps_desc">Ajoute automatiquement les applications nouvellement installées à cet enchantement</string>
-    <string name="spells_select_apps_title">Sélectionner les applications</string>
-    <string name="spells_select_enchantment_title">Sélectionner un enchantement</string>
-    <string name="spells_delete_confirm_title">Supprimer l\'enchantement ?</string>
-    <string name="spells_delete_confirm_message">Supprimer « %1$s » ? Les rituels qui n\'utilisent que cet enchantement seront également supprimés.</string>
+    <string name="spells_description">Une liste de blocage définit les applications bloquées pendant une session.</string>
+    <string name="spells_empty">Aucune liste pour l\'instant.</string>
+    <string name="spells_cannot_edit_active">Non modifiable pendant l\'utilisation</string>
+    <string name="spells_create_title">Nouvelle liste</string>
+    <string name="spells_edit_title">Modifier la liste</string>
+    <string name="spells_enchantment_name_label">Nom</string>
+    <string name="spells_select_target_apps">Choisir les applications</string>
+    <string name="spells_save_enchantment">Enregistrer</string>
+    <string name="spells_auto_add_new_apps">Bloquer aussi les nouvelles applications</string>
+    <string name="spells_auto_add_new_apps_desc">Les applications installées plus tard sont ajoutées à cette liste</string>
+    <string name="spells_select_apps_title">Choisir les applications</string>
+    <string name="spells_select_enchantment_title">Choisir des listes</string>
+    <string name="spells_delete_confirm_title">Supprimer la liste ?</string>
+    <string name="spells_delete_confirm_message">Supprimer « %1$s » ? Les horaires qui n\'utilisent que cette liste seront aussi supprimés.</string>
 
     <!-- SettingsScreen -->
     <string name="settings_title">Paramètres</string>
     <string name="settings_appearance">Apparence</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
-    <string name="settings_theme_system">Suivre le système</string>
-    <string name="settings_focus_behavior">Comportement de concentration</string>
-    <string name="settings_cannot_change_active">Modification impossible pendant un sort actif</string>
+    <string name="settings_theme_system">Comme le système</string>
+    <string name="settings_colors">Couleurs</string>
+    <string name="settings_brightness">Luminosité</string>
+    <string name="settings_colors_slate">Ardoise et sable</string>
+    <string name="settings_colors_olive">Olive et or</string>
+    <string name="settings_colors_navy">Marine et ciel</string>
+    <string name="settings_focus_behavior">Sessions de concentration</string>
+    <string name="settings_cannot_change_active">Non modifiable pendant une session</string>
     <plurals name="settings_break_duration">
-        <item quantity="one">Durée de pause par défaut : %d minute</item>
-        <item quantity="many">Durée de pause par défaut : %d minutes</item>
-        <item quantity="other">Durée de pause par défaut : %d minutes</item>
+        <item quantity="one">Durée des pauses : %d minute</item>
+        <item quantity="many">Durée des pauses : %d minutes</item>
+        <item quantity="other">Durée des pauses : %d minutes</item>
     </plurals>
-    <string name="settings_breaks_per_session">Pauses par session par défaut : %d</string>
+    <string name="settings_breaks_per_session">Pauses par session : %d</string>
     <plurals name="settings_emergency_cooldown">
-        <item quantity="one">Délai d\'arrêt d\'urgence : %d semaine</item>
-        <item quantity="many">Délai d\'arrêt d\'urgence : %d semaines</item>
-        <item quantity="other">Délai d\'arrêt d\'urgence : %d semaines</item>
+        <item quantity="one">Arrêt d\'urgence : une fois toutes les %d semaine</item>
+        <item quantity="many">Arrêt d\'urgence : une fois toutes les %d semaines</item>
+        <item quantity="other">Arrêt d\'urgence : une fois toutes les %d semaines</item>
     </plurals>
-    <string name="settings_emergency_cooldown_desc">Un arrêt d\'urgence par période de délai lorsque vous devez terminer une session plus tôt</string>
-    <string name="settings_auto_break">Pause automatique (Pomodoro)</string>
-    <string name="settings_auto_break_desc">Démarre automatiquement une pause après chaque période de concentration</string>
+    <string name="settings_emergency_cooldown_desc">Termine une session plus tôt en cas de vrai besoin</string>
+    <string name="settings_auto_break">Pauses automatiques (Pomodoro)</string>
+    <string name="settings_auto_break_desc">Démarrer une pause après chaque période de concentration</string>
     <string name="settings_auto_break_interval">Période de concentration : %d min</string>
     <string name="settings_hide_stop_button">Masquer le bouton d\'arrêt</string>
-    <string name="settings_hide_stop_button_desc">Masque le bouton Dissiper pendant les sessions de concentration minutées</string>
+    <string name="settings_hide_stop_button_desc">Les sessions minutées vont alors jusqu\'au bout</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_mute_during_focus">Muet pendant la concentration</string>
-    <string name="settings_mute_desc">Activer Ne pas déranger pendant la concentration</string>
-    <string name="settings_grant_notification">Accorder l\'accès à Ne pas déranger</string>
+    <string name="settings_mute_during_focus">Ne pas déranger</string>
+    <string name="settings_mute_desc">Couper les notifications pendant une session</string>
+    <string name="settings_grant_notification">Autoriser l\'accès à Ne pas déranger</string>
     <string name="settings_notification_required">Requis pour activer Ne pas déranger pendant les sessions de concentration</string>
-    <string name="settings_security">Sécurité</string>
-    <string name="settings_talisman_lock">Mode verrouillage par talisman</string>
-    <string name="settings_talisman_lock_desc">Exiger un talisman NFC lié pour arrêter les sessions et bloquer les Paramètres pendant la concentration</string>
-    <string name="settings_add_talisman_first">Ajoutez d\'abord un talisman pour activer le mode verrouillage</string>
-    <string name="settings_device_owner">Mode Gardien (propriétaire de l\'appareil)</string>
+    <string name="settings_security">Verrouillage</string>
+    <string name="settings_talisman_lock">Arrêter seulement avec un tag NFC</string>
+    <string name="settings_talisman_lock_desc">Une session ne se termine qu\'en scannant un tag enregistré, et les Paramètres du téléphone restent bloqués jusque-là</string>
+    <string name="settings_add_talisman_first">Ajoutez d\'abord un tag NFC</string>
+    <string name="settings_device_owner">Mode strict</string>
     <string name="settings_device_owner_suspend">Griser les applications bloquées</string>
-    <string name="settings_device_owner_suspend_desc">Suspend les applications bloquées au niveau du système pendant les sessions de concentration — leurs icônes sont grisées et elles ne peuvent plus être ouvertes</string>
-    <string name="settings_device_owner_suspend_pacts">Griser les applis du Puits</string>
-    <string name="settings_device_owner_suspend_pacts_desc">Garder les applis du Puits suspendues tant qu\'aucun pacte n\'est en cours — grisées, absentes des suggestions du lanceur, et ouvrables en demandant du temps dans l\'onglet Puits</string>
-    <string name="settings_device_owner_active">FocusPocus est le propriétaire de cet appareil. Il ne peut pas être désinstallé tant que le Mode Gardien est actif.</string>
-    <string name="settings_device_owner_inactive_desc">Faites de FocusPocus le propriétaire de l\'appareil pour griser les applications bloquées dans tout le système et empêcher la désinstallation de l\'application dans un moment de faiblesse. Configuration unique depuis un ordinateur avec adb :</string>
+    <string name="settings_device_owner_suspend_desc">Pendant une session, les applications bloquées sont grisées dans le lanceur et ne peuvent pas s\'ouvrir</string>
+    <string name="settings_device_owner_suspend_pacts">Griser les applications limitées</string>
+    <string name="settings_device_owner_suspend_pacts_desc">Les applications limitées restent grisées tant que vous ne les ouvrez pas depuis l\'Accueil</string>
+    <string name="settings_device_owner_active">Le mode strict est activé. Focus Pocus est propriétaire de cet appareil et ne peut pas être désinstallé.</string>
+    <string name="settings_device_owner_inactive_desc">Le mode strict fait de Focus Pocus le propriétaire de l\'appareil. Les applications bloquées sont grisées sur tout le téléphone et l\'application ne peut pas être désinstallée dans un moment de faiblesse. La configuration se fait une fois, depuis un ordinateur avec adb :</string>
     <string name="settings_device_owner_step1">Supprimez temporairement tous les comptes de ce téléphone (Paramètres → Mots de passe et comptes). Vous pourrez tous les rajouter dès que la configuration sera terminée.</string>
     <string name="settings_device_owner_step2">Activez le débogage USB (Paramètres → Options pour les développeurs) et connectez le téléphone à un ordinateur avec adb.</string>
     <string name="settings_device_owner_step3">Exécutez cette commande sur l\'ordinateur :</string>
     <string name="settings_device_owner_copy_command">Copier la commande</string>
     <string name="settings_device_owner_copied">Commande copiée</string>
     <string name="settings_device_owner_check_status">Commande exécutée — vérifier l\'état</string>
-    <string name="settings_device_owner_not_detected">Le Mode Gardien n\'est pas encore actif. Si la commande a affiché une erreur, les conseils de dépannage ci-dessous couvrent la plus fréquente.</string>
+    <string name="settings_device_owner_not_detected">Le mode strict n\'est pas encore activé. Si la commande a affiché une erreur, les conseils ci-dessous couvrent la plus fréquente.</string>
     <string name="settings_device_owner_troubleshoot_title">Erreur « there are already some accounts on the device » ?</string>
     <string name="settings_device_owner_troubleshoot_body">Certaines applications (Instagram, WhatsApp, Signal…) enregistrent des comptes cachés qui n\'apparaissent jamais dans les paramètres Android. Listez tous les comptes de l\'appareil avec :</string>
-    <string name="settings_device_owner_troubleshoot_fix">Dans le résultat, le « type » de chaque compte indique l\'application qui le possède. Désinstallez cette application (ou effacez son stockage), redémarrez, puis relancez la commande de configuration. Les utilisateurs supplémentaires et les profils professionnels comptent aussi — supprimez-les également. Une fois le Mode Gardien actif, réinstallez et reconnectez-vous à tout.</string>
-    <string name="settings_device_owner_remove">Désactiver le Mode Gardien</string>
-    <string name="settings_device_owner_remove_request">Demander la désactivation du Gardien</string>
-    <string name="settings_device_owner_remove_pending">La désactivation du Gardien se débloque dans %1$s</string>
-    <string name="settings_device_owner_remove_cancel_request">Annuler la demande de désactivation</string>
-    <string name="settings_device_owner_request_confirm_title">Demander la désactivation du Gardien ?</string>
-    <string name="settings_device_owner_request_confirm_message">Un délai de réflexion de 24 heures commence maintenant. Une fois écoulé, vous pourrez désactiver le Mode Gardien ici — ou annuler la demande à tout moment si l\'envie est passée.</string>
-    <string name="settings_device_owner_request_confirm_yes">Lancer le compte à rebours</string>
-    <string name="settings_device_owner_remove_desc">Met fin à la protection contre la désinstallation et au grisage des applications. La désactivation doit être demandée 24 heures à l\'avance et reste indisponible pendant une session de concentration.</string>
-    <string name="settings_device_owner_remove_confirm_title">Désactiver le Mode Gardien ?</string>
-    <string name="settings_device_owner_remove_confirm_message">FocusPocus cessera de griser les applications bloquées et pourra ensuite être désinstallé comme n\'importe quelle application. Pour rétablir la protection, il faudra relancer la commande adb.</string>
+    <string name="settings_device_owner_troubleshoot_fix">Dans le résultat, le « type » de chaque compte indique l\'application à laquelle il appartient. Désinstallez cette application (ou effacez ses données), redémarrez et relancez la commande. Les utilisateurs supplémentaires et les profils professionnels comptent aussi : supprimez-les également. Une fois le mode strict activé, réinstallez tout et reconnectez-vous.</string>
+    <string name="settings_device_owner_remove">Désactiver le mode strict</string>
+    <string name="settings_device_owner_remove_request">Demander la désactivation</string>
+    <string name="settings_device_owner_remove_pending">Vous pourrez désactiver le mode strict dans %1$s</string>
+    <string name="settings_device_owner_remove_cancel_request">Garder le mode strict</string>
+    <string name="settings_device_owner_request_confirm_title">Désactiver le mode strict ?</string>
+    <string name="settings_device_owner_request_confirm_message">Vous pourrez le désactiver ici après 24 heures. Vous pouvez aussi changer d\'avis à tout moment d\'ici là.</string>
+    <string name="settings_device_owner_request_confirm_yes">Lancer les 24 heures</string>
+    <string name="settings_device_owner_remove_desc">L\'application pourra alors être désinstallée et ne grisera plus les applications. Il faut le demander 24 heures à l\'avance, et ce n\'est pas possible pendant une session.</string>
+    <string name="settings_device_owner_remove_confirm_title">Désactiver le mode strict ?</string>
+    <string name="settings_device_owner_remove_confirm_message">Focus Pocus ne grisera plus les applications bloquées et pourra être désinstallée comme n\'importe quelle application. Pour réactiver le mode strict, il faudra relancer la commande adb.</string>
     <string name="settings_device_owner_remove_confirm_yes">Désactiver</string>
-    <string name="settings_device_owner_remove_failed">Impossible de désactiver la protection propriétaire de l\'appareil</string>
-    <string name="device_admin_label">Gardien FocusPocus</string>
-    <string name="device_admin_description">Grise les applications bloquées pendant les sessions de concentration et protège FocusPocus contre la désinstallation.</string>
-    <string name="device_admin_disable_warning">Désactiver ceci permettra aux applications bloquées de fonctionner librement pendant les sessions et rendra FocusPocus facile à désinstaller. Votre futur vous pourrait ne pas vous remercier.</string>
-    <string name="device_admin_support_short">Cette appli est derrière le Puits de mana de Focus Pocus.</string>
-    <string name="device_admin_support_long">Cette appli reste fermée jusqu\'à ce que vous concluiez un pacte. Ouvrez Focus Pocus, trouvez-la dans l\'onglet Puits et touchez-la sous « Demander du temps ».</string>
+    <string name="settings_device_owner_remove_failed">Impossible de désactiver le mode strict</string>
+    <string name="device_admin_label">Mode strict Focus Pocus</string>
+    <string name="device_admin_description">Grise les applications bloquées pendant les sessions et empêche la désinstallation de Focus Pocus.</string>
+    <string name="device_admin_disable_warning">Si vous désactivez ceci, les applications bloquées pourront s\'ouvrir pendant les sessions et Focus Pocus sera facile à désinstaller.</string>
+    <string name="device_admin_support_short">Focus Pocus limite cette application.</string>
+    <string name="device_admin_support_long">Pour utiliser cette application, ouvrez Focus Pocus, trouvez-la sur l\'Accueil et touchez Ouvrir.</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_analytics">Partager les analyses</string>
     <string name="settings_analytics_desc">Envoyer des rapports de plantage anonymes et des données d\'utilisation pour améliorer l\'application</string>
 
     <!-- InsightsScreen -->
     <string name="insights_avg_session">Session moyenne</string>
-    <string name="insights_session_history">Historique des sessions</string>
+    <string name="insights_session_history">Sessions passées</string>
     <string name="insights_usage_access_desc">Pour consulter vos statistiques d\'utilisation, veuillez accorder l\'autorisation d\'accès.</string>
-    <string name="insights_grant_usage_access">Accorder l\'accès à l\'utilisation</string>
+    <string name="insights_grant_usage_access">Autoriser l\'accès à l\'utilisation</string>
     <string name="insights_screen_time">Temps d\'écran</string>
     <string name="insights_no_usage_data">Aucune donnée d\'utilisation disponible pour cette période.</string>
     <string name="insights_hours_minutes">%1$dh %2$dm</string>
@@ -284,115 +258,112 @@
     <string name="onboarding_step_of">Étape %1$d sur %2$d</string>
     <string name="onboarding_begin">Commencer</string>
     <string name="onboarding_welcome_title">Bienvenue sur Focus Pocus</string>
-    <string name="onboarding_welcome_desc">Vos applis les plus distrayantes restent fermées jusqu\'à ce que vous concluiez un pacte conscient, payé sur une réserve de temps commune qui se remplit lentement : le Puits de mana. Commençons par choisir ces applis.</string>
-    <string name="onboarding_accessibility_title">Accorder la vue magique</string>
-    <string name="onboarding_accessibility_desc">Focus Pocus a besoin de l\'autorisation d\'accessibilité pour remarquer quand vous ouvrez une appli du Puits ou une appli bloquée, et vous proposer un choix conscient à la place.</string>
+    <string name="onboarding_welcome_desc">Vos applications les plus distrayantes partagent une réserve de temps qui se recharge lentement. Avant d\'en ouvrir une, vous choisissez combien de minutes lui donner.</string>
+    <string name="onboarding_accessibility_title">Activer le blocage</string>
+    <string name="onboarding_accessibility_desc">Focus Pocus a besoin de l\'autorisation Accessibilité pour remarquer l\'ouverture d\'une application limitée ou bloquée et intervenir.</string>
     <string name="onboarding_accessibility_enabled">Accessibilité activée</string>
-    <string name="onboarding_pact_title">Choisissez vos applis du Puits</string>
-    <string name="onboarding_pact_desc">Choisissez les applis qui dévorent votre attention. Elles resteront fermées — en ouvrir une vous demande de combien de temps vous avez vraiment besoin, et les minutes sont puisées dans le Puits de mana.</string>
-    <string name="onboarding_pact_pick">Choisir les applis du Puits (%d sélectionnées)</string>
-    <string name="onboarding_pact_defaults_note">Chaque pacte puise dans le Puits de mana : choisissez de 2 à 30 minutes en ouvrant l\'appli. Modifiez la liste à tout moment dans l\'onglet Puits.</string>
-    <string name="onboarding_notification_title">Accès à Ne pas déranger</string>
-    <string name="onboarding_notification_desc">Accordez l\'accès à Ne pas déranger pour que les sessions de concentration puissent faire taire les notifications.</string>
-    <string name="onboarding_notification_granted">Accès à Ne pas déranger accordé</string>
-    <string name="onboarding_grant_notification">Accorder l\'accès à Ne pas déranger</string>
-    <string name="onboarding_usage_title">Statistiques d\'utilisation</string>
-    <string name="onboarding_usage_desc">Accordez l\'accès aux données d\'utilisation pour que les applis productives rapportent du mana et que les Statistiques montrent votre temps d\'écran.</string>
-    <string name="onboarding_usage_granted">Accès à l\'utilisation accordé</string>
-    <string name="onboarding_grant_usage">Accorder l\'accès à l\'utilisation</string>
-    <string name="onboarding_done_title">Votre Puits est prêt</string>
-    <string name="onboarding_done_desc">Les applis choisies attendent désormais derrière le Puits de mana. Ensuite, dans le Grimoire : planifiez un rituel, liez un talisman NFC ou choisissez des applis productives qui rapportent du mana. Les sessions minutées sont dans l\'onglet Concentration.</string>
+    <string name="onboarding_pact_title">Choisissez les applications à limiter</string>
+    <string name="onboarding_pact_desc">Prenez celles qui captent votre attention. En ouvrir une vous demande combien de temps il vous faut et le prend dans votre réserve.</string>
+    <string name="onboarding_pact_pick">Choisir des applications (%d sélectionnées)</string>
+    <string name="onboarding_pact_defaults_note">Vous pouvez changer la liste à tout moment depuis l\'Accueil.</string>
+    <string name="onboarding_notification_title">Couper les notifications</string>
+    <string name="onboarding_notification_desc">Autorisez l\'accès à Ne pas déranger pour que les sessions puissent couper les notifications.</string>
+    <string name="onboarding_notification_granted">Accès à Ne pas déranger autorisé</string>
+    <string name="onboarding_grant_notification">Autoriser l\'accès</string>
+    <string name="onboarding_usage_title">Voir votre temps d\'écran</string>
+    <string name="onboarding_usage_desc">Autorisez l\'accès à l\'utilisation pour afficher votre temps d\'écran et gagner des points avec les applications productives.</string>
+    <string name="onboarding_usage_granted">Accès à l\'utilisation autorisé</string>
+    <string name="onboarding_grant_usage">Autoriser l\'accès</string>
+    <string name="onboarding_done_title">Tout est prêt</string>
+    <string name="onboarding_done_desc">Vos applications limitées attendent maintenant que vous choisissiez une durée. Lancez une session depuis l\'onglet Focus, ou réglez des horaires et des tags NFC dans Règles.</string>
     <string name="onboarding_analytics_title">Aidez à améliorer Focus Pocus</string>
     <string name="onboarding_analytics_desc">Nous utilisons des rapports de plantage anonymes et des statistiques d\'utilisation pour corriger les bugs et améliorer l\'application. Aucune donnée personnelle n\'est collectée. Vous pouvez modifier ce choix à tout moment dans les paramètres.</string>
     <string name="onboarding_analytics_toggle">Partager les analyses</string>
     <string name="onboarding_analytics_toggle_desc">Envoyer des rapports de plantage anonymes et des données d\'utilisation</string>
 
     <!-- RitualsScreen -->
-    <string name="rituals_title">Rituels planifiés</string>
-    <string name="rituals_create_content_desc">Créer un nouveau rituel</string>
+    <string name="rituals_create_content_desc">Nouvel horaire</string>
     <string name="rituals_overnight_suffix"> (nuit)</string>
-    <string name="rituals_bound_to_talisman">Lié à un talisman</string>
-    <string name="rituals_cannot_edit_active">Modification impossible pendant l\'activation</string>
-    <string name="rituals_concoct">Concocter un rituel</string>
-    <string name="rituals_refine">Affiner le rituel</string>
-    <string name="rituals_name_label">Nom du rituel</string>
-    <string name="rituals_select_enchantment">Sélectionner un enchantement</string>
-    <string name="rituals_unbind_with">Délier avec : %s</string>
-    <string name="rituals_bind_optional">Optionnel : Lier à un talisman</string>
-    <string name="rituals_select_unbinding_talisman">Sélectionner le talisman de déliaison</string>
-    <string name="rituals_none_unbind">Aucun (Délier librement)</string>
+    <string name="rituals_bound_to_talisman">Se termine avec un tag NFC</string>
+    <string name="rituals_cannot_edit_active">Non modifiable pendant l\'exécution</string>
+    <string name="rituals_concoct">Nouvel horaire</string>
+    <string name="rituals_refine">Modifier l\'horaire</string>
+    <string name="rituals_name_label">Nom</string>
+    <string name="rituals_select_enchantment">Choisir des listes de blocage</string>
+    <string name="rituals_bind_optional">Tag NFC pour terminer (facultatif)</string>
+    <string name="rituals_select_unbinding_talisman">Choisir un tag NFC</string>
+    <string name="rituals_none_unbind">Aucun</string>
     <string name="rituals_allow_breaks">Autoriser les pauses</string>
     <plurals name="rituals_break_duration">
-        <item quantity="one">Durée de pause : %d minute</item>
-        <item quantity="many">Durée de pause : %d minutes</item>
-        <item quantity="other">Durée de pause : %d minutes</item>
+        <item quantity="one">Durée des pauses : %d minute</item>
+        <item quantity="many">Durée des pauses : %d minutes</item>
+        <item quantity="other">Durée des pauses : %d minutes</item>
     </plurals>
     <string name="rituals_breaks_per_session">Pauses par session : %d</string>
-    <string name="rituals_days_active">Jours actifs :</string>
+    <string name="rituals_days_active">Jours</string>
     <string name="rituals_start_time">Début : %s</string>
     <string name="rituals_end_time">Fin : %s</string>
     <string name="rituals_end_time_next_day">Fin : %1$s (lendemain)</string>
     <string name="rituals_time_same_error">Les heures de début et de fin ne peuvent pas être identiques</string>
-    <string name="rituals_save">Enregistrer le rituel</string>
-    <string name="rituals_delete_confirm_title">Supprimer le rituel ?</string>
+    <string name="rituals_save">Enregistrer</string>
+    <string name="rituals_delete_confirm_title">Supprimer l\'horaire ?</string>
     <string name="rituals_delete_confirm_message">Supprimer « %1$s » ?</string>
 
     <!-- TalismansScreen -->
-    <string name="talismans_title">Talismans</string>
-    <string name="talismans_bind_new">Lier un nouveau talisman</string>
-    <string name="talismans_last_scanned">Dernier talisman scanné : %s</string>
-    <string name="talismans_last_scanned_known">« %1$s » scanné (%2$s) — entrez un nom pour le renommer</string>
-    <string name="talismans_name_label">Nom du talisman</string>
-    <string name="talismans_enchant">Enchanter le talisman</string>
-    <string name="talismans_scan_nfc">Scannez une puce NFC pour la lier en tant que talisman.</string>
-    <string name="talismans_enchanted_items">Objets enchantés</string>
-    <string name="talismans_disenchant">Désenchanter</string>
-    <string name="talismans_none_bound">Aucun talisman lié.</string>
-    <string name="talismans_cannot_edit_active">Modification ou désenchantement impossible pendant qu\'une session est verrouillée</string>
-    <string name="talismans_delete_confirm_title">Désenchanter le talisman ?</string>
-    <string name="talismans_delete_confirm_message">Désenchanter « %1$s » ? Vous devrez le scanner à nouveau pour le lier.</string>
+    <string name="talismans_bind_new">Ajouter un tag</string>
+    <string name="talismans_last_scanned">Scanné : %s</string>
+    <string name="talismans_last_scanned_known">« %1$s » scanné (%2$s). Saisissez un nouveau nom pour le renommer.</string>
+    <string name="talismans_name_label">Nom</string>
+    <string name="talismans_enchant">Enregistrer le tag</string>
+    <string name="talismans_scan_nfc">Approchez votre téléphone d\'un tag NFC pour l\'ajouter.</string>
+    <string name="talismans_enchanted_items">Vos tags</string>
+    <string name="talismans_disenchant">Supprimer</string>
+    <string name="talismans_none_bound">Aucun tag pour l\'instant.</string>
+    <string name="talismans_cannot_edit_active">Non modifiable tant qu\'il verrouille une session</string>
+    <string name="talismans_delete_confirm_title">Supprimer le tag ?</string>
+    <string name="talismans_delete_confirm_message">Supprimer « %1$s » ? Pour le réutiliser, il faudra le scanner à nouveau.</string>
 
     <!-- Champs de pacte (partagés par l'éditeur et le tableau de bord) -->
     <plurals name="pacts_today_opens">
-        <item quantity="one">%d ouverture aujourd\'hui</item>
-        <item quantity="many">%d ouvertures aujourd\'hui</item>
-        <item quantity="other">%d ouvertures aujourd\'hui</item>
+        <item quantity="one">Ouverte %d fois aujourd\'hui</item>
+        <item quantity="many">Ouverte %d fois aujourd\'hui</item>
+        <item quantity="other">Ouverte %d fois aujourd\'hui</item>
     </plurals>
 
     <!-- OverlayActivity -->
-    <string name="overlay_spell_name">Sort : %s</string>
-    <string name="overlay_app_blocked">%s est bloqué !</string>
+    <string name="overlay_spell_name">Bloquée par : %s</string>
+    <string name="overlay_app_blocked">%s est bloquée</string>
     <string name="overlay_close">Fermer</string>
     <string name="overlay_wait">Attendez %ds\u2026</string>
-    <string name="overlay_pact_prompt">%s est derrière le Puits de mana. Faites un pacte : de combien de temps avez-vous vraiment besoin ?</string>
-    <string name="overlay_pact_well_desc">Ces minutes sont puisées dans le Puits de mana. Une fois écoulées, %s se referme.</string>
+    <string name="overlay_pact_prompt">Combien de temps pour %s ?</string>
+    <string name="overlay_pact_well_desc">Ce temps est pris dans votre réserve. %s se referme quand il est écoulé.</string>
     <string name="overlay_pact_wait">Vous pourrez choisir dans %d…</string>
     <plurals name="overlay_pact_choice_minutes">
-        <item quantity="one">%d minute</item>
-        <item quantity="many">%d minutes</item>
-        <item quantity="other">%d minutes</item>
+        <item quantity="one">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
     </plurals>
-    <string name="overlay_pact_decline">Finalement, non — je n\'en ai pas besoin</string>
-    <string name="overlay_pact_stats">Ouverture n°%d aujourd\'hui</string>
+    <string name="overlay_pact_decline">Finalement non</string>
+    <string name="overlay_pact_stats">Ouverte %d fois aujourd\'hui</string>
     <string name="overlay_pact_alternative">Ouvrir %s à la place</string>
-    <string name="pact_ending_no_seal_toast">Votre pacte se termine — %s se ferme dans moins d\'une minute</string>
+    <string name="pact_ending_no_seal_toast">%s se ferme dans moins d\'une minute</string>
 
     <!-- MyAccessibilityService -->
-    <string name="rituals_channel_name">Rituels</string>
-    <string name="rituals_channel_description">Notifications pour les rituels planifiés</string>
+    <string name="rituals_channel_name">Horaires</string>
+    <string name="rituals_channel_description">Quand un horaire commence ou se termine</string>
     <string name="auto_break_started_title">C\'est l\'heure de la pause</string>
-    <string name="auto_break_started_message">Vous êtes concentré depuis %1$d minutes — profitez d\'une pause de %2$d minutes.</string>
-    <string name="ritual_started_title">Rituel commencé</string>
-    <string name="ritual_started_message">%s est maintenant actif.</string>
-    <string name="ritual_ended_title">Rituel terminé</string>
+    <string name="auto_break_started_message">Vous vous êtes concentré pendant %1$d minutes. Profitez d\'une pause de %2$d minutes.</string>
+    <string name="ritual_started_title">Horaire commencé</string>
+    <string name="ritual_started_message">%s est en cours.</string>
+    <string name="ritual_ended_title">Horaire terminé</string>
     <string name="ritual_ended_message">%s est terminé.</string>
 
     <!-- Focus session countdown notification -->
     <string name="focus_session_channel_name">Session de concentration</string>
-    <string name="focus_session_channel_description">Compte à rebours pendant qu\'un sort est actif</string>
-    <string name="focus_session_notification_title">Sort actif</string>
-    <string name="focus_session_notification_title_spell">Sort actif : %s</string>
-    <string name="focus_session_notification_title_ritual">Rituel actif : %s</string>
+    <string name="focus_session_channel_description">Compte à rebours pendant une session</string>
+    <string name="focus_session_notification_title">Concentration en cours</string>
+    <string name="focus_session_notification_title_spell">Concentration : %s</string>
+    <string name="focus_session_notification_title_ritual">Horaire en cours : %s</string>
     <string name="focus_session_notification_unlimited">Session de concentration en cours</string>
     <string name="focus_session_notification_break">En pause</string>
     <string name="focus_session_notification_ends_at">Se termine à %s</string>
@@ -400,21 +371,21 @@
     <string name="focus_session_notification_resumes_at_named">%1$s — la concentration reprend à %2$s</string>
 
     <!-- MyAccessibilityService overlay strings -->
-    <string name="service_talisman_lock">Verrouillage par talisman</string>
+    <string name="service_talisman_lock">Verrou NFC</string>
 
     <!-- MainActivity navigation and dialogs -->
     <string name="main_settings_content_desc">Paramètres</string>
-    <string name="main_accessibility_title">Accorder la vue magique</string>
-    <string name="main_accessibility_desc">Focus Pocus a besoin de l\'autorisation d\'accessibilité pour détecter quand vous ouvrez des applications distrayantes et vous guider vers votre concentration. Sans cet enchantement, vos sorts ne peuvent pas vous protéger de la tentation.</string>
+    <string name="main_accessibility_title">Activer le blocage</string>
+    <string name="main_accessibility_desc">Focus Pocus a besoin de l\'autorisation Accessibilité pour remarquer l\'ouverture d\'une application limitée ou bloquée. Sans elle, rien n\'est bloqué.</string>
 
     <!-- Toast messages -->
-    <string name="toast_max_rituals">Maximum de %d rituels atteint</string>
-    <string name="toast_max_enchantments">Maximum de %d enchantements atteint</string>
-    <string name="toast_max_talismans">Maximum de %d talismans atteint</string>
-    <string name="toast_ritual_dispelled">Rituel dissipé !</string>
-    <string name="toast_session_dispelled">Session de concentration dissipée !</string>
-    <string name="toast_wrong_talisman">Mauvais talisman !</string>
-    <string name="toast_emergency_stop">Arrêt d\'urgence activé</string>
+    <string name="toast_max_rituals">Vous pouvez avoir jusqu\'à %d horaires</string>
+    <string name="toast_max_enchantments">Vous pouvez avoir jusqu\'à %d listes de blocage</string>
+    <string name="toast_max_talismans">Vous pouvez avoir jusqu\'à %d tags NFC</string>
+    <string name="toast_ritual_dispelled">Horaire terminé</string>
+    <string name="toast_session_dispelled">Session terminée</string>
+    <string name="toast_wrong_talisman">Ce n\'est pas le bon tag</string>
+    <string name="toast_emergency_stop">Arrêt d\'urgence utilisé</string>
 
     <!-- App Picker -->
     <string name="app_picker_selected_chip">Sélectionnées (%1$d)</string>
@@ -438,216 +409,214 @@
     <string name="settings_device_owner_testonly_warning">Cette version a été déployée depuis Android Studio et est marquée test-only — Android autorise la suppression des propriétaires d\'appareil test-only, la protection contre la désinstallation n\'est donc PAS active. Installez avec adb (gradlew assembleDebug) pour une protection complète.</string>
 
     <!-- Progression : général -->
-    <string name="progression_channel_name">Progression</string>
-    <string name="progression_channel_desc">Mana, épreuves et bilans quotidiens</string>
-    <string name="mana_chip">%1$d mana</string>
-    <string name="mana_chip_desc">Solde de mana : %1$d. Ouvre la page du mana.</string>
+    <string name="progression_channel_name">Points et défis</string>
+    <string name="progression_channel_desc">Quand un défi est réussi</string>
+    <string name="mana_chip">%1$d</string>
+    <string name="mana_chip_desc">%1$d points. Ouvre la page des points.</string>
 
     <!-- Progression : notifications -->
-    <string name="trial_complete_notification_title">Épreuve accomplie !</string>
+    <string name="trial_complete_notification_title">Défi réussi</string>
     <plurals name="trial_complete_notification_text">
-        <item quantity="one">Une épreuve est accomplie — réclamez vos %2$d mana.</item>
-        <item quantity="many">%1$d épreuves sont accomplies — réclamez vos %2$d mana.</item>
-        <item quantity="other">%1$d épreuves sont accomplies — réclamez vos %2$d mana.</item>
+        <item quantity="one">Récupérez vos %2$d points.</item>
+        <item quantity="many">%1$d défis réussis. Récupérez vos %2$d points.</item>
+        <item quantity="other">%1$d défis réussis. Récupérez vos %2$d points.</item>
     </plurals>
 
     <!-- Progression : épreuves -->
     <plurals name="trial_sessions_daily">
-        <item quantity="one">Lancez %1$d sortilège aujourd\'hui</item>
-        <item quantity="many">Lancez %1$d sortilèges aujourd\'hui</item>
-        <item quantity="other">Lancez %1$d sortilèges aujourd\'hui</item>
+        <item quantity="one">Lancer %1$d session aujourd\'hui</item>
+        <item quantity="many">Lancer %1$d sessions aujourd\'hui</item>
+        <item quantity="other">Lancer %1$d sessions aujourd\'hui</item>
     </plurals>
-    <string name="trial_ritual_daily">Terminez un rituel programmé aujourd\'hui</string>
+    <string name="trial_ritual_daily">Terminer une session programmée aujourd\'hui</string>
     <string name="trial_under_limits_daily">Restez sous toutes vos limites d\'applications aujourd\'hui</string>
-    <string name="trial_legacy_retired">Épreuve accomplie</string>
+    <string name="trial_legacy_retired">Défi réussi</string>
     <string name="trial_progress">%1$d/%2$d</string>
     <string name="trial_claim">Réclamer</string>
     <string name="trial_claimed">Réclamé</string>
-    <string name="trial_reward">+%1$d mana</string>
-    <string name="trial_judged_day_end">Évaluée en fin de journée</string>
-    <string name="trial_judged_week_end">Évaluée en fin de semaine</string>
+    <string name="trial_reward">+%1$d points</string>
+    <string name="trial_judged_day_end">Décidé en fin de journée</string>
+    <string name="trial_judged_week_end">Décidé en fin de semaine</string>
 
     <!-- Progression : sections Insights -->
-    <string name="insights_mana_header">Mana — énergie de concentration</string>
-    <string name="insights_open_mana">Dépenser du mana</string>
+    <string name="insights_mana_header">Points</string>
+    <string name="insights_open_mana">Dépenser des points</string>
     <string name="insights_mana_balance_label">Solde</string>
 
     <!-- Progression : journal de mana -->
     <string name="ledger_session_reason">Concentration · %1$d min</string>
-    <string name="ledger_trial_reason">Récompense d\'épreuve</string>
-    <string name="ledger_boon_reason">Faveur : %1$s</string>
-    <string name="ledger_perk_extra_break">Avantage : pause supplémentaire</string>
-    <string name="ledger_perk_sealed_minutes">Avantage : minutes d\'application scellée</string>
+    <string name="ledger_trial_reason">Récompense de défi</string>
+    <string name="ledger_boon_reason">Bonus : %1$s</string>
+    <string name="ledger_perk_extra_break">Pause supplémentaire</string>
+    <string name="ledger_perk_sealed_minutes">Minutes d\'application en plus</string>
     <string name="ledger_milestone_reason">Jalon de série</string>
-    <string name="ledger_sigil_reason">Sceau déverrouillé</string>
+    <string name="ledger_sigil_reason">Badge débloqué</string>
 
     <!-- Progression : écran du mana -->
-    <string name="mana_screen_title">Mana</string>
-    <string name="mana_screen_subtitle">Dépensez du mana en temps de Puits et en pauses supplémentaires</string>
-    <string name="mana_balance_header">Votre mana</string>
-    <string name="mana_cost_format">%1$d mana</string>
+    <string name="mana_screen_title">Points</string>
+    <string name="mana_balance_header">Vos points</string>
+    <string name="mana_cost_format">%1$d points</string>
 
     <!-- Progression : avantages -->
-    <string name="perks_header">Dépenser du mana</string>
+    <string name="perks_header">Dépenser des points</string>
     <string name="perk_extra_break_title">Pause supplémentaire</string>
     <string name="perk_extra_break_desc">Une pause de plus dans votre session en cours.</string>
-    <string name="perk_buy">Acheter</string>
     <string name="perk_extra_break_inactive">Disponible pendant une session de concentration</string>
     <string name="perk_extra_break_no_breaks">Les pauses sont désactivées pour cette session</string>
-    <string name="perk_not_enough_mana">Pas assez de mana</string>
-    <string name="home_extra_break_button">Utiliser %1$d mana pour une pause de plus</string>
+    <string name="perk_not_enough_mana">Pas assez de points</string>
+    <string name="home_extra_break_button">Pause en plus pour %1$d points</string>
 
     <!-- Progression : résumé de session -->
-    <string name="summary_mana_earned">+%1$d mana gagnés</string>
-    <string name="summary_trial_complete">Épreuve accomplie : %1$s — à réclamer dans Analyses</string>
+    <string name="summary_mana_earned">+%1$d points</string>
+    <string name="summary_trial_complete">Défi réussi : %1$s. Récupérez-le sur l\'Accueil.</string>
 
     <!-- Progression : réglages -->
-    <string name="settings_progression_title">Progression</string>
-    <string name="settings_progression_toggle">Progression — mana et épreuves</string>
-    <string name="settings_progression_desc">Gagnez du mana avec vos sessions et vos épreuves, et dépensez-le en temps de Puits et en pauses supplémentaires. Désactiver masque toute la progression ; votre mana est conservé.</string>
-    <string name="settings_trial_alerts_toggle">Alertes d\'épreuve accomplie</string>
-    <string name="settings_trial_alerts_desc">Une notification quand une épreuve est prête à réclamer.</string>
+    <string name="settings_progression_title">Points et défis</string>
+    <string name="settings_progression_toggle">Utiliser les points et les défis</string>
+    <string name="settings_progression_desc">Gagnez des points en vous concentrant et en relevant des défis, et dépensez-les en temps et en pauses. Si vous désactivez ceci, vos points sont conservés.</string>
+    <string name="settings_trial_alerts_toggle">Alertes de défi</string>
+    <string name="settings_trial_alerts_desc">M\'avertir quand un défi est réussi</string>
 
     <!-- Progression : dialogue d\'introduction -->
-    <string name="progression_intro_title">Se concentrer rapporte du mana</string>
-    <string name="progression_intro_message">Chaque session de concentration rapporte du mana, tout comme les épreuves quotidiennes et hebdomadaires. Dépensez-le pour verser du temps en plus dans le Puits de mana ou pour une pause supplémentaire.\n\nTout reste sur votre appareil. Vous pouvez tout désactiver dans les Réglages.</string>
-    <string name="progression_intro_ok">Commencer à gagner</string>
+    <string name="progression_intro_title">Se concentrer rapporte des points</string>
+    <string name="progression_intro_message">Vous gagnez des points avec les sessions et avec des défis quotidiens et hebdomadaires. Dépensez-les pour du temps en plus ou une pause supplémentaire.\n\nTout reste sur votre appareil. Vous pouvez tout désactiver dans les Paramètres.</string>
+    <string name="progression_intro_ok">Compris</string>
     <!-- Chaînes ajoutées : clés absentes de la traduction française -->
-    <string name="home_take_break_with_count">Prendre une pause (%1$d restantes)</string>
-    <string name="home_nfc_lock_active">Verrou talisman actif</string>
-    <string name="rituals_conflict_warning">Attention : chevauchement avec \"%1$s\"</string>
-    <string name="rituals_overnight_info">Ce rituel s\'étend sur la nuit. Il commencera le soir et se terminera le lendemain matin.</string>
+    <string name="home_take_break_with_count">Faire une pause (%1$d restantes)</string>
+    <string name="home_nfc_lock_active">Verrouillé par un tag NFC</string>
+    <string name="rituals_conflict_warning">Chevauche « %1$s »</string>
+    <string name="rituals_overnight_info">Cet horaire commence le soir et se termine le lendemain matin.</string>
 
     <!-- Limites de temps : limites de session et temps de repos -->
     <string name="time_limits_no_apps_found">Aucune application trouvée</string>
 
     <!-- Dialogue de fin de session -->
-    <string name="session_complete_title">Session terminée !</string>
+    <string name="session_complete_title">Session terminée</string>
     <plurals name="session_complete_duration">
         <item quantity="one">Temps de concentration : %1$d minute</item>
         <item quantity="many">Temps de concentration : %1$d minutes</item>
         <item quantity="other">Temps de concentration : %1$d minutes</item>
     </plurals>
     <string name="session_complete_breaks">Pauses prises : %1$d</string>
-    <string name="session_complete_enchantment">Enchantement : %1$s</string>
+    <string name="session_complete_enchantment">Liste : %1$s</string>
     <string name="session_complete_great_work">Beau travail ! Vous êtes resté concentré.</string>
 
     <!-- Santé de la protection -->
-    <string name="settings_protection_health">Santé de la protection</string>
-    <string name="settings_protection_all_good">Tout ce dont l\'application a besoin est en place.</string>
-    <string name="settings_protection_accessibility">Service de blocage</string>
-    <string name="settings_protection_accessibility_off">Le service d\'accessibilité est désactivé — rien n\'est bloqué.</string>
+    <string name="settings_protection_health">Autorisations</string>
+    <string name="settings_protection_all_good">Tout fonctionne</string>
+    <string name="settings_protection_accessibility">Blocage des applications</string>
+    <string name="settings_protection_accessibility_off">Le service d\'accessibilité est désactivé : rien n\'est bloqué.</string>
     <string name="settings_protection_usage">Accès à l\'utilisation</string>
-    <string name="settings_protection_usage_off">Les applis productives ne peuvent pas rapporter de mana et le temps d\'écran ne peut pas être affiché.</string>
+    <string name="settings_protection_usage_off">Nécessaire pour le temps d\'écran et pour gagner des points avec les applications productives.</string>
     <string name="settings_protection_notifications">Notifications</string>
-    <string name="settings_protection_notifications_off">Les alertes de rituels et les comptes à rebours ne s\'afficheront pas.</string>
+    <string name="settings_protection_notifications_off">Les comptes à rebours et les alertes d\'horaire ne s\'afficheront pas.</string>
     <string name="settings_protection_battery">Batterie sans restriction</string>
-    <string name="settings_protection_battery_off">L\'optimisation de la batterie peut tuer l\'application en arrière-plan.</string>
+    <string name="settings_protection_battery_off">Android peut arrêter l\'application en arrière-plan, et le blocage avec elle.</string>
     <string name="settings_protection_exact_alarms">Alarmes exactes</string>
-    <string name="settings_protection_exact_alarms_off">Nécessaire pour déclencher les rituels, séances, pauses et pactes à l\'heure en mode veille.</string>
-    <string name="settings_enforcement_log_button">Journal de protection</string>
-    <string name="settings_enforcement_log_title">Journal de protection</string>
-    <string name="settings_enforcement_log_empty">Aucun événement enregistré pour l\'instant.</string>
+    <string name="settings_protection_exact_alarms_off">Nécessaire pour que les horaires, sessions et pauses commencent et finissent à l\'heure.</string>
+    <string name="settings_enforcement_log_button">Journal de blocage</string>
+    <string name="settings_enforcement_log_title">Journal de blocage</string>
+    <string name="settings_enforcement_log_empty">Rien d\'enregistré pour l\'instant.</string>
     <string name="settings_enforcement_log_clear">Effacer</string>
-    <string name="protection_alert_channel_name">Alertes de protection</string>
-    <string name="protection_alert_channel_description">Alertes lorsque Android désactive la protection Focus Pocus alors qu\'un blocage est actif</string>
-    <string name="protection_alert_title">La protection Focus Pocus est désactivée</string>
-    <string name="protection_alert_body_session">Une séance est active mais le service d\'accessibilité est désactivé. Appuyez pour réactiver le blocage.</string>
-    <string name="protection_alert_body_well">Vos applis du Puits de Mana ne sont plus protégées car le service d\'accessibilité est désactivé. Appuyez pour le réactiver.</string>
+    <string name="protection_alert_channel_name">Blocage désactivé</string>
+    <string name="protection_alert_channel_description">Quand Android désactive Focus Pocus alors qu\'il devrait bloquer</string>
+    <string name="protection_alert_title">Focus Pocus ne bloque plus</string>
+    <string name="protection_alert_body_session">Une session est en cours, mais le service d\'accessibilité est désactivé. Touchez pour le réactiver.</string>
+    <string name="protection_alert_body_well">Vos applications limitées s\'ouvrent librement car le service d\'accessibilité est désactivé. Touchez pour le réactiver.</string>
     <string name="settings_protection_fix">Corriger</string>
     <string name="settings_protection_ok_desc">En place</string>
     <string name="settings_protection_problem_desc">Attention requise</string>
-    <string name="home_battery_warning">L\'optimisation de la batterie peut tuer l\'application en arrière-plan. Exemptez Focus Pocus pour que le Puits tienne.</string>
-    <string name="home_battery_warning_fix">Vérifier les réglages batterie</string>
+    <string name="home_battery_warning">L\'économie de batterie peut arrêter Focus Pocus en arrière-plan, et le blocage avec.</string>
+    <string name="home_battery_warning_fix">Corriger</string>
 
     <!-- Divulgation visible : accessibilité -->
-    <string name="accessibility_disclosure_body">Focus Pocus utilise l\'API AccessibilityService d\'Android pour une seule chose : remarquer quelle application passe au premier plan, afin de fermer ou rediriger les applications que vous avez placées derrière le Puits ou bloquées. Elle n\'écoute que les changements de fenêtre — elle ne peut lire ni le contenu de l\'écran, ni les frappes, ni les mots de passe. Rien de ce qu\'elle observe ne quitte votre appareil ni n\'est partagé.</string>
+    <string name="accessibility_disclosure_body">Focus Pocus utilise l\'API AccessibilityService d\'Android pour une seule chose : savoir quelle application passe au premier plan, afin que celles que vous avez choisi de limiter ou de bloquer puissent être fermées ou redirigées. Elle n\'écoute que les changements de fenêtre. Elle ne peut lire ni le contenu de l\'écran, ni les frappes, ni les mots de passe. Rien de ce qu\'elle observe ne quitte votre appareil ni n\'est partagé.</string>
     <string name="accessibility_disclosure_agree">Accepter et continuer</string>
     <string name="accessibility_disclosure_later">Pas maintenant</string>
 
     <!-- Sauvegarde / restauration -->
     <string name="settings_backup">Sauvegarde</string>
-    <string name="settings_backup_desc">Enregistrez vos enchantements, applis du Puits, rituels, historique et réglages dans un fichier — une réinstallation ou un nouveau téléphone ne devrait pas vous coûter vos séries. L\'état de session en cours et les pactes actifs restent sur l\'appareil.</string>
+    <string name="settings_backup_desc">Enregistrez vos listes, applications limitées, horaires, historique et réglages dans un fichier, pour ne pas perdre votre progression en changeant de téléphone ou en réinstallant. Une session en cours reste sur ce téléphone.</string>
     <string name="settings_backup_export">Enregistrer la sauvegarde…</string>
     <string name="settings_backup_import">Restaurer une sauvegarde…</string>
     <string name="backup_export_done">Sauvegarde enregistrée</string>
     <string name="backup_export_failed">Impossible d\'enregistrer la sauvegarde</string>
-    <string name="backup_import_done">Sauvegarde restaurée — redémarrage</string>
+    <string name="backup_import_done">Sauvegarde restaurée. Redémarrage…</string>
     <string name="backup_import_invalid">Ce fichier n\'est pas une sauvegarde Focus Pocus</string>
     <string name="backup_import_newer">Cette sauvegarde provient d\'une version plus récente de Focus Pocus</string>
     <string name="backup_import_session_active">Terminez votre session de concentration avant de restaurer une sauvegarde</string>
     <string name="backup_import_confirm_title">Restaurer une sauvegarde ?</string>
-    <string name="backup_import_confirm_message">La restauration remplace vos enchantements, pactes, rituels, historique et réglages actuels par ceux de la sauvegarde, puis redémarre l\'application. C\'est irréversible.</string>
+    <string name="backup_import_confirm_message">La restauration remplace vos listes, applications limitées, horaires, historique et réglages actuels par ceux de la sauvegarde, puis redémarre l\'application. C\'est irréversible.</string>
     <string name="backup_import_confirm_yes">Choisir le fichier</string>
 
     <!-- Well apps (2.0) -->
-    <string name="home_well_apps_header">Applis du Puits</string>
-    <string name="home_well_edit">Modifier les applis du Puits</string>
-    <string name="home_well_empty_title">Aucune appli derrière le Puits</string>
-    <string name="home_well_empty_body">Placez vos applis les plus distrayantes derrière le Puits de mana. Pour en ouvrir une, vous concluez un pacte payé sur une réserve de temps qui se remplit lentement.</string>
-    <string name="home_well_add">Ajouter des applis au Puits</string>
-    <string name="well_app_removal_pending">Quitte le Puits dans %1$s</string>
-    <string name="well_apps_title">Applis du Puits</string>
-    <string name="well_apps_intro">Ces applis restent fermées jusqu\'à ce que vous concluiez un pacte, payé sur le Puits de mana. Ajouter une appli prend effet tout de suite. En retirer une prend 24 heures.</string>
-    <string name="well_apps_add">Ajouter des applis</string>
-    <string name="well_apps_pick_substitute">Proposer cette appli à la place</string>
+    <string name="home_well_apps_header">Applications limitées</string>
+    <string name="home_well_edit">Modifier</string>
+    <string name="home_well_empty_title">Quelles applications prennent trop de votre temps ?</string>
+    <string name="home_well_empty_body">Les applications limitées partagent une réserve de temps qui se recharge lentement. Avant d\'en ouvrir une, vous choisissez combien de minutes lui donner.</string>
+    <string name="home_well_add">Choisir des applications</string>
+    <string name="well_app_removal_pending">Retirée de la liste dans %1$s</string>
+    <string name="well_apps_title">Applications limitées</string>
+    <string name="well_apps_intro">Ces applications partagent votre réserve de temps. En ajouter une prend effet tout de suite. En retirer une prend 24 heures.</string>
+    <string name="well_apps_add">Ajouter des applications</string>
+    <string name="well_apps_pick_substitute">Proposer cette application à la place</string>
     <string name="well_apps_substitute">À la place : %1$s</string>
-    <string name="well_apps_no_substitute">Aucune appli de remplacement</string>
+    <string name="well_apps_no_substitute">Pas d\'application de remplacement</string>
     <string name="well_apps_set_substitute">Remplacement</string>
     <string name="well_apps_clear_substitute">Effacer</string>
-    <string name="well_apps_keep">La garder</string>
+    <string name="well_apps_keep">Garder</string>
     <string name="well_apps_remove">Retirer</string>
 
     <!-- Talisman sessions (2.0) -->
     <string name="toast_session_already_running">Une session est déjà en cours</string>
-    <string name="toast_talisman_no_setup">Configurez d\'abord ce talisman dans le Grimoire</string>
+    <string name="toast_talisman_no_setup">Choisissez d\'abord ce que fait ce tag dans Règles</string>
     <string name="toast_talisman_started">%1$s : session lancée</string>
     <string name="toast_talisman_ended">%1$s : session terminée</string>
-    <string name="focus_talisman_locked">Touchez %1$s pour terminer cette session</string>
+    <string name="focus_talisman_locked">Scannez %1$s pour terminer cette session</string>
     <string name="talisman_setup_edit">Configurer</string>
     <string name="talisman_setup_title">Ce que lance %1$s</string>
-    <string name="talisman_setup_enchantments">Enchantements à lancer</string>
-    <string name="talisman_setup_no_enchantments">Créez d\'abord un enchantement.</string>
-    <string name="talisman_setup_length">Durée</string>
-    <string name="talisman_setup_open_ended">Jusqu\'au prochain contact</string>
+    <string name="talisman_setup_enchantments">Que bloquer ?</string>
+    <string name="talisman_setup_no_enchantments">Créez d\'abord une liste de blocage.</string>
+    <string name="talisman_setup_length">Combien de temps ?</string>
+    <string name="talisman_setup_open_ended">Jusqu\'au prochain scan</string>
     <string name="talisman_setup_minutes">%1$d min</string>
-    <string name="talisman_setup_locked">Seul ce talisman y met fin</string>
-    <string name="talisman_setup_locked_desc">Le bouton d\'arrêt reste masqué ; touchez de nouveau le talisman pour terminer la session.</string>
-    <string name="talisman_setup_locked_short">seul ce talisman y met fin</string>
-    <string name="talisman_setup_none">Non configuré — touchez Configurer pour choisir ce qu\'il lance</string>
+    <string name="talisman_setup_locked">Seul ce tag y met fin</string>
+    <string name="talisman_setup_locked_desc">Le bouton d\'arrêt reste masqué. Scannez à nouveau le tag pour terminer la session.</string>
+    <string name="talisman_setup_locked_short">seul ce tag y met fin</string>
+    <string name="talisman_setup_none">Touchez Configurer pour choisir ce qu\'il démarre</string>
     <string name="talisman_setup_save">Enregistrer</string>
 
     <!-- Mana rules and productive apps (2.0) -->
-    <string name="productive_title">Applis productives</string>
-    <string name="productive_intro">Le temps passé dans ces applis rapporte du mana : %1$d par minute, jusqu\'à %2$d par jour. Les substituts de vos applis du Puits rapportent de la même façon sans figurer ici. Il est compté toutes les quelques minutes.</string>
-    <string name="productive_needs_usage">Le temps productif est lu via l\'accès aux données d\'utilisation. Accordez-le pour commencer à gagner.</string>
-    <string name="productive_grant_usage">Accorder l\'accès aux données d\'utilisation</string>
-    <string name="productive_today">Aujourd\'hui : %1$d min · +%2$d mana</string>
+    <string name="productive_title">Applications productives</string>
+    <string name="productive_intro">Le temps passé dans ces applications rapporte des points : %1$d par minute, jusqu\'à %2$d par jour. Les applications de remplacement en rapportent autant sans figurer ici.</string>
+    <string name="productive_needs_usage">Autorisez l\'accès à l\'utilisation pour commencer à gagner des points.</string>
+    <string name="productive_grant_usage">Autoriser l\'accès</string>
+    <string name="productive_today">Aujourd\'hui : %1$d min, +%2$d points</string>
     <string name="productive_remove">Retirer</string>
-    <string name="productive_choose">Choisir les applis productives</string>
+    <string name="productive_choose">Choisir des applications</string>
     <string name="trial_timed_minutes_daily">Concentrez-vous %1$d minutes en sessions minutées aujourd\'hui</string>
     <string name="trial_timed_minutes_weekly">Concentrez-vous %1$d minutes en sessions minutées cette semaine</string>
     <string name="trial_start_timed">Lancez une session de concentration minutée aujourd\'hui</string>
-    <string name="trial_well_under_daily">Puisez au plus %1$d minutes dans le Puits aujourd\'hui</string>
-    <string name="trial_well_under_weekly">Puisez au plus %1$d minutes dans le Puits cette semaine</string>
-    <string name="trial_productive_daily">Passez %1$d minutes dans des applis productives aujourd\'hui</string>
-    <string name="trial_productive_weekly">Passez %1$d minutes dans des applis productives cette semaine</string>
+    <string name="trial_well_under_daily">Utiliser au plus %1$d minutes d\'applications limitées aujourd\'hui</string>
+    <string name="trial_well_under_weekly">Utiliser au plus %1$d minutes d\'applications limitées cette semaine</string>
+    <string name="trial_productive_daily">Passez %1$d minutes dans des applications productives aujourd\'hui</string>
+    <string name="trial_productive_weekly">Passez %1$d minutes dans des applications productives cette semaine</string>
     <string name="ledger_open_ended_reason">Session ouverte · %1$d min</string>
-    <string name="ledger_productive_reason">Applis productives · %1$d min</string>
+    <string name="ledger_productive_reason">Applications productives · %1$d min</string>
     <string name="mana_today_earned">Gagné %1$d · dépensé %2$d</string>
-    <string name="mana_how_header">Comment fonctionne le mana</string>
+    <string name="mana_how_header">Comment marchent les points</string>
     <string name="mana_how_earn">Gagner</string>
     <string name="mana_how_spend">Dépenser</string>
     <string name="mana_rule_timed">Session minutée : %1$d par minute, jusqu\'à %2$d par jour</string>
-    <string name="mana_rule_open_ended">Rituel ou session de talisman sans durée : %1$d une fois par jour, après %2$d minutes</string>
-    <string name="mana_rule_productive">Applis productives et substituts : %1$d par minute, jusqu\'à %2$d par jour</string>
-    <string name="mana_rule_substitute">Ouvrir le substitut depuis un écran de blocage : %1$d, les %2$d premières fois par jour</string>
-    <string name="mana_rule_trials">Épreuves quotidiennes : %1$d–%2$d chacune · épreuve hebdomadaire : %3$d–%4$d</string>
-    <string name="mana_rule_pour">Verser %1$d minutes dans le Puits : %2$d, le prix double à chaque versement de la journée</string>
+    <string name="mana_rule_open_ended">Session programmée, ou session NFC sans durée fixe : %1$d une fois par jour, après %2$d minutes</string>
+    <string name="mana_rule_productive">Applications productives et de remplacement : %1$d par minute, jusqu\'à %2$d par jour</string>
+    <string name="mana_rule_substitute">Ouvrir le remplacement depuis un écran de blocage : %1$d, les %2$d premières fois par jour</string>
+    <string name="mana_rule_trials">Défis du jour : %1$d–%2$d chacun, défi de la semaine : %3$d–%4$d</string>
+    <string name="mana_rule_pour">Ajouter %1$d minutes à votre réserve : %2$d, le double à chaque fois dans la journée</string>
     <string name="mana_rule_break">Pause supplémentaire : %1$d</string>
-    <string name="mana_open_productive">Applis productives</string>
-    <string name="well_dry_pour">Verser %1$d min pour %2$d mana</string>
-    <string name="home_trials_header">Épreuves du jour</string>
+    <string name="mana_open_productive">Applications productives</string>
+    <string name="well_dry_pour">Ajouter %1$d min pour %2$d points</string>
+    <string name="home_trials_header">Défis</string>
 
     <!-- Insights (2.0) -->
     <string name="insights_minutes_value">%1$d min</string>
@@ -655,25 +624,25 @@
     <string name="insights_range_today">Aujourd\'hui</string>
     <string name="insights_range_week">7 jours</string>
     <string name="insights_range_month">30 jours</string>
-    <string name="insights_summary_well">Puisé dans le Puits</string>
-    <string name="insights_summary_focus">Concentré</string>
-    <string name="insights_summary_net_mana">Mana net</string>
-    <string name="insights_summary_streak">Série · record %1$d</string>
-    <string name="insights_well_header">Le Puits</string>
-    <string name="insights_well_drawn">Minutes puisées</string>
-    <string name="insights_well_refill_per_day">Le Puits se remplit seul jusqu\'à %1$d min par jour.</string>
-    <string name="insights_well_pacts">Pactes conclus</string>
-    <string name="insights_well_average_pact">Pacte moyen</string>
-    <string name="insights_well_returned">Rendu en terminant tôt</string>
-    <string name="insights_well_pours">Versements de mana</string>
-    <string name="insights_well_dry">Ouvertures avec le Puits à sec</string>
-    <string name="insights_well_by_app">Par appli</string>
-    <string name="insights_opens_header">Ouvertures d\'applis</string>
-    <string name="insights_opens_total">Ouvertures d\'applis du Puits</string>
+    <string name="insights_summary_well">Dans les applications limitées</string>
+    <string name="insights_summary_focus">Concentration</string>
+    <string name="insights_summary_net_mana">Points</string>
+    <string name="insights_summary_streak">Série, record %1$d</string>
+    <string name="insights_well_header">Applications limitées</string>
+    <string name="insights_well_drawn">Minutes utilisées</string>
+    <string name="insights_well_refill_per_day">Votre réserve se recharge seule jusqu\'à %1$d min par jour.</string>
+    <string name="insights_well_pacts">Ouvertures</string>
+    <string name="insights_well_average_pact">Durée demandée en moyenne</string>
+    <string name="insights_well_returned">Rendu en fermant plus tôt</string>
+    <string name="insights_well_pours">Ajouts de temps</string>
+    <string name="insights_well_dry">Tentatives sans temps restant</string>
+    <string name="insights_well_by_app">Par application</string>
+    <string name="insights_opens_header">Ouvertures d\'applications</string>
+    <string name="insights_opens_total">Ouvertures d\'applications limitées</string>
     <string name="insights_opens_by_app">Les plus ouvertes</string>
     <string name="insights_source_manual">À la main</string>
-    <string name="insights_source_ritual">Rituels</string>
-    <string name="insights_source_talisman">Talismans</string>
+    <string name="insights_source_ritual">Horaires</string>
+    <string name="insights_source_talisman">Tags NFC</string>
     <string name="insights_focus_header">Concentration</string>
     <string name="insights_focus_sessions">Sessions</string>
     <string name="insights_focus_blocked">Tentatives bloquées</string>
@@ -681,11 +650,11 @@
     <string name="insights_mana_spent">Dépensé</string>
     <string name="insights_mana_from">D\'où il vient</string>
     <string name="insights_mana_from_timed">Sessions minutées</string>
-    <string name="insights_mana_from_open_ended">Rituels et talismans sans durée</string>
-    <string name="insights_mana_from_productive">Applis productives</string>
-    <string name="insights_mana_from_trials">Épreuves (%1$d réussies)</string>
+    <string name="insights_mana_from_open_ended">Sessions programmées ou sans durée fixe</string>
+    <string name="insights_mana_from_productive">Applications productives</string>
+    <string name="insights_mana_from_trials">Défis (%1$d réussis)</string>
     <string name="insights_mana_went">Où il est allé</string>
-    <string name="insights_mana_pours">Versements dans le Puits (%1$d)</string>
+    <string name="insights_mana_pours">Temps ajouté (%1$d)</string>
     <string name="insights_mana_breaks">Pauses supplémentaires</string>
     <string name="insights_screen_time_total">Total</string>
     <plurals name="insights_streak_days">
@@ -694,28 +663,28 @@
         <item quantity="other">%d jours</item>
     </plurals>
     <!-- Ongoing Pact Notification -->
-    <string name="pact_channel_name">Pactes actifs</string>
-    <string name="pact_channel_description">Compte à rebours discret pendant un pacte du Puits, avec remboursement en un geste</string>
-    <string name="pact_notification_title_single">Pacte actif : %s</string>
-    <string name="pact_notification_title_multi">%d pactes actifs</string>
-    <string name="pact_notification_text_single">Appuyez sur Terminer pour rendre les minutes inutilisées au Puits</string>
-    <string name="pact_notification_action_end">Terminer et rembourser</string>
+    <string name="pact_channel_name">Applications limitées ouvertes</string>
+    <string name="pact_channel_description">Compte à rebours pendant qu\'une application limitée est ouverte, avec un bouton pour la fermer plus tôt</string>
+    <string name="pact_notification_title_single">%s est ouverte</string>
+    <string name="pact_notification_title_multi">%d applications limitées sont ouvertes</string>
+    <string name="pact_notification_text_single">Fermez-la plus tôt pour récupérer les minutes restantes</string>
+    <string name="pact_notification_action_end">Fermer maintenant</string>
 
     <!-- Powerful Substitutes & Pact Intentions -->
-    <string name="overlay_pact_alternative_mana">Ouvrir %1$s à la place (+%2$d mana)</string>
-    <string name="substitute_win_toast_mana">+%d mana — bon choix !</string>
+    <string name="overlay_pact_alternative_mana">Ouvrir %1$s à la place (+%2$d points)</string>
+    <string name="substitute_win_toast_mana">+%d points, bon choix !</string>
     <string name="substitute_win_toast">Bon choix !</string>
-    <string name="overlay_pact_intention_prompt">Pourquoi ouvrir cette appli ? (facultatif)</string>
+    <string name="overlay_pact_intention_prompt">Pourquoi ouvrir cette application ? (facultatif)</string>
     <string name="pact_intention_quick_reply">Réponse rapide</string>
     <string name="pact_intention_specific_task">Tâche précise</string>
     <string name="pact_intention_unwinding">Détente</string>
-    <string name="trial_substitute_wins_daily">Choisir une alternative %d fois aujourd\'hui</string>
-    <string name="trial_substitute_wins_weekly">Choisir une alternative %d fois cette semaine</string>
-    <string name="ledger_substitute_win_reason">Alternative plus saine choisie</string>
+    <string name="trial_substitute_wins_daily">Choisir %d fois une application de remplacement aujourd\'hui</string>
+    <string name="trial_substitute_wins_weekly">Choisir %d fois une application de remplacement cette semaine</string>
+    <string name="ledger_substitute_win_reason">Application de remplacement choisie</string>
 
     <!-- Insights Enhancements -->
-    <string name="insights_well_substitutes">Alternatives choisies</string>
-    <string name="insights_well_intentions">Intentions des pactes</string>
+    <string name="insights_well_substitutes">Remplacement choisi</string>
+    <string name="insights_well_intentions">Raisons d\'ouverture</string>
     <string name="insights_time_of_day">Selon le moment de la journée</string>
     <string name="insights_tod_morning">Matin (5h–11h)</string>
     <string name="insights_tod_afternoon">Après-midi (12h–16h)</string>
@@ -723,7 +692,7 @@
     <string name="insights_tod_late_night">Nuit (22h–4h)</string>
     <string name="insights_delta_vs_yesterday">%s par rapport à hier</string>
     <string name="insights_delta_vs_prior_days">%1$s par rapport aux %2$d jours précédents</string>
-    <string name="insights_mana_from_substitutes">Alternatives choisies</string>
+    <string name="insights_mana_from_substitutes">Applications de remplacement</string>
 
     <!-- Custom Focus Durations -->
     <string name="duration_custom">Personnalisée…</string>
@@ -735,22 +704,22 @@
     <string name="rituals_skip_day_button">Passer un jour</string>
     <string name="rituals_skip_chip">Passé : %s</string>
     <string name="rituals_skip_dialog_title">Passer %s</string>
-    <string name="rituals_skip_dialog_desc">Planifiez une exception au moins 24 heures à l\'avance. Le rituel du jour ne peut pas être annulé sur un coup de tête.</string>
-    <string name="rituals_skip_none_available">Aucun jour planifié disponible à passer.</string>
+    <string name="rituals_skip_dialog_desc">Choisissez un jour à sauter, au moins 24 heures à l\'avance.</string>
+    <string name="rituals_skip_none_available">Aucun jour à venir ne peut être sauté.</string>
 
     <!-- Quiet Well Hours & Morning Focus Unlock -->
-    <string name="settings_well_quiet_hours">Heures calmes du Puits</string>
-    <string name="settings_well_quiet_hours_desc">Met en pause la recharge passive la nuit (%1$s–%2$s) pour éviter un Puits plein au réveil.</string>
+    <string name="settings_well_quiet_hours">Heures calmes</string>
+    <string name="settings_well_quiet_hours_desc">Pas de recharge la nuit (%1$s–%2$s), pour ne pas trouver une réserve pleine au réveil.</string>
     <string name="settings_well_quiet_start">Début des heures calmes : %s</string>
     <string name="settings_well_quiet_end">Fin des heures calmes : %s</string>
-    <string name="settings_well_morning_focus">Séance matinale requise</string>
-    <string name="settings_well_morning_focus_desc">Laisse la recharge passive en pause chaque matin jusqu\'à une séance de %d min.</string>
-    <string name="settings_well_morning_focus_minutes">Seuil matinal : %d min</string>
-    <string name="well_paused_quiet_hours">Recharge passive en pause pendant les heures calmes</string>
-    <string name="well_paused_morning_focus">Terminez une séance de %d min pour reprendre la recharge</string>
+    <string name="settings_well_morning_focus">Se concentrer d\'abord</string>
+    <string name="settings_well_morning_focus_desc">Pas de recharge chaque jour avant d\'avoir terminé une session de %d min.</string>
+    <string name="settings_well_morning_focus_minutes">Durée de la session : %d min</string>
+    <string name="well_paused_quiet_hours">La recharge est en pause pendant les heures calmes</string>
+    <string name="well_paused_morning_focus">Terminez une session de %d min pour lancer la recharge du jour</string>
 
     <!-- Auto-Backup to Folder -->
-    <string name="settings_auto_backup_title">Sauvegarde automatique dans un dossier</string>
+    <string name="settings_auto_backup_title">Sauvegarde automatique</string>
     <string name="settings_auto_backup_desc">Choisissez un dossier (ex. synchronisé par Syncthing, Nextcloud ou Drive) pour sauvegarder automatiquement.</string>
     <string name="settings_auto_backup_pick_folder">Choisir un dossier</string>
     <string name="settings_auto_backup_change_folder">Changer de dossier</string>
@@ -760,4 +729,78 @@
     <string name="settings_auto_backup_last">Dernière sauvegarde auto : %s</string>
     <string name="settings_auto_backup_now">Sauvegarder maintenant</string>
     <string name="auto_backup_folder_saved">Dossier de sauvegarde enregistré</string>
+
+    <!-- Movement goal (Garmin) -->
+    <string name="well_paused_movement">Recharge en pause jusqu\'à l\'objectif de mouvement du jour</string>
+    <string name="well_slowed_movement">Recharge à mi-vitesse jusqu\'à l\'objectif du jour</string>
+    <string name="movement_title">Objectif de mouvement</string>
+    <string name="movement_desc">Votre réserve de temps se recharge à mi-vitesse chaque jour tant que vous n\'avez pas assez bougé : un nombre de pas, ou un entraînement. L\'un des deux suffit.</string>
+    <string name="movement_connect">Connecter Garmin</string>
+    <string name="movement_connect_desc">Les pas et les séances viennent de votre compte Garmin, lus avec une clé API personnelle que vous créez chez Garmin.</string>
+    <string name="movement_garmin_connected">Garmin est connecté</string>
+    <string name="movement_today">Aujourd\'hui : %1$,d pas, %2$d min de sport</string>
+    <string name="movement_check_now">Vérifier</string>
+    <string name="movement_checking">Vérification…</string>
+    <string name="movement_key_replace">Remplacer la clé</string>
+    <string name="movement_key_remove">Supprimer la clé</string>
+    <string name="movement_key_remove_title">Supprimer la clé Garmin ?</string>
+    <string name="movement_key_remove_message">L\'objectif de mouvement reste actif et ne peut pas être atteint sans clé. Pour ne plus l\'utiliser, désactivez-le ; cela prend 24 heures.</string>
+    <string name="movement_enable">Utiliser un objectif de mouvement</string>
+    <string name="movement_enable_desc">Le désactiver prend 24 heures</string>
+    <string name="movement_steps">Pas : %1$,d</string>
+    <string name="movement_workout">Ou une séance de %1$d min</string>
+    <string name="movement_workout_note">Les séances saisies à la main ne comptent pas. Garmin doit d\'abord recevoir les données de votre montre : synchronisez-la si un objectif atteint n\'apparaît pas.</string>
+    <string name="movement_strict">Aucune recharge avant l\'objectif</string>
+    <string name="movement_strict_desc">Au lieu de la mi-vitesse</string>
+    <string name="movement_rest_title">Jours de repos</string>
+    <string name="movement_rest_desc">L\'objectif ne s\'applique pas un jour de repos. Jusqu\'à %1$d par mois, choisis au plus tard la veille.</string>
+    <string name="movement_pending">Un objectif plus facile prend effet dans %1$s. D\'ici là : %2$,d pas ou %3$d min de sport.</string>
+    <string name="movement_keep">Garder l\'objectif actuel</string>
+    <string name="movement_cooling_note">Durcir l\'objectif s\'applique tout de suite. L\'alléger ou le désactiver prend 24 heures.</string>
+    <string name="movement_rest_today">Jour de repos : l\'objectif de mouvement ne s\'applique pas</string>
+    <string name="movement_met">Objectif de mouvement atteint aujourd\'hui</string>
+    <string name="movement_progress">%1$,d pas sur %2$,d, ou %3$d min de sport sur %4$d</string>
+    <string name="movement_not_connected">Garmin n\'est pas connecté : l\'objectif de mouvement ne peut pas être atteint. Ajoutez une clé dans les Paramètres.</string>
+    <string name="movement_failure_key">Garmin a refusé la clé. Elle a peut-être expiré : créez-en une nouvelle et remplacez-la dans les Paramètres.</string>
+    <string name="movement_failure_rate">Garmin limite les requêtes. Nouvel essai plus tard.</string>
+    <string name="movement_failure_offline">Impossible de joindre Garmin. Vérifiez votre connexion.</string>
+    <string name="movement_failure_other">Réponse inattendue de Garmin. Nouvel essai plus tard.</string>
+    <string name="movement_key_expiring_today">Votre clé Garmin expire d\'ici un jour. Créez-en une nouvelle et remplacez-la dans les Paramètres.</string>
+    <string name="movement_key_steps">1. Ouvrez la page des clés API de Garmin et connectez-vous.\n2. Créez une clé. Garmin ne l\'affiche qu\'une fois.\n3. Copiez-la ici.</string>
+    <string name="movement_key_open_garmin">Ouvrir la page des clés Garmin</string>
+    <string name="movement_key_label">Clé API personnelle</string>
+    <string name="movement_key_private">Stockée chiffrée sur ce téléphone. Jamais incluse dans les sauvegardes.</string>
+    <string name="movement_key_invalid">Cela ne ressemble pas à une clé Garmin</string>
+    <string name="movement_key_lifetime">Quelle durée de validité avez-vous choisie ?</string>
+    <string name="movement_key_one_year">1 an</string>
+    <string name="movement_key_save">Connecter</string>
+    <plurals name="movement_key_expiring">
+        <item quantity="one">Votre clé Garmin expire dans %d jour. Créez-en une nouvelle et remplacez-la dans les Paramètres.</item>
+        <item quantity="many">Votre clé Garmin expire dans %d jours. Créez-en une nouvelle et remplacez-la dans les Paramètres.</item>
+        <item quantity="other">Votre clé Garmin expire dans %d jours. Créez-en une nouvelle et remplacez-la dans les Paramètres.</item>
+    </plurals>
+    <plurals name="movement_key_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+
+    <!-- Settings overview -->
+    <string name="label_on">Activé</string>
+    <string name="label_off">Désactivé</string>
+    <plurals name="settings_protection_problems">
+        <item quantity="one">%d point à vérifier</item>
+        <item quantity="many">%d points à vérifier</item>
+        <item quantity="other">%d points à vérifier</item>
+    </plurals>
+    <string name="settings_focus_summary">Pauses, bouton d\'arrêt, Ne pas déranger</string>
+    <string name="settings_backup_summary">Enregistrer ou restaurer vos réglages</string>
+    <string name="settings_privacy_summary">Rapports de plantage</string>
+    <string name="movement_summary">%1$,d pas ou un entraînement de %2$d min</string>
+
+    <!-- Home gauge -->
+    <string name="well_ring_label">restantes sur %1$d min</string>
+    <string name="spellbook_no_talismans">Démarrez et arrêtez une session en touchant un tag</string>
+    <string name="spellbook_no_productive">Gagnez des points pour le temps bien utilisé</string>
+    <string name="overlay_pact_choose">Choisissez une durée</string>
 </resources>

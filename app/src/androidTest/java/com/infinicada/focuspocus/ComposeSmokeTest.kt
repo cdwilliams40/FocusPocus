@@ -44,7 +44,7 @@ class ComposeSmokeTest {
                     appName = "TubeStream",
                     spellName = "Deep Work",
                     alternativeName = "Kindle",
-                    progressionEnabled = true,
+                    substituteMana = ManaRules.SUBSTITUTE_WIN_MANA,
                     onOpenAlternative = { alternativeClicked = true },
                     onClose = { closeClicked = true }
                 )
@@ -88,7 +88,7 @@ class ComposeSmokeTest {
                     choicesMinutes = listOf(5, 15),
                     todayOpens = 4,
                     alternativeName = "Books",
-                    progressionEnabled = true,
+                    substituteMana = ManaRules.SUBSTITUTE_WIN_MANA,
                     wellMinutes = 20,
                     wellCapacityMinutes = 30,
                     onOpenAlternative = {},
@@ -149,7 +149,7 @@ class ComposeSmokeTest {
                     neededMinutes = 5,
                     nowMillis = now,
                     alternativeName = "ReadWise",
-                    progressionEnabled = true,
+                    substituteMana = ManaRules.SUBSTITUTE_WIN_MANA,
                     onOpenAlternative = { alternativeClicked = true },
                     pourCost = 75L,
                     onPour = { pourClicked = true },

@@ -1,54 +1,75 @@
 package com.infinicada.focuspocus.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.Blocker
 import com.infinicada.focuspocus.BlockerMode
 import com.infinicada.focuspocus.R
+import com.infinicada.focuspocus.model.AppInfo
+import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.AppIcon
 import com.infinicada.focuspocus.ui.components.AppPickerDialog
+import com.infinicada.focuspocus.ui.components.RadioRow
+import com.infinicada.focuspocus.ui.components.SwitchRow
+import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 
 @Composable
 fun BlockerListScreen(
@@ -61,36 +82,37 @@ fun BlockerListScreen(
 ) {
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0),
         modifier = modifier,
         floatingActionButton = {
-            FloatingActionButton(onClick = onCreateClick) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.spells_create_content_desc))
-            }
+            ExtendedFloatingActionButton(
+                onClick = onCreateClick,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.home_create_enchantment)) }
+            )
         }
     ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
+        LazyColumn(
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            // Room to scroll the last card clear of the button.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             item {
-                Text(stringResource(R.string.spells_title), style = MaterialTheme.typography.headlineMedium)
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.spells_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(16.dp))
             }
 
             if (blockerLists.isEmpty()) {
                 item {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    AppCard {
                         Text(
                             stringResource(R.string.spells_empty),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(16.dp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -98,23 +120,14 @@ fun BlockerListScreen(
 
             items(blockerLists) { blocker ->
                 val isActive = blocker.name in activeBlockerNames
-                ElevatedCard(
+                AppCard(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .then(
-                            if (isActive) Modifier else Modifier.clickable { onBlockerClick(blocker) }
-                        ),
-                    colors = if (isActive) {
-                        CardDefaults.elevatedCardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
-                    } else {
-                        CardDefaults.elevatedCardColors()
-                    }
+                        .clip(MaterialTheme.shapes.large)
+                        .clickable(enabled = !isActive) { onBlockerClick(blocker) },
+                    color = if (isActive) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Row(
-                        modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -137,11 +150,13 @@ fun BlockerListScreen(
                                 buildString {
                                     append(modeLabel)
                                     if (appCount > 0) {
-                                        append(" - ")
+                                        append(" · ")
                                         append(pluralStringResource(R.plurals.spellbook_app_count, appCount, appCount))
                                     }
                                 },
-                                style = MaterialTheme.typography.bodySmall
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (isActive) {
                                 Text(
@@ -151,7 +166,13 @@ fun BlockerListScreen(
                                 )
                             }
                         }
-                        Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                        if (!isActive) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -186,10 +207,7 @@ fun CreateBlockerScreen(
     }
 
     Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(R.string.spells_create_title), style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TextField(
+        OutlinedTextField(
             value = name,
             onValueChange = { if (it.length <= 100) name = it },
             label = { Text(stringResource(R.string.spells_enchantment_name_label)) },
@@ -202,18 +220,16 @@ fun CreateBlockerScreen(
             },
             modifier = Modifier.fillMaxWidth()
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(
-                selected = selectedMode == BlockerMode.BLACKLIST,
-                onClick = { selectedModeName = BlockerMode.BLACKLIST.name }
-            )
-            Text(stringResource(R.string.label_banish_blacklist))
-            RadioButton(
-                selected = selectedMode == BlockerMode.WHITELIST,
-                onClick = { selectedModeName = BlockerMode.WHITELIST.name }
-            )
-            Text(stringResource(R.string.label_shield_whitelist))
-        }
+        RadioRow(
+            title = stringResource(R.string.label_banish_blacklist),
+            selected = selectedMode == BlockerMode.BLACKLIST,
+            onClick = { selectedModeName = BlockerMode.BLACKLIST.name }
+        )
+        RadioRow(
+            title = stringResource(R.string.label_shield_whitelist),
+            selected = selectedMode == BlockerMode.WHITELIST,
+            onClick = { selectedModeName = BlockerMode.WHITELIST.name }
+        )
 
         if (selectedMode == BlockerMode.BLACKLIST) {
             AutoAddNewAppsRow(
@@ -222,7 +238,8 @@ fun CreateBlockerScreen(
             )
         }
 
-        Button(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.spells_select_target_apps))
         }
 
@@ -309,19 +326,18 @@ fun EditBlockerScreen(
     }
 
     Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(R.string.spells_edit_title, blocker.name), style = MaterialTheme.typography.headlineSmall)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(
-                selected = selectedMode == BlockerMode.BLACKLIST,
-                onClick = { selectedModeName = BlockerMode.BLACKLIST.name }
-            )
-            Text(stringResource(R.string.label_banish_blacklist))
-            RadioButton(
-                selected = selectedMode == BlockerMode.WHITELIST,
-                onClick = { selectedModeName = BlockerMode.WHITELIST.name }
-            )
-            Text(stringResource(R.string.label_shield_whitelist))
-        }
+        Text(blocker.name, style = MaterialTheme.typography.titleLarge)
+        Spacer(modifier = Modifier.height(8.dp))
+        RadioRow(
+            title = stringResource(R.string.label_banish_blacklist),
+            selected = selectedMode == BlockerMode.BLACKLIST,
+            onClick = { selectedModeName = BlockerMode.BLACKLIST.name }
+        )
+        RadioRow(
+            title = stringResource(R.string.label_shield_whitelist),
+            selected = selectedMode == BlockerMode.WHITELIST,
+            onClick = { selectedModeName = BlockerMode.WHITELIST.name }
+        )
 
         if (selectedMode == BlockerMode.BLACKLIST) {
             AutoAddNewAppsRow(
@@ -330,7 +346,8 @@ fun EditBlockerScreen(
             )
         }
 
-        Button(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.spells_select_target_apps))
         }
 
@@ -364,12 +381,9 @@ fun EditBlockerScreen(
             ) {
                 Text(stringResource(R.string.action_save))
             }
-            Button(
+            TextButton(
                 onClick = { showDeleteConfirm = true },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) {
                 Text(stringResource(R.string.action_delete))
             }
@@ -377,32 +391,15 @@ fun EditBlockerScreen(
     }
 }
 
-/** Toggle for automatically banishing newly installed apps (blacklist mode only). */
+/** Toggle for automatically blocking newly installed apps (block mode only). */
 @Composable
-private fun AutoAddNewAppsRow(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.spells_auto_add_new_apps))
-            Text(
-                stringResource(R.string.spells_auto_add_new_apps_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
+private fun AutoAddNewAppsRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    SwitchRow(
+        title = stringResource(R.string.spells_auto_add_new_apps),
+        description = stringResource(R.string.spells_auto_add_new_apps_desc),
+        checked = checked,
+        onCheckedChange = onCheckedChange
+    )
 }
 
 /**
@@ -441,8 +438,12 @@ fun AppListColumn(
                 } else {
                     Text(appPackageName, modifier = Modifier.weight(1f))
                 }
-                Button(onClick = { onRemoveApp(appPackageName) }) {
-                    Text(stringResource(R.string.action_remove))
+                IconButton(onClick = { onRemoveApp(appPackageName) }) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = stringResource(R.string.action_remove),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

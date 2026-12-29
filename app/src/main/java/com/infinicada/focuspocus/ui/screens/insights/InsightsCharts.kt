@@ -43,19 +43,18 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * The three categorical colours charts use, in fixed order (slots 1–3 of the
- * data-viz reference palette: blue, orange, aqua), stepped for the light or
- * dark surface. Those three stay distinguishable for every colour-vision
- * type in both modes. In light mode the aqua sits under 3:1 on the card, so
- * every chart that uses it also carries a legend with values.
+ * The three categorical colours charts use, in fixed order: rose, blue, gold,
+ * stepped for the light or dark card. Checked for colour-vision separation
+ * between neighbours and 3:1 contrast in both modes. Rose and gold are close,
+ * so blue stays between them.
  */
 @Composable
 fun seriesColors(): List<Color> {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     return if (dark) {
-        listOf(Color(0xFF3987E5), Color(0xFFD95926), Color(0xFF199E70))
+        listOf(Color(0xFFC8705F), Color(0xFF3E9BC6), Color(0xFFA98A2E))
     } else {
-        listOf(Color(0xFF2A78D6), Color(0xFFEB6834), Color(0xFF1BAF7A))
+        listOf(Color(0xFFB8594C), Color(0xFF2B7FAE), Color(0xFF96761A))
     }
 }
 

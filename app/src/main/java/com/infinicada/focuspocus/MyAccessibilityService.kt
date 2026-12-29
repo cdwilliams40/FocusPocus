@@ -18,6 +18,8 @@ import com.infinicada.focuspocus.limit.BlockDebounce
 import com.infinicada.focuspocus.limit.OpenReflexTracker
 import com.infinicada.focuspocus.limit.PactManager
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.movement.MovementSync
+import com.infinicada.focuspocus.movement.SyncReason
 import com.infinicada.focuspocus.model.Schedule
 import kotlinx.serialization.encodeToString
 import java.util.Calendar
@@ -216,11 +218,10 @@ class MyAccessibilityService : AccessibilityService() {
         try {
             SessionManager.advance(this, sharedPreferences, loadSchedulesCached())
             dropLapsedPacts()
-            // A pact that has just run out must also close the app the user is
-            // still inside: no window event fires while they stay in it, and
-            // leaving this to the minute tick let every pact run up to a minute
-            // over.
-            currentForegroundPackage?.let { checkWellAndBlock(it) }
+            // A pact that has just run out, or a break that has just ended, must
+            // also close the app the user is still inside. Leaving this to the
+            // minute tick let every pact run up to a minute over.
+            rejudgeForegroundApp()
             DeviceOwnerManager.syncSuspensions(this)
         } catch (e: Exception) {
             Log.e("MyAccessibilityService", "Error in transition check", e)
@@ -288,13 +289,16 @@ class MyAccessibilityService : AccessibilityService() {
             }
         }
 
-        // Re-judge the app in front: no window event fires while the user
-        // stays inside it.
-        currentForegroundPackage?.let { checkWellAndBlock(it) }
+        // After the schedule check above, so a ritual starting this minute
+        // closes the app the user is already in.
+        rejudgeForegroundApp()
 
         // Device owner: catch-all reconciliation for anything the event-driven sync
         // points missed (apps installed mid-session, a missed transition).
         DeviceOwnerManager.syncSuspensions(this)
+
+        // Movement goal: see whether today meets it yet (off this thread).
+        MovementSync.request(this, SyncReason.BACKGROUND)
 
         // Re-assert the session-countdown notification (or clear a stale one):
         // heals swipe-dismissals on Android 14+ and posts lost to rate limits.
@@ -655,6 +659,19 @@ class MyAccessibilityService : AccessibilityService() {
     }
 
     /**
+     * Judges the app the user is already in, for the timed checks: no window
+     * event fires while they stay inside it, so a session starting, a break
+     * ending or a pact running out would otherwise leave it open.
+     */
+    private fun rejudgeForegroundApp() {
+        val packageName = currentForegroundPackage ?: return
+        val now = System.currentTimeMillis()
+        // Just blocked: scheduleDebounceRecheck judges it once that has settled.
+        if (BlockDebounce.isRecent(lastAppBlockTimes[packageName], now)) return
+        blockIfDue(packageName, now)
+    }
+
+    /**
      * Judges an app that is in front and blocks it if anything says so: the
      * talisman lock, a focus session's enchantments, then the Mana Well.
      */
@@ -716,6 +733,7 @@ class MyAccessibilityService : AccessibilityService() {
         recordBlockEvent(packageName, BlockEvent.PACT_GATE_BLOCKER_NAME)
         closeApp()
         showPactOverlay(appName, packageName, wellApp.substitutePackage)
+        MovementSync.request(this, SyncReason.OPENED)
     }
 
     private fun getActiveBlockerNames(): List<String> =
