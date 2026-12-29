@@ -2,114 +2,74 @@ package com.infinicada.focuspocus.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ─────────────────────────────────────────────────────────────
-//  Arcane Dusk palette
-//  Dark theme: layered violet night surfaces lit by soft
-//  lavender magic and candlelight gold.
-//  Light theme: lavender-tinted daylight with deep violet ink.
-// ─────────────────────────────────────────────────────────────
+// Neutral surfaces with one green accent. Primary marks what can be tapped and
+// how much time is left; tertiary (amber) marks points and things that are
+// waiting; error marks what needs attention. Nothing else is coloured.
 
-// ── Dark theme ──
+// Light theme
+val LightPrimary = Color(0xFF0B6B58)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFCDEFE5)
+val LightOnPrimaryContainer = Color(0xFF00382D)
+val LightSecondary = Color(0xFF4C6159)
+val LightOnSecondary = Color(0xFFFFFFFF)
+val LightSecondaryContainer = Color(0xFFDCEBE5)
+val LightOnSecondaryContainer = Color(0xFF14332A)
+val LightTertiary = Color(0xFF8A5A00)
+val LightOnTertiary = Color(0xFFFFFFFF)
+val LightTertiaryContainer = Color(0xFFFFE7BF)
+val LightOnTertiaryContainer = Color(0xFF3D2700)
+val LightError = Color(0xFFB3261E)
+val LightOnError = Color(0xFFFFFFFF)
+val LightErrorContainer = Color(0xFFFBE3E1)
+val LightOnErrorContainer = Color(0xFF5C100B)
+val LightBackground = Color(0xFFF4F6F5)
+val LightOnBackground = Color(0xFF171D1B)
+val LightSurface = Color(0xFFF4F6F5)
+val LightOnSurface = Color(0xFF171D1B)
+val LightSurfaceVariant = Color(0xFFE3E8E6)
+val LightOnSurfaceVariant = Color(0xFF535E5A)
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceContainerLow = Color(0xFFFFFFFF)
+val LightSurfaceContainer = Color(0xFFFFFFFF)
+val LightSurfaceContainerHigh = Color(0xFFFFFFFF)
+val LightSurfaceContainerHighest = Color(0xFFE3E8E6)
+val LightOutline = Color(0xFF74807B)
+val LightOutlineVariant = Color(0xFFD5DCD9)
+val LightInverseSurface = Color(0xFF2B3230)
+val LightInverseOnSurface = Color(0xFFEDF1EF)
+val LightInversePrimary = Color(0xFF74D8C0)
 
-// Primary — soft lavender glow
-val DarkPrimary = Color(0xFFCDBCF5)
-val DarkOnPrimary = Color(0xFF322062)
-val DarkPrimaryContainer = Color(0xFF49397A)
-val DarkOnPrimaryContainer = Color(0xFFE8DEFF)
-
-// Secondary — muted twilight lavender
-val DarkSecondary = Color(0xFFC9C3DC)
-val DarkOnSecondary = Color(0xFF312E41)
-val DarkSecondaryContainer = Color(0xFF484459)
-val DarkOnSecondaryContainer = Color(0xFFE6DFF9)
-
-// Tertiary — candlelight gold
-val DarkTertiary = Color(0xFFE9C16C)
-val DarkOnTertiary = Color(0xFF3F2E04)
-val DarkTertiaryContainer = Color(0xFF5A431A)
-val DarkOnTertiaryContainer = Color(0xFFFFDEA6)
-
-// Error
+// Dark theme
+val DarkPrimary = Color(0xFF74D8C0)
+val DarkOnPrimary = Color(0xFF00382D)
+val DarkPrimaryContainer = Color(0xFF0F4F42)
+val DarkOnPrimaryContainer = Color(0xFFBFF2E4)
+val DarkSecondary = Color(0xFFB3C9C1)
+val DarkOnSecondary = Color(0xFF1F352D)
+val DarkSecondaryContainer = Color(0xFF263A34)
+val DarkOnSecondaryContainer = Color(0xFFCFE8DF)
+val DarkTertiary = Color(0xFFF0BE68)
+val DarkOnTertiary = Color(0xFF422C00)
+val DarkTertiaryContainer = Color(0xFF4A3710)
+val DarkOnTertiaryContainer = Color(0xFFFFE1AC)
 val DarkError = Color(0xFFFFB4AB)
 val DarkOnError = Color(0xFF690005)
-val DarkErrorContainer = Color(0xFF93000A)
+val DarkErrorContainer = Color(0xFF4F1F1B)
 val DarkOnErrorContainer = Color(0xFFFFDAD6)
-
-// Surfaces — deep violet night, layered by elevation
-val DarkBackground = Color(0xFF14111F)
-val DarkOnBackground = Color(0xFFE7E1F0)
-val DarkSurface = Color(0xFF14111F)
-val DarkOnSurface = Color(0xFFE7E1F0)
-val DarkSurfaceVariant = Color(0xFF484459)
-val DarkOnSurfaceVariant = Color(0xFFCBC4DB)
-val DarkSurfaceContainerLowest = Color(0xFF0E0B18)
-val DarkSurfaceContainerLow = Color(0xFF1C1828)
-val DarkSurfaceContainer = Color(0xFF201C2D)
-val DarkSurfaceContainerHigh = Color(0xFF2B2638)
-val DarkSurfaceContainerHighest = Color(0xFF363043)
-
-val DarkOutline = Color(0xFF948EA5)
-val DarkOutlineVariant = Color(0xFF49445A)
-val DarkInverseSurface = Color(0xFFE7E1F0)
-val DarkInverseOnSurface = Color(0xFF322F3B)
-val DarkInversePrimary = Color(0xFF6650A4)
-
-// ── Light theme ──
-
-// Primary — deep violet ink
-val LightPrimary = Color(0xFF5B3FA6)
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFE8DEFF)
-val LightOnPrimaryContainer = Color(0xFF21105E)
-
-// Secondary — dusty violet-gray
-val LightSecondary = Color(0xFF615B71)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFE7DFF8)
-val LightOnSecondaryContainer = Color(0xFF1D192B)
-
-// Tertiary — burnished gold
-val LightTertiary = Color(0xFF785A0B)
-val LightOnTertiary = Color(0xFFFFFFFF)
-val LightTertiaryContainer = Color(0xFFFFDEA6)
-val LightOnTertiaryContainer = Color(0xFF261A00)
-
-// Error
-val LightError = Color(0xFFBA1A1A)
-val LightOnError = Color(0xFFFFFFFF)
-val LightErrorContainer = Color(0xFFFFDAD6)
-val LightOnErrorContainer = Color(0xFF410002)
-
-// Surfaces — lavender-tinted daylight
-val LightBackground = Color(0xFFFDF8FF)
-val LightOnBackground = Color(0xFF1C1A24)
-val LightSurface = Color(0xFFFDF8FF)
-val LightOnSurface = Color(0xFF1C1A24)
-val LightSurfaceVariant = Color(0xFFE7E0F0)
-val LightOnSurfaceVariant = Color(0xFF494455)
-val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
-val LightSurfaceContainerLow = Color(0xFFF7F2FC)
-val LightSurfaceContainer = Color(0xFFF1ECF7)
-val LightSurfaceContainerHigh = Color(0xFFECE6F1)
-val LightSurfaceContainerHighest = Color(0xFFE6E0EC)
-
-// Blocker overlay scrim — deep violet night behind the block card
-val OverlayScrim = Color(0xFF14102A)
-
-// ── Arcane sky gradients ──
-// Layered night-sky backdrop drawn behind every screen: a violet glow near
-// the top that settles into near-black indigo at the bottom of the screen.
-val NightSkyTop = Color(0xFF241B44)
-val NightSkyMid = Color(0xFF171130)
-val NightSkyBottom = Color(0xFF0C0917)
-
-// Light theme counterpart — a soft lavender dawn.
-val DaySkyTop = Color(0xFFEFE7FF)
-val DaySkyMid = Color(0xFFF8F3FF)
-val DaySkyBottom = Color(0xFFFDF8FF)
-
-val LightOutline = Color(0xFF7A7489)
-val LightOutlineVariant = Color(0xFFCBC4DA)
-val LightInverseSurface = Color(0xFF322F3B)
-val LightInverseOnSurface = Color(0xFFF4EFF9)
-val LightInversePrimary = Color(0xFFCDBCF5)
+val DarkBackground = Color(0xFF101413)
+val DarkOnBackground = Color(0xFFE4E9E7)
+val DarkSurface = Color(0xFF101413)
+val DarkOnSurface = Color(0xFFE4E9E7)
+val DarkSurfaceVariant = Color(0xFF39423F)
+val DarkOnSurfaceVariant = Color(0xFFA9B4B0)
+val DarkSurfaceContainerLowest = Color(0xFF0B0F0E)
+val DarkSurfaceContainerLow = Color(0xFF1A201E)
+val DarkSurfaceContainer = Color(0xFF171C1B)
+val DarkSurfaceContainerHigh = Color(0xFF222927)
+val DarkSurfaceContainerHighest = Color(0xFF323A37)
+val DarkOutline = Color(0xFF84908B)
+val DarkOutlineVariant = Color(0xFF303836)
+val DarkInverseSurface = Color(0xFFE4E9E7)
+val DarkInverseOnSurface = Color(0xFF2B3230)
+val DarkInversePrimary = Color(0xFF0B6B58)

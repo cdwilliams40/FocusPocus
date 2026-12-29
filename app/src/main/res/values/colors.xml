@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- LightBackground from ui/theme/Color.kt -->
-    <color name="window_background">#FFFDF8FF</color>
+    <!-- DarkBackground from ui/theme/Color.kt -->
+    <color name="window_background">#FF101413</color>
 </resources>

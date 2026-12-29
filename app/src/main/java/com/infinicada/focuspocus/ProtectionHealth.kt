@@ -41,6 +41,12 @@ object ProtectionHealth {
         val allHealthy: Boolean
             get() = accessibilityEnabled && usageAccessGranted &&
                 notificationsEnabled && batteryUnrestricted && exactAlarmsAllowed
+
+        val problemCount: Int
+            get() = listOf(
+                accessibilityEnabled, usageAccessGranted, notificationsEnabled,
+                batteryUnrestricted, exactAlarmsAllowed
+            ).count { !it }
     }
 
     fun check(context: Context): Status = Status(

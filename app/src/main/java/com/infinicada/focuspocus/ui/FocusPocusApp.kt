@@ -3,13 +3,25 @@ package com.infinicada.focuspocus.ui
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -26,13 +38,23 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -42,7 +64,9 @@ import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.navigation.AppDestinations
 import com.infinicada.focuspocus.navigation.SpellbookRoute
 import com.infinicada.focuspocus.navigation.WellRoute
-import com.infinicada.focuspocus.ui.components.ArcaneBackground
+import com.infinicada.focuspocus.ui.components.AppBackground
+import com.infinicada.focuspocus.ui.components.ManaChip
+import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.routes.FocusTabRoute
 import com.infinicada.focuspocus.ui.routes.InsightsTabRoute
 import com.infinicada.focuspocus.ui.routes.ManaRoute
@@ -254,22 +278,36 @@ fun FocusPocusApp(
         return
     }
 
-    if (spellbookRoute !is SpellbookRoute.Overview && currentDestination == AppDestinations.SPELLBOOK) {
-        BackHandler { spellbookVM.handleBack() }
+    // The page open inside a tab, if any: its title and way back sit in the
+    // one top bar.
+    val subPage: Int? = when (currentDestination) {
+        AppDestinations.SPELLBOOK -> spellbookRoute.titleRes()
+        AppDestinations.HOME -> if (wellRoute is WellRoute.Overview) null else R.string.well_apps_title
+        else -> null
     }
-    if (wellRoute !is WellRoute.Overview && currentDestination == AppDestinations.HOME) {
-        BackHandler { spellbookVM.handleWellBack() }
+    val goBack: () -> Unit = {
+        if (currentDestination == AppDestinations.HOME) spellbookVM.handleWellBack()
+        else spellbookVM.handleBack()
     }
+    BackHandler(enabled = subPage != null, onBack = goBack)
+    val progressionEnabled by settingsVM.progressionEnabled.collectAsStateWithLifecycle()
+    val manaBalance by progressionVM.balance.collectAsStateWithLifecycle()
 
     Box(modifier = modifier.fillMaxSize()) {
-        ArcaneBackground()
+        AppBackground()
         NavigationSuiteScaffold(
             containerColor = Color.Transparent,
             navigationSuiteItems = {
                 AppDestinations.entries.forEach {
                     item(
                         icon = { Icon(it.icon, contentDescription = stringResource(it.labelRes)) },
-                        label = { Text(stringResource(it.labelRes)) },
+                        label = {
+                            Text(
+                                stringResource(it.labelRes),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         selected = it == currentDestination,
                         onClick = {
                             currentDestination = it
@@ -289,11 +327,31 @@ fun FocusPocusApp(
                 containerColor = Color.Transparent,
                 topBar = {
                     TopAppBar(
-                        title = { Text(stringResource(currentDestination.labelRes)) },
+                        title = {
+                            Text(
+                                stringResource(subPage ?: currentDestination.labelRes),
+                                style = MaterialTheme.typography.headlineSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        navigationIcon = {
+                            if (subPage != null) {
+                                IconButton(onClick = goBack) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = stringResource(R.string.nav_back)
+                                    )
+                                }
+                            }
+                        },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = Color.Transparent
                         ),
                         actions = {
+                            if (progressionEnabled && subPage == null) {
+                                ManaChip(balance = manaBalance, onClick = { showMana = true })
+                            }
                             IconButton(onClick = { showSettings = true }) {
                                 Icon(
                                     Icons.Filled.Settings,
@@ -311,7 +369,6 @@ fun FocusPocusApp(
                         spellbookVM = spellbookVM,
                         settingsVM = settingsVM,
                         progressionVM = progressionVM,
-                        onOpenMana = { showMana = true },
                         onOpenFocus = { currentDestination = AppDestinations.FOCUS },
                         modifier = contentModifier
                     )
@@ -359,4 +416,16 @@ fun FocusPocusApp(
             onDismiss = { sessionVM.dismissSessionSummary() }
         )
     }
+}
+
+private fun SpellbookRoute.titleRes(): Int? = when (this) {
+    is SpellbookRoute.Overview -> null
+    is SpellbookRoute.EnchantmentsList -> R.string.spellbook_enchantments
+    is SpellbookRoute.CreateEnchantment -> R.string.spells_create_title
+    is SpellbookRoute.EditEnchantment -> R.string.spells_edit_title
+    is SpellbookRoute.RitualsList -> R.string.spellbook_rituals
+    is SpellbookRoute.CreateRitual -> R.string.rituals_concoct
+    is SpellbookRoute.EditRitual -> R.string.rituals_refine
+    is SpellbookRoute.Talismans -> R.string.spellbook_talismans
+    is SpellbookRoute.ProductiveApps -> R.string.productive_title
 }

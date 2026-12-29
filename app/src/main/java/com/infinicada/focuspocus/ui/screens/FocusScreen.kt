@@ -1,86 +1,75 @@
 package com.infinicada.focuspocus.ui.screens
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 import com.infinicada.focuspocus.Blocker
-import com.infinicada.focuspocus.BlockerMode
-import com.infinicada.focuspocus.Talisman
 import com.infinicada.focuspocus.R
+import com.infinicada.focuspocus.Talisman
 import com.infinicada.focuspocus.model.Perk
 import com.infinicada.focuspocus.model.Schedule
-import com.infinicada.focuspocus.ui.components.GlassCard
+import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.RingGauge
+import com.infinicada.focuspocus.ui.components.SwitchRow
 import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 
 @Composable
 fun FocusScreen(
@@ -127,60 +116,57 @@ fun FocusScreen(
     // A session a talisman started, and that only it may end.
     val lockingTalismanName = activeTalisman?.takeIf { it.locksSession }?.name
 
-    Box(modifier = modifier.fillMaxSize()) {
+    if (focusMode) {
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (focusMode) {
-                // ── ACTIVE / BREAK STATE ──
-                ActiveSessionContent(
-                    isOnBreak = isOnBreak,
-                    activeBlockers = activeBlockers,
-                    activeSchedule = activeSchedule,
-                    focusDurationMinutes = focusDurationMinutes,
-                    focusTimeRemaining = focusTimeRemaining,
-                    breakTimeRemaining = breakTimeRemaining,
-                    breakTotalSeconds = breakTotalSeconds,
-                    sessionElapsedSeconds = sessionElapsedSeconds,
-                    breaksUsedThisSession = breaksUsedThisSession,
-                    maxBreaksPerSession = maxBreaksPerSession,
-                    breaksAllowed = breaksAllowed,
-                    hideStopButton = hideStopButton,
-                    nfcLockMode = nfcLockMode,
-                    emergencyBreakAvailable = emergencyBreakAvailable,
-                    emergencyBreakDaysRemaining = emergencyBreakDaysRemaining,
-                    activeTagId = activeTalismanId,
-                    activeTagName = activeTagName,
-                    boundTalismanName = boundTalismanName,
-                    lockingTalismanName = lockingTalismanName,
-                    progressionEnabled = progressionEnabled,
-                    canAffordExtraBreak = canAffordExtraBreak,
-                    onStartClicked = onStartClicked,
-                    onTakeBreak = onTakeBreak,
-                    onEndBreak = onEndBreak,
-                    onEmergencyStop = onEmergencyStop,
-                    onBuyExtraBreak = onBuyExtraBreak
-                )
-            } else {
-                // ── IDLE STATE ──
-                IdleContent(
-                    activeBlockers = activeBlockers,
-                    activeSchedule = activeSchedule,
-                    blockerLists = blockerLists,
-                    focusDurationMinutes = focusDurationMinutes,
-                    sessionBreaksEnabled = sessionBreaksEnabled,
-                    onBlockerToggled = onBlockerToggled,
-                    onDurationSelected = onDurationSelected,
-                    onSessionBreaksToggled = onSessionBreaksToggled,
-                    onStartClicked = onStartClicked,
-                    onCreateEnchantment = onCreateEnchantment
-                )
-            }
+            ActiveSessionContent(
+                isOnBreak = isOnBreak,
+                activeBlockers = activeBlockers,
+                activeSchedule = activeSchedule,
+                focusDurationMinutes = focusDurationMinutes,
+                focusTimeRemaining = focusTimeRemaining,
+                breakTimeRemaining = breakTimeRemaining,
+                breakTotalSeconds = breakTotalSeconds,
+                sessionElapsedSeconds = sessionElapsedSeconds,
+                breaksUsedThisSession = breaksUsedThisSession,
+                maxBreaksPerSession = maxBreaksPerSession,
+                breaksAllowed = breaksAllowed,
+                hideStopButton = hideStopButton,
+                nfcLockMode = nfcLockMode,
+                emergencyBreakAvailable = emergencyBreakAvailable,
+                emergencyBreakDaysRemaining = emergencyBreakDaysRemaining,
+                activeTagId = activeTalismanId,
+                activeTagName = activeTagName,
+                boundTalismanName = boundTalismanName,
+                lockingTalismanName = lockingTalismanName,
+                progressionEnabled = progressionEnabled,
+                canAffordExtraBreak = canAffordExtraBreak,
+                onStartClicked = onStartClicked,
+                onTakeBreak = onTakeBreak,
+                onEndBreak = onEndBreak,
+                onEmergencyStop = onEmergencyStop,
+                onBuyExtraBreak = onBuyExtraBreak
+            )
         }
+    } else {
+        IdleContent(
+            activeBlockers = activeBlockers,
+            activeSchedule = activeSchedule,
+            blockerLists = blockerLists,
+            focusDurationMinutes = focusDurationMinutes,
+            sessionBreaksEnabled = sessionBreaksEnabled,
+            onBlockerToggled = onBlockerToggled,
+            onDurationSelected = onDurationSelected,
+            onSessionBreaksToggled = onSessionBreaksToggled,
+            onStartClicked = onStartClicked,
+            onCreateEnchantment = onCreateEnchantment,
+            modifier = modifier
+        )
     }
 }
 
@@ -199,93 +185,73 @@ private fun IdleContent(
     onDurationSelected: (Int) -> Unit,
     onSessionBreaksToggled: (Boolean) -> Unit,
     onStartClicked: () -> Unit,
-    onCreateEnchantment: () -> Unit
+    onCreateEnchantment: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Text(
-        text = stringResource(R.string.home_status_ready),
-        style = MaterialTheme.typography.headlineLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.fillMaxWidth()
-    )
-
-    Spacer(modifier = Modifier.height(32.dp))
-
-    // Hero Cast Button
-    val canCast = activeBlockers.isNotEmpty()
-    CastSpellButton(
-        enabled = canCast,
-        onClick = onStartClicked
-    )
-    if (!canCast) {
-        Spacer(modifier = Modifier.height(8.dp))
-        if (blockerLists.isEmpty()) {
-            // Pact-first onboarding no longer creates an enchantment, so the
-            // old "choose one below" hint would point at an empty dropdown.
-            OutlinedButton(onClick = onCreateEnchantment) {
-                Text(stringResource(R.string.home_create_enchantment))
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (activeSchedule == null) {
+                AppCard {
+                    Text(
+                        stringResource(R.string.duration_label),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    DurationPicker(focusDurationMinutes, onDurationSelected)
+                }
+                AppCard {
+                    Text(
+                        stringResource(R.string.home_select_enchantment),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    BlockListPicker(blockerLists, activeBlockers, onBlockerToggled, onCreateEnchantment)
+                }
+                AppCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                    SwitchRow(
+                        title = stringResource(R.string.home_allow_breaks),
+                        checked = sessionBreaksEnabled,
+                        onCheckedChange = onSessionBreaksToggled
+                    )
+                }
             }
-        } else {
-            Text(
-                text = stringResource(R.string.home_cast_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
         }
-    }
 
-    Spacer(modifier = Modifier.height(24.dp))
-
-    // Configuration card
-    if (activeSchedule == null) {
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.home_session_setup),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SpellSelectorMultiDropdown(
-                blockerLists = blockerLists,
-                selectedBlockers = activeBlockers,
-                enabled = true,
-                onBlockerToggled = onBlockerToggled,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            DurationSelectorDropdown(
-                selectedDuration = focusDurationMinutes,
-                enabled = true,
-                onDurationSelected = onDurationSelected,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+        // Pinned below the choices, so starting is always one tap away.
+        val canStart = activeBlockers.isNotEmpty()
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (!canStart) {
                 Text(
-                    text = stringResource(R.string.home_allow_breaks),
-                    style = MaterialTheme.typography.bodyMedium
+                    text = stringResource(R.string.home_cast_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
-                Switch(
-                    checked = sessionBreaksEnabled,
-                    onCheckedChange = onSessionBreaksToggled
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            Button(
+                onClick = onStartClicked,
+                enabled = canStart,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.home_button_cast),
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
     }
-
-    Spacer(modifier = Modifier.height(16.dp))
 }
 
 // ────────────────────────────────────────────────────────────
@@ -336,7 +302,7 @@ private fun ActiveSessionContent(
             isOnBreak -> stringResource(R.string.home_status_on_break)
             else -> stringResource(R.string.home_status_active)
         },
-        style = MaterialTheme.typography.headlineLarge,
+        style = MaterialTheme.typography.headlineSmall,
         textAlign = TextAlign.Center,
         color = statusColor
     )
@@ -345,7 +311,7 @@ private fun ActiveSessionContent(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = activeBlockers.joinToString(", ") { it.name },
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
@@ -366,39 +332,39 @@ private fun ActiveSessionContent(
         Spacer(modifier = Modifier.height(8.dp))
     }
 
-    // Large circular timer
-    if (isOnBreak) {
-        CircularTimer(
-            timeRemaining = breakTimeRemaining,
-            totalTime = breakTotalSeconds,
+    Spacer(modifier = Modifier.height(16.dp))
+    when {
+        isOnBreak -> TimerRing(
+            seconds = breakTimeRemaining,
+            fraction = fractionOf(breakTimeRemaining, breakTotalSeconds),
             color = MaterialTheme.colorScheme.tertiary,
-            trackColor = MaterialTheme.colorScheme.tertiaryContainer,
             label = stringResource(R.string.home_break_remaining)
         )
-    } else if (focusTimeRemaining > 0) {
-        CircularTimer(
-            timeRemaining = focusTimeRemaining,
-            totalTime = focusDurationMinutes * 60,
+        focusTimeRemaining > 0 -> TimerRing(
+            seconds = focusTimeRemaining,
+            fraction = fractionOf(focusTimeRemaining, focusDurationMinutes * 60),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.primaryContainer,
             label = stringResource(R.string.home_remaining)
         )
-    } else {
-        // Unlimited session — pulsing ring with a live elapsed clock
-        UnlimitedSessionIndicator(elapsedSeconds = sessionElapsedSeconds)
+        // Open-ended: nothing to count down to, so count up on a full ring.
+        else -> TimerRing(
+            seconds = sessionElapsedSeconds.toInt(),
+            fraction = 1f,
+            color = MaterialTheme.colorScheme.primary,
+            label = stringResource(R.string.home_elapsed)
+        )
     }
-
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(24.dp))
 
     // Active Schedule info card
     if (activeSchedule != null && activeBlockers.isNotEmpty()) {
-        GlassCard(
+        AppCard(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-                Spacer(modifier = Modifier.size(8.dp))
+                Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.size(12.dp))
                 Text(
                     text = stringResource(R.string.home_ritual_name, activeSchedule.name),
                     style = MaterialTheme.typography.titleMedium
@@ -430,13 +396,16 @@ private fun ActiveSessionContent(
     if (isOnBreak) {
         Button(
             onClick = onEndBreak,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
             Text(stringResource(R.string.home_end_break_early))
         }
         Spacer(modifier = Modifier.height(16.dp))
     } else if (breaksAllowed && breaksUsedThisSession < maxBreaksPerSession) {
-        FilledTonalButton(onClick = onTakeBreak) {
+        FilledTonalButton(
+            onClick = onTakeBreak,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        ) {
             val breaksRemaining = maxBreaksPerSession - breaksUsedThisSession
             Text(stringResource(R.string.home_take_break_with_count, breaksRemaining))
         }
@@ -508,35 +477,17 @@ private fun ActiveSessionContent(
         (hideStopButton && focusDurationMinutes > 0 && !boundToTalisman)
 
     if (!shouldHideButton && !isOnBreak) {
-        Button(
+        OutlinedButton(
             onClick = onStartClicked,
-            modifier = Modifier.size(120.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            ),
-            enabled = isButtonEnabled
+            enabled = isButtonEnabled,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.AutoFixHigh,
-                    contentDescription = stringResource(R.string.home_dispel_content_desc),
-                    modifier = Modifier.size(32.dp)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = if (boundToTalisman)
-                        stringResource(R.string.home_button_bound)
-                    else stringResource(R.string.home_button_dispel),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
+            Text(
+                text = if (boundToTalisman) stringResource(R.string.home_button_bound)
+                else stringResource(R.string.home_button_dispel),
+                style = MaterialTheme.typography.titleMedium
+            )
         }
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -583,443 +534,97 @@ private fun ActiveSessionContent(
 }
 
 // ────────────────────────────────────────────────────────────
-//  CAST SPELL BUTTON
+//  PIECES
 // ────────────────────────────────────────────────────────────
+
+private fun fractionOf(remaining: Int, total: Int): Float? =
+    if (total > 0) remaining.toFloat() / total else null
 
 @Composable
-private fun CastSpellButton(
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    val scheme = MaterialTheme.colorScheme
-    val primary = scheme.primary
-    val gold = scheme.tertiary
-    val infiniteTransition = rememberInfiniteTransition(label = "castGlow")
-    val glowScale by infiniteTransition.animateFloat(
-        initialValue = 0.88f,
-        targetValue = 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glowScale"
-    )
-    // A faint golden spark slowly orbiting the button rim
-    val orbitAngle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(9000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "orbitAngle"
-    )
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(216.dp)
-    ) {
-        if (enabled) {
-            // Soft magical aura behind the button while a cast is possible
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val radius = size.minDimension / 2f * glowScale
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            primary.copy(alpha = 0.38f),
-                            primary.copy(alpha = 0.12f),
-                            Color.Transparent
-                        ),
-                        center = center,
-                        radius = radius
-                    ),
-                    radius = radius
-                )
-            }
-            // Orbiting golden ring
-            Canvas(modifier = Modifier.size(184.dp)) {
-                rotate(degrees = orbitAngle) {
-                    drawCircle(
-                        brush = Brush.sweepGradient(
-                            0f to Color.Transparent,
-                            0.72f to Color.Transparent,
-                            0.9f to gold.copy(alpha = 0.9f),
-                            1f to Color.Transparent
-                        ),
-                        radius = size.minDimension / 2f,
-                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
-            }
-        }
-        Button(
-            onClick = onClick,
-            modifier = Modifier.size(160.dp),
-            shape = CircleShape,
-            enabled = enabled,
-            contentPadding = PaddingValues(0.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = scheme.onPrimary,
-                disabledContainerColor = scheme.surfaceContainerHighest,
-                disabledContentColor = scheme.onSurface.copy(alpha = 0.38f)
-            ),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 6.dp,
-                pressedElevation = 2.dp
-            )
-        ) {
-            // Gradient fill drawn inside the circular button so the orb reads
-            // as a lit crystal rather than a flat disc.
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = if (enabled) {
-                            // Stop the blend well short of primaryContainer: the
-                            // label sits low on the orb, and a full blend leaves
-                            // onPrimary text below 3:1 contrast in both themes.
-                            Brush.verticalGradient(
-                                listOf(primary, lerp(primary, scheme.primaryContainer, 0.35f))
-                            )
-                        } else {
-                            Brush.verticalGradient(
-                                listOf(scheme.surfaceContainerHighest, scheme.surfaceContainerHighest)
-                            )
-                        }
-                    )
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.AutoFixHigh,
-                        contentDescription = stringResource(R.string.home_cast_content_desc),
-                        tint = if (enabled) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.38f),
-                        modifier = Modifier.size(44.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.home_button_cast),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = if (enabled) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.38f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ────────────────────────────────────────────────────────────
-//  CIRCULAR TIMER
-// ────────────────────────────────────────────────────────────
-
-@Composable
-private fun CircularTimer(
-    timeRemaining: Int,
-    totalTime: Int,
-    color: Color,
-    trackColor: Color,
-    label: String
-) {
-    val progress = if (totalTime > 0) {
-        (timeRemaining.toFloat() / totalTime).coerceIn(0f, 1f)
-    } else {
-        // No total known — just show the time without an arc
-        -1f
-    }
-
+private fun TimerRing(seconds: Int, fraction: Float?, color: Color, label: String) {
     // Long sessions read as h:mm:ss instead of an ever-growing minute count.
-    val clockText = formatClock(timeRemaining)
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(230.dp)
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-            val strokeWidth = 14.dp.toPx()
-
-            // Soft inner glow so the dial feels lit from within
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(color.copy(alpha = 0.16f), Color.Transparent),
-                    center = center,
-                    radius = size.minDimension / 2f
-                ),
-                radius = size.minDimension / 2f
-            )
-
-            drawCircle(
-                color = trackColor,
-                style = Stroke(width = strokeWidth)
-            )
-            if (progress >= 0f) {
-                val sweepAngle = 360f * progress
-                val headStop = progress.coerceIn(0.01f, 1f)
-                // Rotate so the sweep gradient starts at 12 o'clock with the arc
-                rotate(degrees = -90f) {
-                    drawArc(
-                        brush = Brush.sweepGradient(
-                            0f to color.copy(alpha = 0.25f),
-                            headStop to color,
-                            1f to color.copy(alpha = 0.25f)
-                        ),
-                        startAngle = 0f,
-                        sweepAngle = sweepAngle,
-                        useCenter = false,
-                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                        topLeft = Offset(
-                            (size.width - size.minDimension) / 2,
-                            (size.height - size.minDimension) / 2
-                        ),
-                        size = Size(size.minDimension, size.minDimension)
-                    )
-                }
-
-                // Glowing bead at the head of the arc
-                val angleRad = (sweepAngle - 90f) * (PI.toFloat() / 180f)
-                val radius = size.minDimension / 2f
-                val head = Offset(
-                    center.x + radius * cos(angleRad),
-                    center.y + radius * sin(angleRad)
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(color, color.copy(alpha = 0f)),
-                        center = head,
-                        radius = strokeWidth * 1.4f
-                    ),
-                    radius = strokeWidth * 1.4f,
-                    center = head
-                )
-                drawCircle(color = color, radius = strokeWidth / 2f, center = head)
-            }
-        }
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = clockText,
-                style = if (clockText.length > 5) MaterialTheme.typography.displayMedium
-                        else MaterialTheme.typography.displayLarge,
-                color = color
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = color.copy(alpha = 0.7f)
-            )
-        }
+    val clockText = formatClock(seconds)
+    RingGauge(fraction = fraction, color = color, size = 256.dp) {
+        Text(
+            text = clockText,
+            style = if (clockText.length > 5) MaterialTheme.typography.displayMedium
+                    else MaterialTheme.typography.displayLarge
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
-// ────────────────────────────────────────────────────────────
-//  UNLIMITED SESSION INDICATOR
-// ────────────────────────────────────────────────────────────
-
+/** The block lists as chips: any number can be on for one session. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun UnlimitedSessionIndicator(elapsedSeconds: Long = 0L) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseAlpha"
-    )
-    val primaryColor = MaterialTheme.colorScheme.primary
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(230.dp)
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-            val strokeWidth = 14.dp.toPx()
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(primaryColor.copy(alpha = 0.14f), Color.Transparent),
-                    center = center,
-                    radius = size.minDimension / 2f
-                ),
-                radius = size.minDimension / 2f
-            )
-            drawCircle(
-                color = primaryColor.copy(alpha = alpha * 0.4f),
-                style = Stroke(width = strokeWidth)
-            )
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (elapsedSeconds > 0) {
-                val clockText = formatClock(elapsedSeconds.toInt().coerceAtLeast(0))
-                Text(
-                    text = clockText,
-                    style = if (clockText.length > 5) MaterialTheme.typography.displayMedium
-                            else MaterialTheme.typography.displayLarge,
-                    color = primaryColor
-                )
-                Text(
-                    text = stringResource(R.string.home_elapsed),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = primaryColor.copy(alpha = 0.7f)
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.home_unlimited_session),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = primaryColor.copy(alpha = alpha)
-                )
-                Text(
-                    text = stringResource(R.string.home_status_active),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = primaryColor.copy(alpha = 0.7f)
-                )
-            }
-        }
-    }
-}
-
-// ────────────────────────────────────────────────────────────
-//  SPELL SELECTOR (unchanged logic, same API)
-// ────────────────────────────────────────────────────────────
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SpellSelectorMultiDropdown(
+private fun BlockListPicker(
     blockerLists: List<Blocker>,
     selectedBlockers: List<Blocker>,
-    enabled: Boolean,
-    onBlockerToggled: (Blocker) -> Unit,
-    modifier: Modifier = Modifier
+    onToggled: (Blocker) -> Unit,
+    onCreate: () -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val selectedNames = selectedBlockers.map { it.name }.toSet()
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { if (enabled) expanded = !expanded },
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = if (selectedBlockers.isEmpty()) stringResource(R.string.home_select_enchantment)
-                    else selectedBlockers.joinToString(", ") { it.name },
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            leadingIcon = {
-                Icon(
-                    Icons.Default.Star,
-                    contentDescription = null,
-                    tint = if (selectedBlockers.isNotEmpty()) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            blockerLists.forEach { blocker ->
-                val isSelected = blocker.name in selectedNames
-                DropdownMenuItem(
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(
-                                checked = isSelected,
-                                onCheckedChange = null
-                            )
-                            Spacer(modifier = Modifier.size(8.dp))
-                            Column {
-                                Text(blocker.name)
-                                Text(
-                                    text = if (blocker.mode == BlockerMode.BLACKLIST) stringResource(R.string.label_banish) else stringResource(R.string.label_shield),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    },
-                    onClick = { onBlockerToggled(blocker) }
-                )
-            }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        blockerLists.forEach { blocker ->
+            val selected = blocker.name in selectedNames
+            FilterChip(
+                selected = selected,
+                onClick = { onToggled(blocker) },
+                label = { Text(blocker.name) },
+                leadingIcon = if (selected) {
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else null
+            )
         }
+        AssistChip(
+            onClick = onCreate,
+            label = { Text(stringResource(R.string.home_create_enchantment)) },
+            leadingIcon = {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        )
     }
 }
 
-// ────────────────────────────────────────────────────────────
-//  DURATION SELECTOR (unchanged logic, same API)
-// ────────────────────────────────────────────────────────────
+private val DURATION_CHOICES = listOf(15, 25, 45, 60, 120)
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DurationSelectorDropdown(
-    selectedDuration: Int,
-    enabled: Boolean,
-    onDurationSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
+private fun DurationPicker(selectedDuration: Int, onDurationSelected: (Int) -> Unit) {
     var showCustomDialog by remember { mutableStateOf(false) }
-    var customInput by remember { mutableStateOf(if (selectedDuration > 0) selectedDuration.toString() else "90") }
+    var customInput by remember { mutableStateOf("") }
 
-    val durations = listOf(
-        15 to stringResource(R.string.duration_15_min),
-        25 to stringResource(R.string.duration_25_min),
-        45 to stringResource(R.string.duration_45_min),
-        60 to stringResource(R.string.duration_1_hour),
-        120 to stringResource(R.string.duration_2_hours),
-        0 to stringResource(R.string.duration_unlimited)
-    )
-
-    val selectedLabel = durations.find { it.first == selectedDuration }?.second
-        ?: if (selectedDuration > 0) com.infinicada.focuspocus.ui.formatDuration(selectedDuration)
-        else stringResource(R.string.duration_select)
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { if (enabled) expanded = !expanded },
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = selectedLabel,
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            label = { Text(stringResource(R.string.duration_label)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            durations.forEach { (minutes, label) ->
-                DropdownMenuItem(
-                    text = { Text(label) },
-                    onClick = {
-                        onDurationSelected(minutes)
-                        expanded = false
-                    }
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.duration_custom)) },
-                onClick = {
-                    expanded = false
-                    customInput = if (selectedDuration > 0) selectedDuration.toString() else "90"
-                    showCustomDialog = true
-                }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DURATION_CHOICES.forEach { minutes ->
+            FilterChip(
+                selected = selectedDuration == minutes,
+                onClick = { onDurationSelected(minutes) },
+                label = { Text(formatDuration(minutes)) }
             )
         }
+        FilterChip(
+            selected = selectedDuration == 0,
+            onClick = { onDurationSelected(0) },
+            label = { Text(stringResource(R.string.duration_unlimited)) }
+        )
+        val isCustom = selectedDuration > 0 && selectedDuration !in DURATION_CHOICES
+        FilterChip(
+            selected = isCustom,
+            onClick = {
+                customInput = if (selectedDuration > 0) selectedDuration.toString() else "90"
+                showCustomDialog = true
+            },
+            label = {
+                Text(
+                    if (isCustom) formatDuration(selectedDuration)
+                    else stringResource(R.string.duration_custom)
+                )
+            }
+        )
     }
 
     if (showCustomDialog) {

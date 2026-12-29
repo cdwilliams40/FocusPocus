@@ -1,42 +1,61 @@
 package com.infinicada.focuspocus.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -48,10 +67,14 @@ import com.infinicada.focuspocus.limit.RestDays
 import com.infinicada.focuspocus.limit.WellGateState
 import com.infinicada.focuspocus.movement.GarminFailure
 import com.infinicada.focuspocus.movement.MovementStatus
+import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.IconBadge
+import com.infinicada.focuspocus.ui.components.SwitchRow
+import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
-import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private const val GARMIN_KEY_PAGE = "https://connect.garmin.com/app/settings/personalApiToken"
 private val KEY_LIFETIMES_DAYS = listOf(30, 90, 180, 365)
@@ -84,10 +107,8 @@ fun MovementGoalCard(
         }
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.movement_title), style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
+    AppCard {
+        Column {
             Hint(stringResource(R.string.movement_desc))
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -128,11 +149,11 @@ fun MovementGoalCard(
             Spacer(modifier = Modifier.height(12.dp))
             SwitchRow(
                 title = stringResource(R.string.movement_enable),
-                desc = stringResource(R.string.movement_enable_desc),
+                description = stringResource(R.string.movement_enable_desc),
                 checked = goal.enabled,
                 // Without Garmin there would be no way to meet the goal.
                 enabled = status.connected || goal.enabled || enforced.enabled,
-                onChange = { onGoalChanged(goal.copy(enabled = it)) }
+                onCheckedChange = { onGoalChanged(goal.copy(enabled = it)) }
             )
 
             if (goal.enabled) {
@@ -174,10 +195,10 @@ fun MovementGoalCard(
                 Spacer(modifier = Modifier.height(12.dp))
                 SwitchRow(
                     title = stringResource(R.string.movement_strict),
-                    desc = stringResource(R.string.movement_strict_desc),
+                    description = stringResource(R.string.movement_strict_desc),
                     checked = goal.strict,
                     enabled = true,
-                    onChange = { onGoalChanged(goal.copy(strict = it)) }
+                    onCheckedChange = { onGoalChanged(goal.copy(strict = it)) }
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 RestDayPicker(status.todayKey, gateState.enforced.restDays, onSetRestDay)
@@ -229,27 +250,46 @@ fun MovementGoalCard(
     }
 }
 
-/** Today's movement on the Mana Well card. */
+/** Today's movement, on the home tab. */
 @Composable
 fun MovementProgressLines(goal: MovementGoal, status: MovementStatus, nowMillis: Long) {
-    when {
-        status.restDayToday -> Hint(stringResource(R.string.movement_rest_today))
-        status.goalMetToday -> Text(
-            stringResource(R.string.movement_met),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.tertiary
+    val settled = status.restDayToday || status.goalMetToday
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconBadge(
+            if (status.goalMetToday) Icons.Filled.Check else Icons.AutoMirrored.Filled.DirectionsRun
         )
-        else -> {
-            Text(
-                stringResource(
-                    R.string.movement_progress,
-                    status.progress.steps, goal.steps,
-                    status.progress.workoutMinutes, goal.workoutMinutes
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.tertiary
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.movement_title), style = MaterialTheme.typography.titleMedium)
+            Hint(
+                when {
+                    status.restDayToday -> stringResource(R.string.movement_rest_today)
+                    status.goalMetToday -> stringResource(R.string.movement_met)
+                    else -> stringResource(
+                        R.string.movement_progress,
+                        status.progress.steps, goal.steps,
+                        status.progress.workoutMinutes, goal.workoutMinutes
+                    )
+                }
             )
-            if (!goal.strict) Hint(stringResource(R.string.well_slowed_movement))
+        }
+    }
+    if (!settled) {
+        Spacer(modifier = Modifier.height(12.dp))
+        // Either half meets the goal, so the bar follows whichever is closer.
+        val fraction = maxOf(
+            status.progress.steps.toFloat() / goal.steps,
+            status.progress.workoutMinutes.toFloat() / goal.workoutMinutes
+        ).coerceIn(0f, 1f)
+        LinearProgressIndicator(
+            progress = { fraction },
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            drawStopIndicator = {},
+            modifier = Modifier.fillMaxWidth().height(8.dp)
+        )
+        if (!goal.strict) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Hint(stringResource(R.string.well_slowed_movement))
         }
     }
     if (!status.connected) Trouble(stringResource(R.string.movement_not_connected))
@@ -375,27 +415,6 @@ private fun GarminKeyDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    desc: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title)
-            Hint(desc)
-        }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
-    }
 }
 
 @Composable

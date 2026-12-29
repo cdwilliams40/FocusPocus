@@ -4,6 +4,43 @@ How the app is put together as of 2.0, and why. This replaces the earlier
 plan documents (`ROADMAP.md`, `PROGRESSION_PLAN.md`, `PACTS_FIRST_UI_PLAN.md`,
 `MANA_WELL_PLAN.md`, `SIMPLIFICATION_PLAN.md`); git history has them.
 
+## Names
+
+The screens use plain words. The code, stored data and the rest of this
+document keep the original names, because renaming stored keys would need a
+migration for no gain. String resource names follow the code.
+
+| In code and here | On screen |
+|---|---|
+| Mana Well, Well | Time bank |
+| Well tab / Well app | Home / Limited app |
+| Pact; end a pact | "Open, 9 min left"; Close |
+| Channel or pour mana | Add time |
+| Substitute | Replacement app |
+| Mana / trial | Points / challenge |
+| Spellbook | Rules |
+| Enchantment, blocker | Block list |
+| Banish / shield | Block these apps / Allow only these apps |
+| Ritual | Schedule |
+| Talisman | NFC tag |
+| Cast / dispel | Start focusing / End session |
+| Warden Mode | Strict mode |
+| Protection Health | Permissions |
+
+## Look
+
+- Dark unless the user picks otherwise, launch window included.
+- Flat neutral surfaces and one green accent, for things to tap and time
+  left. Amber marks points and things that are waiting, red what needs
+  attention. No gradients, glows or decorative fonts.
+- The pieces are in `ui/components/AppComponents.kt`: `AppCard`, `NavRow`,
+  `SwitchRow`, `RadioRow`, `RingGauge`, `IconBadge`, `SectionHeader`. Use
+  them before writing a new row.
+- One top bar per screen. A page inside a tab gets its title and back arrow
+  from `FocusPocusApp`, not a bar of its own.
+- Rows must survive French at a large font size: let text wrap, and never
+  put two long buttons in a fixed `Row`.
+
 ## The three parts
 
 The app does three things, and each has one mechanism.

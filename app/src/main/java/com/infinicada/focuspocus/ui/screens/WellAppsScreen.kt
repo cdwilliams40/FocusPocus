@@ -1,48 +1,65 @@
 package com.infinicada.focuspocus.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.GuardStatus
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.model.AppInfo
+import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.AppIcon
 import com.infinicada.focuspocus.ui.components.AppPickerDialog
-import com.infinicada.focuspocus.ui.components.GlassCard
 import com.infinicada.focuspocus.ui.components.SingleAppPickerDialog
+import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
 
 /**
@@ -61,7 +78,6 @@ fun WellAppsScreen(
     onSetSubstitute: (packageName: String, substitute: String?) -> Unit,
     onRequestRemoval: (String) -> Unit,
     onCancelRemoval: (String) -> Unit,
-    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     productiveApps: List<String> = emptyList()
 ) {
@@ -72,17 +88,7 @@ fun WellAppsScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { Text(stringResource(R.string.well_apps_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
-                    }
-                }
-            )
-        },
+        contentWindowInsets = WindowInsets(0),
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
@@ -158,6 +164,7 @@ fun WellAppsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WellAppCard(
     app: WellApp,
@@ -170,12 +177,12 @@ private fun WellAppCard(
     onRequestRemoval: () -> Unit,
     onCancelRemoval: () -> Unit
 ) {
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard(contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppIcon(packageName = app.packageName, contentDescription = null, modifier = Modifier.size(40.dp))
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(appName, style = MaterialTheme.typography.titleSmall)
+                Text(appName, style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (substituteName != null) stringResource(R.string.well_apps_substitute, substituteName)
                     else stringResource(R.string.well_apps_no_substitute),
@@ -195,7 +202,8 @@ private fun WellAppCard(
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
-        Row(modifier = Modifier.fillMaxWidth()) {
+        // Wraps, so long labels and large text never squeeze a button.
+        FlowRow(modifier = Modifier.fillMaxWidth().padding(start = 40.dp)) {
             TextButton(onClick = onPickSubstitute) {
                 Text(stringResource(R.string.well_apps_set_substitute))
             }
@@ -204,7 +212,6 @@ private fun WellAppCard(
                     Text(stringResource(R.string.well_apps_clear_substitute))
                 }
             }
-            Spacer(modifier = Modifier.weight(1f))
             if (removalAt != null) {
                 TextButton(onClick = onCancelRemoval) {
                     Text(stringResource(R.string.well_apps_keep))

@@ -1,13 +1,22 @@
 package com.infinicada.focuspocus.ui.screens.insights
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -18,16 +27,24 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.infinicada.focuspocus.AppUsage
@@ -39,13 +56,14 @@ import com.infinicada.focuspocus.insights.InsightsRange
 import com.infinicada.focuspocus.insights.InsightsReport
 import com.infinicada.focuspocus.insights.TimeOfDayBucket
 import com.infinicada.focuspocus.model.PactIntention
-import com.infinicada.focuspocus.ui.components.GlassCard
+import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.SectionHeader
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.formatDuration
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // ────────────────────────────────────────────────────────────
 //  THE WELL
@@ -61,13 +79,13 @@ fun WellSection(
 ) {
     SectionHeader(stringResource(R.string.insights_well_header))
     Spacer(modifier = Modifier.height(8.dp))
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         if (showChart) {
             DayBarChart(
                 days = days,
                 values = well.minutesPerDay.map { intArrayOf(it) },
                 seriesNames = listOf(stringResource(R.string.insights_well_drawn)),
-                colors = listOf(MaterialTheme.colorScheme.tertiary),
+                colors = listOf(MaterialTheme.colorScheme.primary),
                 format = { minutesText(it) }
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -97,14 +115,14 @@ fun WellSection(
         if (well.minutesByTimeOfDay.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
             Subhead(stringResource(R.string.insights_time_of_day))
-            TimeOfDayBars(well.minutesByTimeOfDay, MaterialTheme.colorScheme.tertiary)
+            TimeOfDayBars(well.minutesByTimeOfDay, MaterialTheme.colorScheme.primary)
         }
         if (well.perApp.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
             Subhead(stringResource(R.string.insights_well_by_app))
             val max = well.perApp.first().second
             well.perApp.take(5).forEach { (pkg, minutes) ->
-                RankedBarRow(names[pkg] ?: pkg, minutesText(minutes), minutes, max, MaterialTheme.colorScheme.tertiary)
+                RankedBarRow(names[pkg] ?: pkg, minutesText(minutes), minutes, max, MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -123,7 +141,7 @@ fun OpensSection(
 ) {
     SectionHeader(stringResource(R.string.insights_opens_header))
     Spacer(modifier = Modifier.height(8.dp))
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         Line(stringResource(R.string.insights_opens_total), "${opens.totalOpens}")
         if (showChart && opens.totalOpens > 0) {
             Spacer(modifier = Modifier.height(12.dp))
@@ -174,7 +192,7 @@ fun FocusSection(
     val sourceNames = FocusSource.entries.map { sourceName(it) }
     SectionHeader(stringResource(R.string.insights_focus_header))
     Spacer(modifier = Modifier.height(8.dp))
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         focus.deltaMinutes?.let { delta ->
             Note(periodDeltaText(delta, days.size))
         }
@@ -245,7 +263,7 @@ fun ManaSection(
 ) {
     SectionHeader(stringResource(R.string.insights_mana_header))
     Spacer(modifier = Modifier.height(8.dp))
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         Line(stringResource(R.string.insights_mana_balance_label), "$balance")
         Line(stringResource(R.string.insights_mana_earned), "+${mana.earned}")
         Line(stringResource(R.string.insights_mana_spent), spentText(mana.spent))
@@ -298,7 +316,7 @@ fun ScreenTimeSection(range: InsightsRange, names: Map<String, String>) {
         resumes++
         onPauseOrDispose { }
     }
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    AppCard {
         Row(
             modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically
@@ -306,7 +324,7 @@ fun ScreenTimeSection(range: InsightsRange, names: Map<String, String>) {
             Text(stringResource(R.string.insights_screen_time), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
         }
-        if (!expanded) return@GlassCard
+        if (!expanded) return@AppCard
         Spacer(modifier = Modifier.height(8.dp))
         if (!granted) {
             Note(stringResource(R.string.insights_usage_access_desc))
@@ -314,7 +332,7 @@ fun ScreenTimeSection(range: InsightsRange, names: Map<String, String>) {
             OutlinedButton(onClick = { UsageStatsHelper.openUsageAccessSettings(context) }) {
                 Text(stringResource(R.string.insights_grant_usage_access))
             }
-            return@GlassCard
+            return@AppCard
         }
         // Full-period usage walks the event stream: off the main thread.
         val usage by produceState<List<AppUsage>?>(initialValue = null, range, resumes) {
@@ -352,7 +370,7 @@ fun ScreenTimeSection(range: InsightsRange, names: Map<String, String>) {
 
 @Composable
 private fun Line(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
