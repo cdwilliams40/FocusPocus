@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -114,7 +115,9 @@ fun WellHomeScreen(
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
     onBlockedBySession: (appName: String) -> Unit = {},
-    movement: MovementStatus = MovementStatus()
+    movement: MovementStatus = MovementStatus(),
+    /** Null in builds without the Garmin feature. */
+    onOpenMovement: (() -> Unit)? = null
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -134,6 +137,16 @@ fun WellHomeScreen(
     val wellNow = maxOf(nowMillis, well.takenAtMillis)
 
     var requestTarget by remember { mutableStateOf<String?>(null) }
+
+    val movementItem: LazyListScope.() -> Unit = {
+        if (onOpenMovement != null && (well.refillGate.movement.enabled || movement.connected)) {
+            item(key = "movement") {
+                AppCard(onClick = onOpenMovement) {
+                    MovementHomeCard(well.refillGate.movement, movement, nowMillis)
+                }
+            }
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -160,6 +173,7 @@ fun WellHomeScreen(
 
         if (wellApps.isEmpty()) {
             item { WellEmptyState(onAddApps = onEditWellApps) }
+            movementItem()
             return@LazyColumn
         }
 
@@ -173,6 +187,8 @@ fun WellHomeScreen(
                 onChannelMana = onChannelMana
             )
         }
+
+        movementItem()
 
         item(key = "apps") {
             SectionHeader(stringResource(R.string.home_well_apps_header)) {
@@ -198,12 +214,6 @@ fun WellHomeScreen(
                         onEnd = { onEndPact(pkg) }
                     )
                 }
-            }
-        }
-
-        if (well.refillGate.movement.enabled) {
-            item(key = "movement") {
-                AppCard { MovementProgressLines(well.refillGate.movement, movement, nowMillis) }
             }
         }
 

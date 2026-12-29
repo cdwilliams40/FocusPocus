@@ -75,7 +75,7 @@ data class MovementProgress(
 )
 
 /**
- * The Garmin key, its token and the day's progress. A preferences file of its
+ * The Garmin key, its token, the day's progress and the past weeks. A preferences file of its
  * own, so no backup of the app's data can ever include the key.
  */
 class MovementStore(
@@ -99,7 +99,10 @@ class MovementStore(
         }
     }
 
+    /** Forgets the key and the past days that were read with it. */
     fun removeKey() = prefs.edit {
+        remove(LOG)
+        remove(LOG_CHECKED)
         remove(API_KEY)
         remove(KEY_EXPIRES_AT)
         remove(TOKEN)
@@ -137,6 +140,18 @@ class MovementStore(
     fun saveProgress(progress: MovementProgress) = prefs.edit {
         putString(PROGRESS, AppJson.json.encodeToString(progress))
     }
+
+    fun log(): MovementLog =
+        prefs.getString(LOG, null)
+            ?.let { runCatching { AppJson.json.decodeFromString<MovementLog>(it) }.getOrNull() }
+            ?: MovementLog()
+
+    fun saveLog(log: MovementLog) = prefs.edit { putString(LOG, AppJson.json.encodeToString(log)) }
+
+    /** When past days were last read; 0 when that is unfinished or never happened. */
+    var logCheckedMillis: Long
+        get() = prefs.getLong(LOG_CHECKED, 0L)
+        set(value) = prefs.edit { putLong(LOG_CHECKED, value) }
 
     fun recordSuccess(now: Long) = prefs.edit {
         putLong(LAST_SUCCESS, now)
@@ -176,6 +191,8 @@ class MovementStore(
         private const val TOKEN = "token"
         private const val TOKEN_EXPIRES_AT = "tokenExpiresAt"
         private const val PROGRESS = "progress"
+        private const val LOG = "log"
+        private const val LOG_CHECKED = "logChecked"
         private const val CHECKED = "checkedActivities"
         private const val LAST_ATTEMPT = "lastAttempt"
         private const val LAST_SUCCESS = "lastSuccess"

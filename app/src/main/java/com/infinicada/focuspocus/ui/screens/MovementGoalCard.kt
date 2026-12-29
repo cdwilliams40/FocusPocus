@@ -22,13 +22,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -68,7 +64,6 @@ import com.infinicada.focuspocus.limit.WellGateState
 import com.infinicada.focuspocus.movement.GarminFailure
 import com.infinicada.focuspocus.movement.MovementStatus
 import com.infinicada.focuspocus.ui.components.AppCard
-import com.infinicada.focuspocus.ui.components.IconBadge
 import com.infinicada.focuspocus.ui.components.SwitchRow
 import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
@@ -250,54 +245,8 @@ fun MovementGoalCard(
     }
 }
 
-/** Today's movement, on the home tab. */
 @Composable
-fun MovementProgressLines(goal: MovementGoal, status: MovementStatus, nowMillis: Long) {
-    val settled = status.restDayToday || status.goalMetToday
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconBadge(
-            if (status.goalMetToday) Icons.Filled.Check else Icons.AutoMirrored.Filled.DirectionsRun
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.movement_title), style = MaterialTheme.typography.titleMedium)
-            Hint(
-                when {
-                    status.restDayToday -> stringResource(R.string.movement_rest_today)
-                    status.goalMetToday -> stringResource(R.string.movement_met)
-                    else -> stringResource(
-                        R.string.movement_progress,
-                        status.progress.steps, goal.steps,
-                        status.progress.workoutMinutes, goal.workoutMinutes
-                    )
-                }
-            )
-        }
-    }
-    if (!settled) {
-        Spacer(modifier = Modifier.height(12.dp))
-        // Either half meets the goal, so the bar follows whichever is closer.
-        val fraction = maxOf(
-            status.progress.steps.toFloat() / goal.steps,
-            status.progress.workoutMinutes.toFloat() / goal.workoutMinutes
-        ).coerceIn(0f, 1f)
-        LinearProgressIndicator(
-            progress = { fraction },
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            drawStopIndicator = {},
-            modifier = Modifier.fillMaxWidth().height(8.dp)
-        )
-        if (!goal.strict) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Hint(stringResource(R.string.well_slowed_movement))
-        }
-    }
-    if (!status.connected) Trouble(stringResource(R.string.movement_not_connected))
-    else MovementTrouble(status, nowMillis)
-}
-
-@Composable
-private fun MovementTrouble(status: MovementStatus, nowMillis: Long) {
+internal fun MovementTrouble(status: MovementStatus, nowMillis: Long) {
     when (status.failure) {
         GarminFailure.KEY_REJECTED -> Trouble(stringResource(R.string.movement_failure_key))
         GarminFailure.RATE_LIMITED -> Trouble(stringResource(R.string.movement_failure_rate))
@@ -418,14 +367,14 @@ private fun GarminKeyDialog(
 }
 
 @Composable
-private fun Hint(text: String) = Text(
+internal fun Hint(text: String) = Text(
     text,
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant
 )
 
 @Composable
-private fun Trouble(text: String) = Text(
+internal fun Trouble(text: String) = Text(
     text,
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.error

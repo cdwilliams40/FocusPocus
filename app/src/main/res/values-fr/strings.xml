@@ -242,8 +242,8 @@
     <string name="device_admin_support_short">Focus Pocus limite cette application.</string>
     <string name="device_admin_support_long">Pour utiliser cette application, ouvrez Focus Pocus, trouvez-la sur l\'Accueil et touchez Ouvrir.</string>
     <string name="settings_privacy">Confidentialité</string>
-    <string name="settings_analytics">Partager les analyses</string>
-    <string name="settings_analytics_desc">Envoyer des rapports de plantage anonymes et des données d\'utilisation pour améliorer l\'application</string>
+    <string name="settings_analytics">Envoyer les rapports de plantage</string>
+    <string name="settings_analytics_desc">En cas de plantage, envoyer ce qui s\'est passé avec le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie.</string>
 
     <!-- InsightsScreen -->
     <string name="insights_avg_session">Session moyenne</string>
@@ -277,9 +277,9 @@
     <string name="onboarding_done_title">Tout est prêt</string>
     <string name="onboarding_done_desc">Vos applications limitées attendent maintenant que vous choisissiez une durée. Lancez une session depuis l\'onglet Focus, ou réglez des horaires et des tags NFC dans Règles.</string>
     <string name="onboarding_analytics_title">Aidez à améliorer Focus Pocus</string>
-    <string name="onboarding_analytics_desc">Nous utilisons des rapports de plantage anonymes et des statistiques d\'utilisation pour corriger les bugs et améliorer l\'application. Aucune donnée personnelle n\'est collectée. Vous pouvez modifier ce choix à tout moment dans les paramètres.</string>
-    <string name="onboarding_analytics_toggle">Partager les analyses</string>
-    <string name="onboarding_analytics_toggle_desc">Envoyer des rapports de plantage anonymes et des données d\'utilisation</string>
+    <string name="onboarding_analytics_desc">Si l\'application plante, un rapport peut être envoyé via Firebase, un service de Google : ce qui s\'est passé, le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie. Vous pouvez changer cela à tout moment dans les paramètres.</string>
+    <string name="onboarding_analytics_toggle">Envoyer les rapports de plantage</string>
+    <string name="onboarding_analytics_toggle_desc">Désactivé tant que vous ne l\'activez pas</string>
 
     <!-- RitualsScreen -->
     <string name="rituals_create_content_desc">Nouvel horaire</string>
@@ -399,10 +399,10 @@
     <string name="app_picker_clear_search">Effacer la recherche</string>
     <string name="app_picker_search_hint">Rechercher des applications</string>
 
-    <!-- Analytics Consent Dialog -->
+    <!-- Crash report consent dialog -->
     <string name="consent_dialog_title">Aidez à améliorer Focus Pocus</string>
-    <string name="consent_dialog_message">Souhaitez-vous partager des rapports de plantage anonymes et des statistiques d\'utilisation ? Cela nous aide à corriger les bugs et à améliorer l\'application. Aucune donnée personnelle n\'est collectée.\n\nVous pouvez modifier ce choix à tout moment dans les paramètres.</string>
-    <string name="consent_dialog_accept">Partager les analyses</string>
+    <string name="consent_dialog_message">Voulez-vous envoyer un rapport quand l\'application plante ? Il passe par Firebase, un service de Google, et contient ce qui s\'est passé, le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie.\n\nVous pouvez changer cela à tout moment dans les paramètres.</string>
+    <string name="consent_dialog_accept">Envoyer les rapports</string>
     <string name="consent_dialog_decline">Non merci</string>
 
     <!-- Ajouts récents (traductions) -->
@@ -518,6 +518,13 @@
     <string name="settings_enforcement_log_title">Journal de blocage</string>
     <string name="settings_enforcement_log_empty">Rien d\'enregistré pour l\'instant.</string>
     <string name="settings_enforcement_log_clear">Effacer</string>
+    <string name="diagnostics_title">Quelque chose ne marche pas ?</string>
+    <string name="diagnostics_desc">Créez un rapport sur les autorisations, les réglages et les blocages récents, puis partagez-le avec la personne qui vous aide.</string>
+    <string name="diagnostics_button">Partager le diagnostic</string>
+    <string name="diagnostics_preview_title">Vérifiez avant de partager</string>
+    <string name="diagnostics_preview_note">Ce rapport liste vos applications, listes de blocage et horaires. Votre clé Garmin, les identifiants de vos tags NFC et votre historique d\'utilisation n\'y figurent pas.</string>
+    <string name="diagnostics_share">Partager</string>
+    <string name="diagnostics_failed">Impossible de partager le rapport</string>
     <string name="protection_alert_channel_name">Blocage désactivé</string>
     <string name="protection_alert_channel_description">Quand Android désactive Focus Pocus alors qu\'il devrait bloquer</string>
     <string name="protection_alert_title">Focus Pocus ne bloque plus</string>
@@ -744,7 +751,7 @@
     <string name="movement_key_replace">Remplacer la clé</string>
     <string name="movement_key_remove">Supprimer la clé</string>
     <string name="movement_key_remove_title">Supprimer la clé Garmin ?</string>
-    <string name="movement_key_remove_message">L\'objectif de mouvement reste actif et ne peut pas être atteint sans clé. Pour ne plus l\'utiliser, désactivez-le ; cela prend 24 heures.</string>
+    <string name="movement_key_remove_message">L\'objectif de mouvement reste actif et ne peut pas être atteint sans clé. Les jours passés affichés dans l\'application sont supprimés. Pour ne plus l\'utiliser, désactivez-le ; cela prend 24 heures.</string>
     <string name="movement_enable">Utiliser un objectif de mouvement</string>
     <string name="movement_enable_desc">Le désactiver prend 24 heures</string>
     <string name="movement_steps">Pas : %1$,d</string>
@@ -759,7 +766,42 @@
     <string name="movement_cooling_note">Durcir l\'objectif s\'applique tout de suite. L\'alléger ou le désactiver prend 24 heures.</string>
     <string name="movement_rest_today">Jour de repos : l\'objectif de mouvement ne s\'applique pas</string>
     <string name="movement_met">Objectif de mouvement atteint aujourd\'hui</string>
-    <string name="movement_progress">%1$,d pas sur %2$,d, ou %3$d min de sport sur %4$d</string>
+    <string name="movement_page_title">Activité</string>
+    <string name="movement_goal_off">Aucun objectif défini</string>
+    <string name="movement_to_go">Encore %1$,d pas, ou %2$d min de sport</string>
+    <string name="movement_steps_label">Pas</string>
+    <string name="movement_workout_label">Sport</string>
+    <string name="movement_steps_of">%1$,d sur %2$,d</string>
+    <string name="movement_minutes_of">%1$d sur %2$d min</string>
+    <string name="movement_number">%1$,d</string>
+    <string name="movement_steps_value">%1$,d pas</string>
+    <string name="movement_updated">Mis à jour : %1$s</string>
+    <string name="movement_range_four_weeks">4 semaines</string>
+    <string name="movement_streak">Série</string>
+    <string name="movement_days_met">Jours réussis</string>
+    <string name="movement_met_of">%1$d sur %2$d</string>
+    <string name="movement_average_steps">Pas par jour, en moyenne</string>
+    <string name="movement_workout_time">Temps de sport</string>
+    <string name="movement_steps_chart">Pas par jour</string>
+    <string name="movement_workout_chart">Sport par jour</string>
+    <string name="movement_chart_goal">Objectif : %1$s</string>
+    <string name="movement_workouts">Séances</string>
+    <string name="movement_no_workouts">Aucune séance sur cette période</string>
+    <string name="movement_workout_unnamed">Séance</string>
+    <string name="movement_workout_manual">saisie à la main, ne compte pas</string>
+    <string name="movement_open_settings">Réglages de l\'objectif et de Garmin</string>
+    <string name="movement_day_met">objectif atteint</string>
+    <string name="movement_day_missed">objectif manqué</string>
+    <string name="movement_day_rest">jour de repos</string>
+    <string name="movement_day_open">pas encore atteint</string>
+    <string name="movement_day_unknown">aucune donnée</string>
+    <string name="movement_insights_summary">%1$,d pas par jour sur la dernière semaine</string>
+    <string name="movement_insights_empty">Pas et séances de Garmin</string>
+    <plurals name="movement_met_streak">
+        <item quantity="one">Objectif atteint, %d jour de suite</item>
+        <item quantity="many">Objectif atteint, %d jours de suite</item>
+        <item quantity="other">Objectif atteint, %d jours de suite</item>
+    </plurals>
     <string name="movement_not_connected">Garmin n\'est pas connecté : l\'objectif de mouvement ne peut pas être atteint. Ajoutez une clé dans les Paramètres.</string>
     <string name="movement_failure_key">Garmin a refusé la clé. Elle a peut-être expiré : créez-en une nouvelle et remplacez-la dans les Paramètres.</string>
     <string name="movement_failure_rate">Garmin limite les requêtes. Nouvel essai plus tard.</string>

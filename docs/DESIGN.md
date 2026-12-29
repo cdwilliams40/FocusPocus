@@ -100,6 +100,10 @@ hours and morning focus. Time on a day that hasn't met it counts for half in
   Android keystore key, so `BackupCodec` can't reach them. Exceptions from the
   client carry only a `GarminFailure`, never a request, so crash reports can't
   quote the key.
+- `MovementLog` keeps up to 90 days of figures next to the key, so they stay
+  out of backups and go when the key does. `runLog` reads the last 28 days from
+  Garmin on a new day, every six hours in use, or when asked. A past day is
+  judged by the goal it had; days from before the goal, by the current one.
 - `BuildConfig.GARMIN_GOAL` is always on in debug builds; `garminGoal` in
   `gradle.properties` decides for release builds (currently on).
 
@@ -198,6 +202,14 @@ Removed keys are named only in `Migrations.LegacyKeys`.
 `BackupCodec` exports an explicit key list (format 4). Older files restore
 through the same migration steps. Every prefs key is classified as exported
 or device-local, and `BackupCodecTest` fails on an unclassified one.
+
+## Diagnostics
+
+`Diagnostics` builds a text report the user reads and then shares by hand
+(Settings > Permissions). It prints an explicit list of settings keys, so a
+new key stays out until it is added there. It never reads the Garmin key and
+replaces NFC tag ids. Crashlytics is the only thing that reports on its own,
+and only with consent; there is no usage analytics.
 
 ## Working on it
 

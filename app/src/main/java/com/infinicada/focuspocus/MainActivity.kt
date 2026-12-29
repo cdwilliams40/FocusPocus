@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.infinicada.focuspocus.handler.NfcForegroundHelper
 import com.infinicada.focuspocus.handler.NfcTapDebouncer
@@ -63,11 +62,10 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             container.schedules.getSchedules().map { it.id }.toSet()
         )
 
-        // Apply analytics consent state (Firebase already initialized in FocusPocusApplication)
+        // Apply the crash report choice (Firebase already initialized in FocusPocusApplication)
         val analyticsConsent = container.settings.getAnalyticsConsent()
         try {
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(analyticsConsent)
-            FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(analyticsConsent)
         } catch (e: Exception) {
             Log.e("MainActivity", "Firebase consent update failed", e)
         }

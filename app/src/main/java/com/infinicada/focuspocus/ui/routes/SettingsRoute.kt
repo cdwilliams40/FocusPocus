@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.infinicada.focuspocus.BuildConfig
+import com.infinicada.focuspocus.Diagnostics
 import com.infinicada.focuspocus.movement.SyncReason
 import com.infinicada.focuspocus.ui.screens.MovementGoalCard
 import com.infinicada.focuspocus.BackupCodec
@@ -38,7 +39,8 @@ fun SettingsRoute(
     spellbookVM: SpellbookViewModel,
     progressionVM: ProgressionViewModel,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startAtMovement: Boolean = false
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -101,6 +103,14 @@ fun SettingsRoute(
         onFixNotifications = { ProtectionHealth.openNotificationSettings(context) },
         onFixBattery = { ProtectionHealth.openBatteryOptimizationSettings(context) },
         onFixExactAlarms = { ProtectionHealth.openExactAlarmSettings(context) },
+        createDiagnostics = {
+            Diagnostics.report(context, movementStatus.takeIf { BuildConfig.GARMIN_GOAL })
+        },
+        onShareDiagnostics = { report ->
+            if (!Diagnostics.share(context, report)) {
+                Toast.makeText(context, R.string.diagnostics_failed, Toast.LENGTH_LONG).show()
+            }
+        },
         enforcementLog = enforcementLog,
         onClearEnforcementLog = {
             com.infinicada.focuspocus.EnforcementLog.clear(appPrefs)
@@ -192,6 +202,7 @@ fun SettingsRoute(
             settingsVM.updateWellRefillGate(qEnabled, qStart, qEnd, mReq, mMin)
         },
         onCancelWellGateRevision = { settingsVM.cancelWellGateRevision() },
+        startAtMovement = startAtMovement,
         movementCard = if (BuildConfig.GARMIN_GOAL) {
             {
                 MovementGoalCard(

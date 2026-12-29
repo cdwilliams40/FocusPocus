@@ -30,8 +30,8 @@ data class GarminToken(val value: String, val expiresAtMillis: Long) {
     override fun toString() = "GarminToken(expiresAtMillis=$expiresAtMillis)"
 }
 
-/** A recorded activity from the day's list. */
-data class GarminActivity(val id: Long, val minutes: Double)
+/** A recorded activity from the list. [day] is where it started, in local time. */
+data class GarminActivity(val id: Long, val minutes: Double, val day: LocalDate, val name: String = "")
 
 /**
  * The few read-only calls of Garmin's Personal API that the movement goal
@@ -50,22 +50,38 @@ class GarminClient(private val http: HttpTransport = GarminHttp) {
 
     /** Steps Garmin has for [day]; 0 when nothing has synced yet. */
     fun steps(token: GarminToken, day: LocalDate): Int = parse {
-        val body = call("GET", "/usersummary-service/stats/steps/daily/$day/$day", "Bearer ${token.value}")
-        AppJson.decodeListLenient<StepsDay>(body)
+        stepDays(token, day, day)
             .firstOrNull { it.calendarDate == null || it.calendarDate == day.toString() }
             ?.totalSteps ?: 0
     }
 
+    /** Steps per day, at most 28 days at once. Days Garmin knows nothing about are missing. */
+    fun stepsBetween(token: GarminToken, from: LocalDate, to: LocalDate): Map<LocalDate, Int> = parse {
+        stepDays(token, from, to).mapNotNull { day ->
+            val date = day.calendarDate?.let(LocalDate::parse) ?: return@mapNotNull null
+            day.totalSteps?.let { date to it }
+        }.toMap()
+    }
+
+    private fun stepDays(token: GarminToken, from: LocalDate, to: LocalDate): List<StepsDay> =
+        AppJson.decodeListLenient(
+            call("GET", "/usersummary-service/stats/steps/daily/$from/$to", "Bearer ${token.value}")
+        )
+
     /** Activities that started on [day], without breathing and gaming "activities". */
-    fun activities(token: GarminToken, day: LocalDate): List<GarminActivity> = parse {
+    fun activities(token: GarminToken, day: LocalDate): List<GarminActivity> =
+        activitiesBetween(token, day, day)
+
+    /** The same for a range of days, newest first. */
+    fun activitiesBetween(token: GarminToken, from: LocalDate, to: LocalDate): List<GarminActivity> = parse {
+        val limit = if (from == to) ACTIVITY_LIMIT else RANGE_ACTIVITY_LIMIT
         val body = call(
             "GET",
             "/activitylist-service/activities/search/activities" +
-                "?start=0&limit=$ACTIVITY_LIMIT&startDate=$day&endDate=$day",
+                "?start=0&limit=$limit&startDate=$from&endDate=$to",
             "Bearer ${token.value}"
         )
         AppJson.decodeListLenient<ListedActivity>(body)
-            .filter { it.startTimeLocal == null || it.startTimeLocal.startsWith(day.toString()) }
             .filter { activity ->
                 val type = activity.activityType?.typeKey.orEmpty()
                 NOT_MOVEMENT.none { it in type }
@@ -73,7 +89,12 @@ class GarminClient(private val http: HttpTransport = GarminHttp) {
             .mapNotNull { activity ->
                 val id = activity.activityId ?: return@mapNotNull null
                 val seconds = activity.duration?.takeIf { it > 0 } ?: return@mapNotNull null
-                GarminActivity(id, seconds / 60.0)
+                val day = when (val start = activity.startTimeLocal) {
+                    null -> if (from == to) from else return@mapNotNull null
+                    else -> runCatching { LocalDate.parse(start.take(10)) }.getOrNull() ?: return@mapNotNull null
+                }
+                if (day < from || day > to) return@mapNotNull null
+                GarminActivity(id, seconds / 60.0, day, activity.activityName.orEmpty().take(80))
             }
     }
 
@@ -131,6 +152,7 @@ class GarminClient(private val http: HttpTransport = GarminHttp) {
     @Serializable
     private data class ListedActivity(
         val activityId: Long? = null,
+        val activityName: String? = null,
         val startTimeLocal: String? = null,
         val activityType: ActivityType? = null,
         /** Seconds. */
@@ -146,6 +168,7 @@ class GarminClient(private val http: HttpTransport = GarminHttp) {
     companion object {
         private const val TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token"
         private const val ACTIVITY_LIMIT = 20
+        private const val RANGE_ACTIVITY_LIMIT = 100
         private val NOT_MOVEMENT = listOf("breath", "meditation", "esport", "gaming")
 
         /** A pasted key without stray whitespace, or null when it can't be one. */

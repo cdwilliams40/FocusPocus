@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -55,6 +58,8 @@ import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.model.ManaDay
 import com.infinicada.focuspocus.model.ManaLedgerEntry
 import com.infinicada.focuspocus.model.WellDay
+import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.NavRow
 import com.infinicada.focuspocus.ui.components.StatTile
 import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
@@ -80,7 +85,10 @@ fun InsightsScreen(
     manaBalance: Long,
     wellRefillIntervalMinutes: Int,
     onOpenMana: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The movement row; null when Garmin isn't in use. */
+    movementSummary: String? = null,
+    onOpenMovement: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE) }
@@ -137,6 +145,18 @@ fun InsightsScreen(
         }
 
         item { SummaryTiles(report, currentStreak, longestStreak, progressionEnabled) }
+        if (movementSummary != null) {
+            item {
+                AppCard(contentPadding = PaddingValues(0.dp)) {
+                    NavRow(
+                        icon = Icons.AutoMirrored.Filled.DirectionsRun,
+                        title = stringResource(R.string.movement_page_title),
+                        subtitle = movementSummary,
+                        onClick = onOpenMovement
+                    )
+                }
+            }
+        }
         item { WellSection(report.well, report.days, showCharts, wellRefillIntervalMinutes, names) }
         item { OpensSection(report.opens, report.days, showCharts, names) }
         item { FocusSection(report.focus, report.days, showCharts, names) }
