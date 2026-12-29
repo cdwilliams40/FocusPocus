@@ -204,6 +204,8 @@ class MyAccessibilityService : AccessibilityService() {
                     Log.e("MyAccessibilityService", "Error handling screen off", e)
                     reportNonFatal(e)
                 }
+                // The first minute tick can be most of a minute away.
+                Intent.ACTION_SCREEN_ON -> TodayWidget.refresh(this@MyAccessibilityService)
             }
         }
     }
@@ -314,6 +316,11 @@ class MyAccessibilityService : AccessibilityService() {
         // heals swipe-dismissals on Android 14+ and posts lost to rate limits.
         SessionNotifier.update(this)
 
+        // Reminders come by alarm; this catches one Android held back.
+        GoalReminders.fireDue(this)
+        GoalReminders.clearDone(this)
+        TodayWidget.refresh(this)
+
         // Block events recorded within a second of the previous write stay
         // pending until the next block; flush them here so they reach Insights
         // and trial judging (and survive a process kill) within a minute.
@@ -371,6 +378,7 @@ class MyAccessibilityService : AccessibilityService() {
 
         val filter = IntentFilter(Intent.ACTION_TIME_TICK).apply {
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(timeTickReceiver, filter, Context.RECEIVER_NOT_EXPORTED)

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.School
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,34 +18,15 @@ import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.DevotionalStatus
 import com.infinicada.focuspocus.LearningStatus
 import com.infinicada.focuspocus.R
+import com.infinicada.focuspocus.WeeklyReviewStatus
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.movement.MovementStatus
+import com.infinicada.focuspocus.navigation.GoalPage
 import com.infinicada.focuspocus.ui.components.AppCard
+import com.infinicada.focuspocus.ui.components.GoalCardHeader
 import com.infinicada.focuspocus.ui.components.NavRow
 import com.infinicada.focuspocus.ui.components.SectionHeader
-
-/** The daily goals, each with a page of its own. */
-enum class GoalPage { MOVEMENT, LEARNING, DEVOTIONAL }
-
-/** One goal that applies today, for the summary on the home tab. */
-data class GoalToday(val titleRes: Int, val done: Boolean)
-
-/** The goals in use that apply today; a rest day leaves only the devotional. */
-fun goalsToday(
-    movementGoal: MovementGoal,
-    movement: MovementStatus,
-    learning: LearningStatus,
-    devotional: DevotionalStatus
-): List<GoalToday> = buildList {
-    if (movementGoal.enabled && !(movement.restDayToday && !movement.goalMetToday)) {
-        add(GoalToday(R.string.movement_page_title, movement.goalMetToday))
-    }
-    if (learning.goal.enabled && !(learning.restDayToday && !learning.metToday)) {
-        add(GoalToday(R.string.learning_page_title, learning.metToday))
-    }
-    if (devotional.enabled) add(GoalToday(R.string.devotional_page_title, devotional.today != null))
-}
 
 /** The Goals tab: a card for each goal in use, then the ones still to set up. */
 @Composable
@@ -55,6 +37,7 @@ fun GoalsScreen(
     movement: MovementStatus,
     learning: LearningStatus,
     devotional: DevotionalStatus,
+    review: WeeklyReviewStatus,
     installedApps: List<AppInfo>,
     usageAccessGranted: Boolean,
     nowMillis: Long,
@@ -85,6 +68,18 @@ fun GoalsScreen(
         if (devotional.enabled) {
             item(key = "devotional") {
                 AppCard(onClick = { onOpen(GoalPage.DEVOTIONAL) }) { DevotionalHomeCard(devotional) }
+            }
+        }
+        item(key = "review") {
+            AppCard(onClick = { onOpen(GoalPage.REVIEW) }) {
+                val plan = review.plan
+                GoalCardHeader(
+                    icon = Icons.AutoMirrored.Filled.EventNote,
+                    title = stringResource(R.string.review_title),
+                    headline = if (plan != null) stringResource(R.string.review_this_week, plan)
+                    else stringResource(R.string.review_invite),
+                    done = plan != null
+                )
             }
         }
         val missingMovement = movementAvailable && !movementInUse

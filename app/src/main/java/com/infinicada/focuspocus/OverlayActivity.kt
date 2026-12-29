@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Timer
@@ -78,6 +79,7 @@ import com.infinicada.focuspocus.limit.WellGroups
 import com.infinicada.focuspocus.limit.WellMath
 import com.infinicada.focuspocus.limit.WellSnapshot
 import com.infinicada.focuspocus.model.PactIntention
+import com.infinicada.focuspocus.navigation.GoalPage
 import com.infinicada.focuspocus.ui.components.AppBackground
 import com.infinicada.focuspocus.ui.components.IconBadge
 import com.infinicada.focuspocus.ui.components.formatClock
@@ -230,6 +232,21 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         isPactOverlay = pactPackageName != null
         if (pactPackageName != null) {
             val now = System.currentTimeMillis()
+            if (DevotionalFirst.holds(this, now)) {
+                setContent {
+                    FocusPocusTheme(themeMode = themeMode, colorTheme = colorTheme) { key(blocksShown) {
+                        DevotionalFirstScreen(
+                            appName = appName,
+                            onWrite = {
+                                startActivity(GoalPage.intent(this, GoalPage.DEVOTIONAL))
+                                finishAndRemoveTask()
+                            },
+                            onDecline = { closeAndGoHome() }
+                        )
+                    } }
+                }
+                return
+            }
             val well = ManaWell.snapshot(prefs, now)
             val wellMinutes = well.availableMinutesAt(now)
             val todayOpens = intent.getIntExtra("pactTodayOpens", 0)
@@ -349,6 +366,7 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         intention: PactIntention? = null
     ) =
         grantAndLaunch(packageName) { prefs, now ->
+            if (DevotionalFirst.holds(this, now)) return@grantAndLaunch false
             val pacts = PactManager(prefs)
             if (pacts.isCoolingDown(packageName, now)) return@grantAndLaunch false
             val ratePercent = WellGroups.ratePercentFor(prefs, packageName)
@@ -492,6 +510,23 @@ private fun BlockLayout(
                 Spacer(modifier = Modifier.height(8.dp))
                 actions()
             }
+        }
+    }
+}
+
+/** In the morning, before today's devotional entry is written (see [DevotionalFirst]). */
+@Composable
+fun DevotionalFirstScreen(appName: String, onWrite: () -> Unit, onDecline: () -> Unit) {
+    BlockLayout(
+        icon = Icons.AutoMirrored.Filled.MenuBook,
+        title = stringResource(R.string.devotional_first_title),
+        body = stringResource(R.string.devotional_first_body, appName)
+    ) {
+        Button(onClick = onWrite, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.devotional_first_write))
+        }
+        TextButton(onClick = onDecline, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.overlay_pact_decline))
         }
     }
 }

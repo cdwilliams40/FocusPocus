@@ -907,4 +907,44 @@
     <string name="spellbook_no_talismans">Start and stop sessions by tapping a tag</string>
     <string name="spellbook_no_productive">Earn points for time well spent</string>
     <string name="overlay_pact_choose">Choose how long</string>
+
+    <!-- Goal reminders, weekly review, devotional before apps, widget -->
+    <string name="review_title">Weekly review</string>
+    <string name="review_invite">See how last week went and pick one thing to change.</string>
+    <string name="review_this_week">This week: %1$s</string>
+    <string name="review_week">%1$s – %2$s</string>
+    <string name="review_previous_plan">Your plan for that week: %1$s</string>
+    <string name="review_no_goals">No daily goals are on yet.</string>
+    <string name="review_time">Limited apps</string>
+    <string name="review_focus">Focus time</string>
+    <string name="review_question">What will you change this coming week?</string>
+    <string name="review_example">Walk after lunch, before opening Instagram</string>
+    <string name="review_keep_small">One small, specific change works better than several.</string>
+    <string name="review_earlier">Earlier plans</string>
+    <string name="reminder_enable">Remind me</string>
+    <string name="reminder_daily_desc">Once a day, and only if it isn\'t done yet</string>
+    <string name="reminder_weekly_desc">On Sundays, if you haven\'t done it yet</string>
+    <string name="reminder_time">At %1$s</string>
+    <string name="reminder_change">Change time</string>
+    <string name="reminder_blocked">Notifications are off for Focus Pocus, so reminders can\'t reach you.</string>
+    <string name="reminder_allow">Open notification settings</string>
+    <string name="reminder_channel_name">Goal reminders</string>
+    <string name="reminder_channel_desc">Reminders for daily goals that are still open, and for the weekly review</string>
+    <string name="reminder_movement_title">Your movement goal is still open</string>
+    <string name="reminder_movement_text" tools:ignore="PluralsCandidate">%1$s steps to go, or a %2$d-minute workout</string>
+    <string name="reminder_learning_title">Time for some learning</string>
+    <string name="reminder_devotional_title">Time for your devotional</string>
+    <string name="devotional_first">Devotional before apps</string>
+    <string name="devotional_first_desc">From 4 in the morning until noon, limited apps stay closed until you\'ve written today\'s entry.</string>
+    <string name="devotional_first_title">Devotional first</string>
+    <string name="devotional_first_body">%1$s opens once you\'ve written today\'s entry, or at noon.</string>
+    <string name="devotional_first_write">Write today\'s entry</string>
+    <string name="devotional_first_toast">Write today\'s devotional entry first, or wait until noon.</string>
+    <string name="widget_label">Focus Pocus today</string>
+    <string name="widget_description">Your time left and today\'s goals</string>
+    <string name="widget_time_left" tools:ignore="PluralsCandidate">%1$d min left</string>
+    <string name="widget_no_goals">No goals for today</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_to_do">To do</string>
+    <string name="widget_steps_of">%1$s of %2$s steps</string>
 </resources>

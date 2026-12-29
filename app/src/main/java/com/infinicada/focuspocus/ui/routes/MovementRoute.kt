@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.infinicada.focuspocus.movement.SyncReason
+import com.infinicada.focuspocus.navigation.GoalPage
 import com.infinicada.focuspocus.ui.screens.MovementScreen
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
 import kotlinx.coroutines.delay
@@ -22,7 +23,8 @@ fun MovementRoute(
     settingsVM: SettingsViewModel,
     onOpenSettings: () -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRequestNotifications: () -> Unit = {}
 ) {
     val gate by settingsVM.wellRefillGate.collectAsStateWithLifecycle()
     val status by settingsVM.movementStatus.collectAsStateWithLifecycle()
@@ -55,6 +57,7 @@ fun MovementRoute(
         onCheckNow = { settingsVM.checkMovement(SyncReason.ASKED) },
         onOpenSettings = onOpenSettings,
         onNavigateBack = onNavigateBack,
-        modifier = modifier
+        modifier = modifier,
+        reminder = { GoalReminder(settingsVM, GoalPage.MOVEMENT, onRequestNotifications) }
     )
 }

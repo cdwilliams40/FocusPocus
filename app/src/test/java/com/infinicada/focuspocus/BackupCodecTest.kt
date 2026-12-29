@@ -214,6 +214,8 @@ class BackupCodecTest {
             Constants.PrefsKeys.WELL_GATE_PENDING_LEARNING_APPS,
             Constants.PrefsKeys.WELL_GATE_PENDING_LEARNING_STRICT,
             Constants.PrefsKeys.WELL_MOVEMENT_REST_DAYS,
+            // Which reminders this phone has already handled today
+            Constants.PrefsKeys.GOAL_REMINDERS_SHOWN,
             // Which migrations this device's data has been through
             Constants.PrefsKeys.SCHEMA_VERSION
         )

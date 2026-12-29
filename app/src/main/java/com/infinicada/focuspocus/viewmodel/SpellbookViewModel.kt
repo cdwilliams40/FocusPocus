@@ -220,6 +220,10 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
         }
         val now = System.currentTimeMillis()
         pactManager.takeLapsedAllowance(packageName, now)
+        if (com.infinicada.focuspocus.DevotionalFirst.holds(getApplication(), now)) {
+            Toast.makeText(getApplication(), R.string.devotional_first_toast, Toast.LENGTH_LONG).show()
+            return false
+        }
         // After a pact the app rests for as long as that pact was used.
         pactManager.cooldownUntil(packageName, now)?.let { until ->
             Toast.makeText(

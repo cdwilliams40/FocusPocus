@@ -15,8 +15,13 @@ import com.infinicada.focuspocus.DevotionalEntry
 import com.infinicada.focuspocus.DevotionalStatus
 import com.infinicada.focuspocus.DevotionalStore
 import com.infinicada.focuspocus.FocusPocusApplication
+import com.infinicada.focuspocus.GoalReminders
 import com.infinicada.focuspocus.Learning
 import com.infinicada.focuspocus.LearningStatus
+import com.infinicada.focuspocus.TodayWidget
+import com.infinicada.focuspocus.WeeklyReviewStatus
+import com.infinicada.focuspocus.WeeklyReviews
+import com.infinicada.focuspocus.navigation.GoalPage
 import com.infinicada.focuspocus.Progression
 import com.infinicada.focuspocus.SessionManager
 import com.infinicada.focuspocus.data.SettingsRepository
@@ -130,6 +135,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val devotionalStore = DevotionalStore.of(application)
     private val _devotionalStatus = MutableStateFlow(readDevotional())
     val devotionalStatus: StateFlow<DevotionalStatus> = _devotionalStatus.asStateFlow()
+    private val _reviewStatus = MutableStateFlow(WeeklyReviews.status(appPrefs))
+    val reviewStatus: StateFlow<WeeklyReviewStatus> = _reviewStatus.asStateFlow()
+
+    /** Minutes since midnight for each reminder that is on. */
+    private val _reminders = MutableStateFlow(GoalReminders.times(appPrefs))
+    val reminders: StateFlow<Map<GoalPage, Int>> = _reminders.asStateFlow()
     private val _movementChecking = MutableStateFlow(false)
     val movementChecking: StateFlow<Boolean> = _movementChecking.asStateFlow()
 
@@ -156,11 +167,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
         repo.setThemeMode(mode)
+        TodayWidget.refresh(getApplication())
     }
 
     fun setColorTheme(theme: ColorTheme) {
         _colorTheme.value = theme
         repo.setColorTheme(theme)
+        TodayWidget.refresh(getApplication())
     }
 
     fun setBreakDuration(minutes: Int) {
@@ -344,6 +357,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         checkMovement(SyncReason.VIEWED)
         refreshLearning()
         refreshDevotional()
+        _reviewStatus.value = WeeklyReviews.status(appPrefs)
     }
 
     /** Counts today's minutes again; time already spent may meet a new goal. */
@@ -364,7 +378,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private fun readDevotional() = DevotionalStatus(
         enabled = appPrefs.getBoolean(Constants.PrefsKeys.DEVOTIONAL_ENABLED, false),
-        entries = devotionalStore.entries()
+        entries = devotionalStore.entries(),
+        beforeApps = appPrefs.getBoolean(Constants.PrefsKeys.DEVOTIONAL_FIRST_ENABLED, false)
     )
 
     /** Moves on to a new day; the entries only change from here. */
@@ -374,17 +389,48 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun setDevotionalEnabled(enabled: Boolean) {
         appPrefs.edit { putBoolean(Constants.PrefsKeys.DEVOTIONAL_ENABLED, enabled) }
+        devotionalChanged()
+    }
+
+    fun setDevotionalFirst(enabled: Boolean) {
+        appPrefs.edit { putBoolean(Constants.PrefsKeys.DEVOTIONAL_FIRST_ENABLED, enabled) }
+        devotionalChanged()
+    }
+
+    private fun devotionalChanged() {
         _devotionalStatus.value = readDevotional()
+        goalsChanged()
+    }
+
+    /** Keeps what shows the goals outside the app in step. */
+    private fun goalsChanged() {
+        GoalReminders.clearDone(getApplication())
+        TodayWidget.refresh(getApplication())
+    }
+
+    // ── Weekly review and reminders ──
+
+    fun saveWeeklyPlan(sundayKey: String, plan: String) {
+        WeeklyReviews.save(appPrefs, sundayKey, plan)
+        _reviewStatus.value = WeeklyReviews.status(appPrefs)
+        goalsChanged()
+    }
+
+    /** Null turns [page]'s reminder off. */
+    fun setReminder(page: GoalPage, minute: Int?) {
+        GoalReminders.set(appPrefs, page, minute)
+        _reminders.value = GoalReminders.times(appPrefs)
+        com.infinicada.focuspocus.RitualAlarmScheduler.scheduleNext(getApplication())
     }
 
     fun saveDevotional(dayKey: String, entry: DevotionalEntry) {
         devotionalStore.save(dayKey, entry)
-        _devotionalStatus.value = readDevotional()
+        devotionalChanged()
     }
 
     fun deleteDevotional(dayKey: String) {
         devotionalStore.delete(dayKey)
-        _devotionalStatus.value = readDevotional()
+        devotionalChanged()
     }
 
     // ── Movement goal ──
@@ -445,6 +491,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             } finally {
                 _movementStatus.value = movementSync.status()
                 _movementChecking.value = false
+                goalsChanged()
             }
         }
     }

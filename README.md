@@ -35,6 +35,18 @@ A focus app for Android built on three ideas: your most distracting apps share o
 - Note what you read each day, with optional notes. A day with an entry is a day done; you can fill in or change an earlier day
 - A **journal** of every entry, newest first, that you can search. It is kept until you delete it, and never leaves the phone except in a backup file you make
 - It has a streak but doesn't affect the time bank
+- Optional **Devotional before apps**: from 4 in the morning until noon, limited apps stay closed until today's entry is written. Any entry will do and it can be turned off at once, so it's a nudge, not a lock
+
+### Reminders
+- Each goal's page can set one daily **reminder** at a time you pick. It only comes if the goal is still open, and goes away once it's met; the movement one checks Garmin first and says how many steps are left
+- Tapping it opens the goal's page, or the learning app itself when the goal has just one
+
+### Weekly Review
+- Opens every Sunday: how each goal went, time in limited apps against the week before, focus time, and last week's plan
+- One question, **what will you change this coming week?** The answer stays on the Goals tab all week and comes back in the next review. A Sunday reminder is optional
+
+### Home Screen Widget
+- The time left and today's goals, in the app's colors. Tap a goal to open its page
 
 ### Focus Sessions
 - **Block lists** either block the apps you pick or allow only those; optionally add newly installed apps automatically
@@ -169,6 +181,7 @@ The app has four tabs, with your points and Settings in the top bar.
 
 ### Goals
 - A card for each daily goal you use (**Movement**, **Learning**, **Devotional**) with today and the last seven days; tap one for its page. Goals you don't use yet are listed below, ready to set up
+- The **weekly review**, and the plan you made in it
 
 ### Insights
 - See [Insights](#insights) above
@@ -197,6 +210,9 @@ app/src/main/java/com/infinicada/focuspocus/
 ├── Progression.kt, ManaRules.kt, TrialEngine.kt  # Points, their rules, and challenges
 ├── Learning.kt                        # Learning goal: minutes in chosen apps
 ├── Devotional.kt                      # Devotional journal and streak
+├── GoalReminders.kt, GoalsToday.kt    # Daily reminders; which goals are still open
+├── WeeklyReview.kt                    # The plan made in each Sunday's review
+├── TodayWidget.kt                     # Home Screen widget
 ├── ProductiveApps.kt                  # Productive apps that earn points
 ├── Migrations.kt                      # Stored-data schema steps
 ├── BackupCodec.kt                     # Backup export / import

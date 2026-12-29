@@ -210,6 +210,15 @@ object Constants {
 
         // Daily devotional card; the journal has its own file (DevotionalStore)
         const val DEVOTIONAL_ENABLED = "devotionalEnabled"
+        // In the morning, limited apps wait for the day's entry (DevotionalFirst)
+        const val DEVOTIONAL_FIRST_ENABLED = "devotionalFirstEnabled"
+
+        // Goal page name -> minutes since midnight, and -> day it was last handled (GoalReminders)
+        const val GOAL_REMINDERS = "goalReminders"
+        const val GOAL_REMINDERS_SHOWN = "goalRemindersShown"
+
+        // Sunday (yyyyMMdd) -> what the user decided to change (WeeklyReviews)
+        const val WEEKLY_PLANS = "weeklyPlans"
 
         // Planned ritual exceptions (scheduleId -> list of yyyyMMdd skipped dates, requested >=24h ahead)
         const val RITUAL_EXCEPTIONS = "ritualExceptions"

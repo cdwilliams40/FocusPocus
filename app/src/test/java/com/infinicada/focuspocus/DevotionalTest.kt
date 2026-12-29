@@ -6,7 +6,6 @@ import com.infinicada.focuspocus.limit.GoalDays
 import com.infinicada.focuspocus.limit.LearningGoal
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.movement.MovementStatus
-import com.infinicada.focuspocus.ui.screens.goalsToday
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

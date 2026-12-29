@@ -369,7 +369,7 @@ fun ScreenTimeSection(range: InsightsRange, names: Map<String, String>) {
 // ────────────────────────────────────────────────────────────
 
 @Composable
-private fun Line(label: String, value: String) {
+internal fun Line(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -394,7 +394,7 @@ private fun Note(text: String) {
 }
 
 @Composable
-private fun periodDeltaText(deltaMinutes: Int, periodDays: Int): String {
+internal fun periodDeltaText(deltaMinutes: Int, periodDays: Int): String {
     val sign = if (deltaMinutes > 0) "+" else if (deltaMinutes < 0) "−" else ""
     val absText = minutesText(kotlin.math.abs(deltaMinutes))
     return if (periodDays == 1) {

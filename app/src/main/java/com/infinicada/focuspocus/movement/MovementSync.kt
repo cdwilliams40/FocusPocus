@@ -108,6 +108,13 @@ class MovementSync(
         return sinceLast >= gap
     }
 
+    /** [run], if [reason] warrants a check now. */
+    fun runIfDue(reason: SyncReason): Boolean {
+        val due = isDue(reason, System.currentTimeMillis(), DayKey.today())
+        if (due) run()
+        return due
+    }
+
     /**
      * Runs one check of today. Workouts are skipped once the steps meet the
      * goal, unless [everything] is wanted for display. Blocks on the network:
@@ -335,11 +342,7 @@ class MovementSync(
             try {
                 executor.execute {
                     try {
-                        val sync = of(app)
-                        if (sync.isDue(reason, System.currentTimeMillis(), DayKey.today())) {
-                            sync.run()
-                            onDone()
-                        }
+                        if (of(app).runIfDue(reason)) onDone()
                     } catch (e: Exception) {
                         // The class only: a message could quote the request.
                         Log.e(TAG, "Movement check failed: ${e.javaClass.simpleName}")

@@ -929,4 +929,44 @@
     <string name="spellbook_no_talismans">Démarrez et arrêtez une session en touchant un tag</string>
     <string name="spellbook_no_productive">Gagnez des points pour le temps bien utilisé</string>
     <string name="overlay_pact_choose">Choisissez une durée</string>
+
+    <!-- Goal reminders, weekly review, devotional before apps, widget -->
+    <string name="review_title">Bilan de la semaine</string>
+    <string name="review_invite">Voyez comment s\'est passée la semaine et choisissez une chose à changer.</string>
+    <string name="review_this_week">Cette semaine : %1$s</string>
+    <string name="review_week">%1$s – %2$s</string>
+    <string name="review_previous_plan">Votre intention pour cette semaine-là : %1$s</string>
+    <string name="review_no_goals">Aucun objectif quotidien n\'est encore activé.</string>
+    <string name="review_time">Applications limitées</string>
+    <string name="review_focus">Temps de concentration</string>
+    <string name="review_question">Que changerez-vous la semaine qui vient ?</string>
+    <string name="review_example">Marcher après le déjeuner, avant d\'ouvrir Instagram</string>
+    <string name="review_keep_small">Un petit changement précis vaut mieux que plusieurs.</string>
+    <string name="review_earlier">Intentions précédentes</string>
+    <string name="reminder_enable">Me le rappeler</string>
+    <string name="reminder_daily_desc">Une fois par jour, seulement si ce n\'est pas encore fait</string>
+    <string name="reminder_weekly_desc">Le dimanche, si ce n\'est pas encore fait</string>
+    <string name="reminder_time">À %1$s</string>
+    <string name="reminder_change">Changer l\'heure</string>
+    <string name="reminder_blocked">Les notifications de Focus Pocus sont désactivées : les rappels ne peuvent pas vous parvenir.</string>
+    <string name="reminder_allow">Ouvrir les réglages de notification</string>
+    <string name="reminder_channel_name">Rappels des objectifs</string>
+    <string name="reminder_channel_desc">Rappels pour les objectifs quotidiens encore à faire et pour le bilan de la semaine</string>
+    <string name="reminder_movement_title">Votre objectif de mouvement reste à faire</string>
+    <string name="reminder_movement_text">Encore %1$s pas, ou un entraînement de %2$d minutes</string>
+    <string name="reminder_learning_title">C\'est le moment d\'apprendre</string>
+    <string name="reminder_devotional_title">C\'est l\'heure de votre méditation</string>
+    <string name="devotional_first">La méditation avant les applications</string>
+    <string name="devotional_first_desc">De 4 h du matin à midi, les applications limitées restent fermées tant que vous n\'avez pas écrit l\'entrée du jour.</string>
+    <string name="devotional_first_title">La méditation d\'abord</string>
+    <string name="devotional_first_body">%1$s s\'ouvrira une fois l\'entrée du jour écrite, ou à midi.</string>
+    <string name="devotional_first_write">Écrire l\'entrée du jour</string>
+    <string name="devotional_first_toast">Écrivez d\'abord votre méditation du jour, ou attendez midi.</string>
+    <string name="widget_label">Focus Pocus aujourd\'hui</string>
+    <string name="widget_description">Votre temps restant et les objectifs du jour</string>
+    <string name="widget_time_left">%1$d min restantes</string>
+    <string name="widget_no_goals">Aucun objectif aujourd\'hui</string>
+    <string name="widget_done">Fait</string>
+    <string name="widget_to_do">À faire</string>
+    <string name="widget_steps_of">%1$s sur %2$s pas</string>
 </resources>

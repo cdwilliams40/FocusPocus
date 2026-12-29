@@ -40,6 +40,8 @@ object PactNotifier {
     }
 
     fun update(context: Context) {
+        // Whatever changes a pact changes the time left.
+        TodayWidget.refresh(context)
         try {
             val prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager

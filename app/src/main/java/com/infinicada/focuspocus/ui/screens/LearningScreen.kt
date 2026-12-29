@@ -68,7 +68,8 @@ fun LearningScreen(
     onOpenApp: (packageName: String) -> Unit,
     onOpenSettings: () -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reminder: @Composable () -> Unit = {}
 ) {
     var fourWeeks by rememberSaveable { mutableStateOf(false) }
     val days = remember(status.todayKey, fourWeeks) {
@@ -100,6 +101,7 @@ fun LearningScreen(
                 }
             }
         }
+        if (status.goal.enabled) item { reminder() }
         item { GoalRangeChoice(fourWeeks, onChange = { fourWeeks = it }) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

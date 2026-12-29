@@ -24,7 +24,7 @@ import com.infinicada.focuspocus.navigation.WellRoute
 import com.infinicada.focuspocus.ui.screens.WellAppsScreen
 import com.infinicada.focuspocus.ui.screens.WellGroupActions
 import com.infinicada.focuspocus.ui.screens.WellHomeScreen
-import com.infinicada.focuspocus.ui.screens.goalsToday
+import com.infinicada.focuspocus.goalsToday
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
