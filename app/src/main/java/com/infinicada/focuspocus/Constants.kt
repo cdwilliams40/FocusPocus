@@ -107,7 +107,7 @@ object Constants {
         // One-time "Pacts are now your home screen" note for users updating in
         const val PACTS_HOME_INTRO_SHOWN = "pactsHomeIntroShown"
 
-        // Analytics consent
+        // Crash report consent; the names date from when it covered analytics too
         const val ANALYTICS_CONSENT = "analyticsConsent"
         const val ANALYTICS_CONSENT_SHOWN = "analyticsConsentShown"
 

@@ -114,6 +114,8 @@ fun SettingsScreen(
     onFixBattery: () -> Unit,
     modifier: Modifier = Modifier,
     onFixExactAlarms: () -> Unit = {},
+    createDiagnostics: () -> String = { "" },
+    onShareDiagnostics: (String) -> Unit = {},
     enforcementLog: List<com.infinicada.focuspocus.EnforcementLogEntry> = emptyList(),
     onClearEnforcementLog: () -> Unit = {},
     themeMode: ThemeMode,
@@ -339,6 +341,8 @@ fun SettingsScreen(
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
+                DiagnosticsCard(createDiagnostics, onShareDiagnostics)
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -895,6 +899,49 @@ private fun themeName(mode: ThemeMode): String = stringResource(
         ThemeMode.SYSTEM -> R.string.settings_theme_system
     }
 )
+
+/** Shows the diagnostics report first, so nothing is shared unseen. */
+@Composable
+private fun DiagnosticsCard(createReport: () -> String, onShare: (String) -> Unit) {
+    var report by rememberSaveable { mutableStateOf<String?>(null) }
+    AppCard {
+        Column {
+            Text(stringResource(R.string.diagnostics_title), style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.diagnostics_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedButton(onClick = { report = createReport() }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.diagnostics_button))
+            }
+        }
+    }
+    report?.let { text ->
+        AlertDialog(
+            onDismissRequest = { report = null },
+            title = { Text(stringResource(R.string.diagnostics_preview_title)) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.diagnostics_preview_note), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    report = null
+                    onShare(text)
+                }) { Text(stringResource(R.string.diagnostics_share)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { report = null }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
+    }
+}
 
 @Composable
 private fun colorThemeName(theme: ColorTheme): String = stringResource(

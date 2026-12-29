@@ -158,7 +158,7 @@ The app has four tabs, with your points and Settings in the top bar.
 - See [Insights](#insights) above
 
 ### Settings
-- One page each for permissions, the time bank, the movement goal, focus sessions (breaks, emergency stop, Do Not Disturb, NFC lock), points and challenges, strict mode, appearance (three color themes, dark by default), backup, and privacy
+- One page each for permissions (with the blocking log and a diagnostics report you can read, then share), the time bank, the movement goal, focus sessions (breaks, emergency stop, Do Not Disturb, NFC lock), points and challenges, strict mode, appearance (three color themes, dark by default), backup, and privacy
 
 ## Tech Stack
 
@@ -167,7 +167,7 @@ The app has four tabs, with your points and Settings in the top bar.
 - **Min SDK**: 29 (Android 10)
 - **Target SDK**: 37
 - **Architecture**: Single activity, Compose UI with ViewModels, repository-based data layer on SharedPreferences, versioned migrations (`Migrations.kt`)
-- **Libraries**: kotlinx.serialization, Firebase Crashlytics & Analytics
+- **Libraries**: kotlinx.serialization, Firebase Crashlytics
 
 ## Project Structure
 

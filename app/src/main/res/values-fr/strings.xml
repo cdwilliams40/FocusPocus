@@ -242,8 +242,8 @@
     <string name="device_admin_support_short">Focus Pocus limite cette application.</string>
     <string name="device_admin_support_long">Pour utiliser cette application, ouvrez Focus Pocus, trouvez-la sur l\'Accueil et touchez Ouvrir.</string>
     <string name="settings_privacy">Confidentialité</string>
-    <string name="settings_analytics">Partager les analyses</string>
-    <string name="settings_analytics_desc">Envoyer des rapports de plantage anonymes et des données d\'utilisation pour améliorer l\'application</string>
+    <string name="settings_analytics">Envoyer les rapports de plantage</string>
+    <string name="settings_analytics_desc">En cas de plantage, envoyer ce qui s\'est passé avec le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie.</string>
 
     <!-- InsightsScreen -->
     <string name="insights_avg_session">Session moyenne</string>
@@ -277,9 +277,9 @@
     <string name="onboarding_done_title">Tout est prêt</string>
     <string name="onboarding_done_desc">Vos applications limitées attendent maintenant que vous choisissiez une durée. Lancez une session depuis l\'onglet Focus, ou réglez des horaires et des tags NFC dans Règles.</string>
     <string name="onboarding_analytics_title">Aidez à améliorer Focus Pocus</string>
-    <string name="onboarding_analytics_desc">Nous utilisons des rapports de plantage anonymes et des statistiques d\'utilisation pour corriger les bugs et améliorer l\'application. Aucune donnée personnelle n\'est collectée. Vous pouvez modifier ce choix à tout moment dans les paramètres.</string>
-    <string name="onboarding_analytics_toggle">Partager les analyses</string>
-    <string name="onboarding_analytics_toggle_desc">Envoyer des rapports de plantage anonymes et des données d\'utilisation</string>
+    <string name="onboarding_analytics_desc">Si l\'application plante, un rapport peut être envoyé via Firebase, un service de Google : ce qui s\'est passé, le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie. Vous pouvez changer cela à tout moment dans les paramètres.</string>
+    <string name="onboarding_analytics_toggle">Envoyer les rapports de plantage</string>
+    <string name="onboarding_analytics_toggle_desc">Désactivé tant que vous ne l\'activez pas</string>
 
     <!-- RitualsScreen -->
     <string name="rituals_create_content_desc">Nouvel horaire</string>
@@ -399,10 +399,10 @@
     <string name="app_picker_clear_search">Effacer la recherche</string>
     <string name="app_picker_search_hint">Rechercher des applications</string>
 
-    <!-- Analytics Consent Dialog -->
+    <!-- Crash report consent dialog -->
     <string name="consent_dialog_title">Aidez à améliorer Focus Pocus</string>
-    <string name="consent_dialog_message">Souhaitez-vous partager des rapports de plantage anonymes et des statistiques d\'utilisation ? Cela nous aide à corriger les bugs et à améliorer l\'application. Aucune donnée personnelle n\'est collectée.\n\nVous pouvez modifier ce choix à tout moment dans les paramètres.</string>
-    <string name="consent_dialog_accept">Partager les analyses</string>
+    <string name="consent_dialog_message">Voulez-vous envoyer un rapport quand l\'application plante ? Il passe par Firebase, un service de Google, et contient ce qui s\'est passé, le modèle du téléphone et la version d\'Android. Votre utilisation de l\'application n\'est pas suivie.\n\nVous pouvez changer cela à tout moment dans les paramètres.</string>
+    <string name="consent_dialog_accept">Envoyer les rapports</string>
     <string name="consent_dialog_decline">Non merci</string>
 
     <!-- Ajouts récents (traductions) -->
@@ -518,6 +518,13 @@
     <string name="settings_enforcement_log_title">Journal de blocage</string>
     <string name="settings_enforcement_log_empty">Rien d\'enregistré pour l\'instant.</string>
     <string name="settings_enforcement_log_clear">Effacer</string>
+    <string name="diagnostics_title">Quelque chose ne marche pas ?</string>
+    <string name="diagnostics_desc">Créez un rapport sur les autorisations, les réglages et les blocages récents, puis partagez-le avec la personne qui vous aide.</string>
+    <string name="diagnostics_button">Partager le diagnostic</string>
+    <string name="diagnostics_preview_title">Vérifiez avant de partager</string>
+    <string name="diagnostics_preview_note">Ce rapport liste vos applications, listes de blocage et horaires. Votre clé Garmin, les identifiants de vos tags NFC et votre historique d\'utilisation n\'y figurent pas.</string>
+    <string name="diagnostics_share">Partager</string>
+    <string name="diagnostics_failed">Impossible de partager le rapport</string>
     <string name="protection_alert_channel_name">Blocage désactivé</string>
     <string name="protection_alert_channel_description">Quand Android désactive Focus Pocus alors qu\'il devrait bloquer</string>
     <string name="protection_alert_title">Focus Pocus ne bloque plus</string>

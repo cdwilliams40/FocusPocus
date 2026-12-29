@@ -199,6 +199,14 @@ Removed keys are named only in `Migrations.LegacyKeys`.
 through the same migration steps. Every prefs key is classified as exported
 or device-local, and `BackupCodecTest` fails on an unclassified one.
 
+## Diagnostics
+
+`Diagnostics` builds a text report the user reads and then shares by hand
+(Settings > Permissions). It prints an explicit list of settings keys, so a
+new key stays out until it is added there. It never reads the Garmin key and
+replaces NFC tag ids. Crashlytics is the only thing that reports on its own,
+and only with consent; there is no usage analytics.
+
 ## Working on it
 
 - Build and test: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`.

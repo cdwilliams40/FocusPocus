@@ -239,8 +239,8 @@
     <string name="device_admin_support_short">Focus Pocus limits this app.</string>
     <string name="device_admin_support_long">To use this app, open Focus Pocus, find it on Home and tap Open.</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_analytics">Share analytics</string>
-    <string name="settings_analytics_desc">Send anonymous crash reports and usage data to help improve the app</string>
+    <string name="settings_analytics">Send crash reports</string>
+    <string name="settings_analytics_desc">When the app crashes, send what went wrong with your phone model and Android version. How you use the app isn\'t tracked.</string>
 
     <!-- InsightsScreen -->
     <string name="insights_avg_session">Average session</string>
@@ -274,9 +274,9 @@
     <string name="onboarding_done_title">You\'re all set</string>
     <string name="onboarding_done_desc">Your limited apps now wait for you to choose a time. Start a focus session from the Focus tab, or set up schedules and NFC tags under Rules.</string>
     <string name="onboarding_analytics_title">Help improve Focus Pocus</string>
-    <string name="onboarding_analytics_desc">We use anonymous crash reports and usage statistics to fix bugs and improve the app. No personal data is collected. You can change this anytime in Settings.</string>
-    <string name="onboarding_analytics_toggle">Share analytics</string>
-    <string name="onboarding_analytics_toggle_desc">Send anonymous crash reports and usage data</string>
+    <string name="onboarding_analytics_desc">If the app crashes, a report can be sent through Google\'s Firebase with what went wrong, your phone model and Android version. How you use the app isn\'t tracked. You can change this anytime in Settings.</string>
+    <string name="onboarding_analytics_toggle">Send crash reports</string>
+    <string name="onboarding_analytics_toggle_desc">Off unless you turn it on</string>
 
     <!-- RitualsScreen -->
     <string name="rituals_create_content_desc">New schedule</string>
@@ -407,10 +407,10 @@
     <string name="app_picker_clear_search">Clear search</string>
     <string name="app_picker_search_hint">Search apps</string>
 
-    <!-- Analytics Consent Dialog -->
+    <!-- Crash report consent dialog -->
     <string name="consent_dialog_title">Help improve Focus Pocus</string>
-    <string name="consent_dialog_message">Would you like to share anonymous crash reports and usage statistics? This helps us fix bugs and improve the app. No personal data is collected.\n\nYou can change this anytime in Settings.</string>
-    <string name="consent_dialog_accept">Share analytics</string>
+    <string name="consent_dialog_message">Would you like to send a report when the app crashes? It goes through Google\'s Firebase with what went wrong, your phone model and Android version. How you use the app isn\'t tracked.\n\nYou can change this anytime in Settings.</string>
+    <string name="consent_dialog_accept">Send crash reports</string>
     <string name="consent_dialog_decline">No thanks</string>
 
     <!-- Progression: general -->
@@ -502,6 +502,13 @@
     <string name="settings_enforcement_log_title">Blocking log</string>
     <string name="settings_enforcement_log_empty">Nothing recorded yet.</string>
     <string name="settings_enforcement_log_clear">Clear log</string>
+    <string name="diagnostics_title">Something not working?</string>
+    <string name="diagnostics_desc">Create a report about permissions, settings and recent blocking, and share it with whoever is helping you.</string>
+    <string name="diagnostics_button">Share diagnostics</string>
+    <string name="diagnostics_preview_title">Check before sharing</string>
+    <string name="diagnostics_preview_note">This lists your apps, block lists and schedules. Your Garmin key, NFC tag IDs and usage history are left out.</string>
+    <string name="diagnostics_share">Share</string>
+    <string name="diagnostics_failed">Couldn\'t share the report</string>
     <string name="protection_alert_channel_name">Blocking is off</string>
     <string name="protection_alert_channel_description">When Android turns off Focus Pocus while it should be blocking</string>
     <string name="protection_alert_title">Focus Pocus isn\'t blocking</string>
