@@ -30,9 +30,11 @@ migration for no gain. String resource names follow the code.
 ## Look
 
 - Dark unless the user picks otherwise, launch window included.
-- Flat neutral surfaces and one green accent, for things to tap and time
-  left. Amber marks points and things that are waiting, red what needs
-  attention. No gradients, glows or decorative fonts.
+- Flat surfaces from one palette: slate `2A3D45`, sand `DDC9B4`, taupes
+  `BCAC9B` and `7A6C5D`, rose `C17C74`. On dark, slate is the background and
+  sand is the accent for things to tap and time left; on light it is the
+  other way round. Taupe marks points and things that are waiting, rose what
+  needs attention. No gradients, glows or decorative fonts.
 - The pieces are in `ui/components/AppComponents.kt`: `AppCard`, `NavRow`,
   `SwitchRow`, `RadioRow`, `RingGauge`, `IconBadge`, `SectionHeader`. Use
   them before writing a new row.
@@ -171,8 +173,8 @@ also writes the per-day `ManaHistory`.
   every figure on the Insights screen, for today, 7 days or 30 days. It has
   no Android dependencies and is unit-tested.
 - Charts (`ui/screens/insights/InsightsCharts.kt`) are thin bars with a
-  tap-to-read caption. Stacked series use the first three colours of the
-  data-viz reference palette, with a legend that carries values.
+  tap-to-read caption. Stacked series use rose, blue and gold in that
+  order (`seriesColors`), with a legend that carries values.
 
 ## Stored data and migrations
 
