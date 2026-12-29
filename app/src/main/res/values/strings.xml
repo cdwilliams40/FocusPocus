@@ -106,6 +106,11 @@
     <string name="settings_well_title">Time bank</string>
     <string name="settings_well_desc">All your limited apps share this time, so moving on to the next app uses the same minutes. When it runs out, they stay closed until it refills or you add time with points.</string>
     <string name="settings_well_capacity">Holds up to %d min</string>
+    <string name="overlay_well_cooldown_title">%s is resting</string>
+    <string name="overlay_well_cooldown_body">After you close %s, it rests for as long as you used it.</string>
+    <string name="overlay_well_cooldown_eta">You can open it again in %s.</string>
+    <string name="well_cooldown_toast">%1$s is resting. You can open it again in %2$s.</string>
+    <string name="home_request_cooldown">Resting, %s left</string>
     <string name="settings_well_refill_toggle">Refill over time</string>
     <string name="settings_well_refill_toggle_desc">When off, time only comes back when you add it with points.</string>
     <string name="settings_well_refill">Refills 1 min every %d min</string>
@@ -335,6 +340,7 @@
     <string name="overlay_wait">Wait %ds\u2026</string>
     <string name="overlay_pact_prompt">How long do you need %s?</string>
     <string name="overlay_pact_well_desc">This comes out of your time bank. %s closes again when it runs out.</string>
+    <string name="overlay_pact_cooldown_note">Afterwards, %s rests for as long as you used it. Close it early to rest less.</string>
     <string name="overlay_pact_wait">You can choose in %d…</string>
     <plurals name="overlay_pact_choice_minutes">
         <item quantity="one">%d min</item>
@@ -555,6 +561,36 @@
     <string name="well_apps_clear_substitute">Clear</string>
     <string name="well_apps_keep">Keep</string>
     <string name="well_apps_remove">Remove</string>
+    <string name="overlay_pact_cooldown_note_group">Afterwards, every app in %s rests for as long as you used this one. Close it early to rest less.</string>
+    <string name="overlay_well_cooldown_body_group">After you use any app in %s, the whole group rests for as long as you used it.</string>
+    <string name="well_groups_title">Groups</string>
+    <string name="well_groups_intro">Apps in a group rest together, so switching from one to another doesn\'t skip the rest. A group can also cost more or less time than usual. Stricter changes apply now; looser ones wait 24 hours.</string>
+    <string name="well_groups_new">New group</string>
+    <string name="well_group_rate">Costs %d%% of the time you use</string>
+    <plurals name="well_group_members">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="well_group_rate_pending">Drops to %1$d%% in %2$s</string>
+    <string name="well_group_cancel_change">Cancel change</string>
+    <string name="well_group_set_rate">Cost</string>
+    <string name="well_group_rename">Rename</string>
+    <string name="well_group_delete">Delete</string>
+    <string name="well_group_delete_refused_toast">Move this group\'s apps out before deleting it</string>
+    <string name="well_group_name_label">Name</string>
+    <string name="well_group_rename_title">Rename group</string>
+    <string name="well_group_rate_example" tools:ignore="PluralsCandidate">%1$d min open takes %2$d min from the time bank</string>
+    <string name="well_group_rate_title">Cost of %s</string>
+    <string name="well_group_rate_hint">Raising the cost applies now; lowering it waits 24 hours.</string>
+    <string name="well_group_rate_choice">%d%%</string>
+    <string name="well_group_rate_queued_toast">The lower cost takes effect in 24 hours</string>
+    <string name="well_app_group">Group: %s</string>
+    <string name="well_app_no_group">No group</string>
+    <string name="well_app_group_pending">Moves to %1$s in %2$s</string>
+    <string name="well_app_group_pending_none">Leaves its group in %s</string>
+    <string name="well_app_set_group">Group</string>
+    <string name="well_app_pick_group">Group for %s</string>
+    <string name="well_app_group_queued_toast">This makes the limit looser, so it takes effect in 24 hours</string>
 
     <!-- Talisman sessions (2.0) -->
     <string name="toast_session_already_running">A session is already running</string>

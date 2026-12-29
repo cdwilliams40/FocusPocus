@@ -13,6 +13,8 @@ A focus app for Android built on three ideas: your most distracting apps share o
 - The time bank holds 30 minutes by default and **refills on its own** (one minute every 20 by default); there is no midnight reset to binge against. Refill can also pause during **quiet hours** or until you have finished a focus session that day
 - When the minutes run out the app simply closes; a message warns you a minute before
 - **Close** ends an open app's time early and returns the unused minutes
+- After you use an app it **rests for as long as you used it**: ten minutes open means ten minutes before you can open it again. Closing it early shortens the rest
+- **Groups** of limited apps rest together, so switching between similar apps doesn't skip the rest. A group can also cost more or less time (25% to 200%)
 - The question screen shows how often you opened the app today, and can offer a **replacement app** ("Open Kindle instead") first
 - When you are out of time, the screen says when there will be enough again and offers to add time for points
 - **Removing an app from the list waits 24 hours**, and loosening the time bank's size or refill does too; adding apps and tightening are instant
@@ -156,7 +158,7 @@ The app has four tabs, with your points and Settings in the top bar.
 - The time bank: what's left, when it's full again, minutes used today, and a button to add time for points
 - Which of today's **goals** are still to do
 - Your **limited apps**, each with an **Open** or **Close** button. Open ones come first, then the most opened; apps the running focus session blocks are dimmed
-- **Edit** to add apps, set replacements, or remove apps (24 hours)
+- **Edit** to add apps, set replacements, make groups, or remove apps (24 hours)
 - Today's **challenges**
 
 ### Focus
@@ -200,7 +202,7 @@ app/src/main/java/com/infinicada/focuspocus/
 ├── BackupCodec.kt                     # Backup export / import
 ├── DeviceOwnerManager.kt              # Strict mode
 ├── handler/TriggerHandler.kt          # What an NFC tap means
-├── limit/                             # ManaWell, WellApps, PactManager, DailyHistory
+├── limit/                             # ManaWell, WellApps, WellGroups, PactManager, DailyHistory
 ├── movement/                          # Movement goal: Garmin client, key storage, sync
 ├── insights/InsightsReport.kt         # Every Insights figure, from stored history
 ├── data/, model/, navigation/, viewmodel/

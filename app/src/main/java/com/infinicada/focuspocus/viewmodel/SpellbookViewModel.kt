@@ -20,6 +20,9 @@ import com.infinicada.focuspocus.limit.OpenReflexTracker
 import com.infinicada.focuspocus.limit.PactManager
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.limit.WellGroup
+import com.infinicada.focuspocus.limit.WellGroupChange
+import com.infinicada.focuspocus.limit.WellGroups
 import com.infinicada.focuspocus.limit.WellMath
 import com.infinicada.focuspocus.limit.WellSnapshot
 import com.infinicada.focuspocus.data.BlockerListRepository
@@ -59,6 +62,13 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun getWellSnapshot(): WellSnapshot = ManaWell.snapshot(appPrefs)
 
+    /** Apps resting after a pact: package -> epoch millis their cooldown ends. */
+    fun getPactCooldowns(): Map<String, Long> = pactManager.activeCooldowns()
+
+    /** Each Well app's draw rate: package -> percent of a pact's length. */
+    fun getWellRatePercents(): Map<String, Int> =
+        WellGroups.ratePercents(appPrefs)
+
     fun creditProductive(): Long =
         com.infinicada.focuspocus.ProductiveApps.creditToday(getApplication(), appPrefs).manaEarned
 
@@ -77,6 +87,12 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
     private val _pendingRemovals = MutableStateFlow(WellApps.pendingRemovals(appPrefs))
     val pendingRemovals: StateFlow<Map<String, Long>> = _pendingRemovals.asStateFlow()
 
+    private val _wellGroups = MutableStateFlow(WellGroups.load(appPrefs))
+    val wellGroups: StateFlow<List<WellGroup>> = _wellGroups.asStateFlow()
+
+    private val _wellGroupChanges = MutableStateFlow(WellGroups.pendingChanges(appPrefs))
+    val wellGroupChanges: StateFlow<List<WellGroupChange>> = _wellGroupChanges.asStateFlow()
+
     private fun isBlockedBySession(packageName: String): Boolean =
         BlockerRepository.sessionBlockerFor(appPrefs, packageName) {
             AppUtils.isWhitelistBlockable(getApplication(), it)
@@ -88,7 +104,52 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
     private fun reloadWellApps() {
         _wellApps.value = WellApps.load(appPrefs)
         _pendingRemovals.value = WellApps.pendingRemovals(appPrefs)
+        _wellGroups.value = WellGroups.load(appPrefs)
+        _wellGroupChanges.value = WellGroups.pendingChanges(appPrefs)
         _dataVersion.value++
+    }
+
+    // ── Well groups ──
+
+    fun createWellGroup(name: String, ratePercent: Int) {
+        WellGroups.create(appPrefs, name, ratePercent)
+        reloadWellApps()
+    }
+
+    fun renameWellGroup(groupId: String, name: String) {
+        WellGroups.rename(appPrefs, groupId, name)
+        reloadWellApps()
+    }
+
+    fun deleteWellGroup(groupId: String) {
+        if (!WellGroups.delete(appPrefs, groupId)) {
+            Toast.makeText(getApplication(), R.string.well_group_delete_refused_toast, Toast.LENGTH_LONG).show()
+        }
+        reloadWellApps()
+    }
+
+    fun setWellGroupRate(groupId: String, ratePercent: Int) {
+        if (!WellGroups.requestRate(appPrefs, groupId, ratePercent)) {
+            Toast.makeText(getApplication(), R.string.well_group_rate_queued_toast, Toast.LENGTH_LONG).show()
+        }
+        reloadWellApps()
+    }
+
+    fun cancelWellGroupRateChange(groupId: String) {
+        WellGroups.cancelPendingRate(appPrefs, groupId)
+        reloadWellApps()
+    }
+
+    fun setWellAppGroup(packageName: String, groupId: String?) {
+        if (!WellGroups.requestMembership(appPrefs, packageName, groupId)) {
+            Toast.makeText(getApplication(), R.string.well_app_group_queued_toast, Toast.LENGTH_LONG).show()
+        }
+        reloadWellApps()
+    }
+
+    fun cancelWellAppGroupChange(packageName: String) {
+        WellGroups.cancelPendingMembership(appPrefs, packageName)
+        reloadWellApps()
     }
 
     fun addWellApps(packages: Collection<String>) {
@@ -159,14 +220,32 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
         }
         val now = System.currentTimeMillis()
         pactManager.takeLapsedAllowance(packageName, now)
-        if (!ManaWell.tryDraw(appPrefs, minutes, now, packageName = packageName)) {
+        // After a pact the app rests for as long as that pact was used.
+        pactManager.cooldownUntil(packageName, now)?.let { until ->
+            Toast.makeText(
+                getApplication(),
+                getApplication<Application>().getString(
+                    R.string.well_cooldown_toast,
+                    AppUtils.getAppName(getApplication(), packageName),
+                    com.infinicada.focuspocus.ui.formatDuration(
+                        getApplication<Application>().resources,
+                        WellMath.wholeMinutesCeil(until - now)
+                    )
+                ),
+                Toast.LENGTH_LONG
+            ).show()
+            _dataVersion.value++
+            return false
+        }
+        val ratePercent = WellGroups.ratePercentFor(appPrefs, packageName)
+        if (!ManaWell.tryDraw(appPrefs, minutes, now, packageName = packageName, ratePercent = ratePercent)) {
             Toast.makeText(
                 getApplication(), R.string.well_draw_refused_toast, Toast.LENGTH_LONG
             ).show()
             _dataVersion.value++
             return false
         }
-        pactManager.grantAllowance(packageName, minutes, now)
+        pactManager.grantAllowance(packageName, minutes, now, ratePercent)
         com.infinicada.focuspocus.PactNotifier.update(getApplication())
         com.infinicada.focuspocus.RitualAlarmScheduler.scheduleNext(getApplication())
         _dataVersion.value++
@@ -192,7 +271,8 @@ class SpellbookViewModel(application: Application) : AndroidViewModel(applicatio
         val active = pactManager.getActiveAllowances(now)
         val expiry = active[packageName] ?: return 0
         val refundMillis = WellMath.refundableMillis(
-            revoked = listOf(expiry),
+            revoked = mapOf(packageName to expiry),
+            ratePercents = pactManager.pactRates(),
             stillRunning = (active - packageName).values,
             now = now
         )

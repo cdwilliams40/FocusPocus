@@ -22,6 +22,7 @@ import com.infinicada.focuspocus.limit.AppOpenStats
 import com.infinicada.focuspocus.model.Perk
 import com.infinicada.focuspocus.navigation.WellRoute
 import com.infinicada.focuspocus.ui.screens.WellAppsScreen
+import com.infinicada.focuspocus.ui.screens.WellGroupActions
 import com.infinicada.focuspocus.ui.screens.WellHomeScreen
 import com.infinicada.focuspocus.ui.screens.goalsToday
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
@@ -48,6 +49,8 @@ fun WellTabRoute(
     val wellRoute by spellbookVM.wellRoute.collectAsStateWithLifecycle()
     val wellApps by spellbookVM.wellApps.collectAsStateWithLifecycle()
     val pendingRemovals by spellbookVM.pendingRemovals.collectAsStateWithLifecycle()
+    val wellGroups by spellbookVM.wellGroups.collectAsStateWithLifecycle()
+    val wellGroupChanges by spellbookVM.wellGroupChanges.collectAsStateWithLifecycle()
     val installedApps by spellbookVM.installedApps.collectAsStateWithLifecycle()
     val dataVersion by spellbookVM.dataVersion.collectAsStateWithLifecycle()
 
@@ -85,6 +88,8 @@ fun WellTabRoute(
         var openStats by remember { mutableStateOf(emptyMap<String, AppOpenStats>()) }
         var homeNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var homeWell by remember { mutableStateOf(spellbookVM.getWellSnapshot()) }
+        var cooldowns by remember { mutableStateOf(spellbookVM.getPactCooldowns()) }
+        var ratePercents by remember { mutableStateOf(spellbookVM.getWellRatePercents()) }
         var sessionBlocked by remember { mutableStateOf(emptySet<String>()) }
 
         LaunchedEffect(focusMode, isOnBreak, activeBlockerNames, wellApps) {
@@ -103,6 +108,8 @@ fun WellTabRoute(
             activePacts = snapshot.first.first
             openStats = snapshot.first.second
             homeWell = snapshot.first.third
+            cooldowns = spellbookVM.getPactCooldowns()
+            ratePercents = spellbookVM.getWellRatePercents()
             homeNow = System.currentTimeMillis()
             if (snapshot.second > 0) progressionVM.refresh()
         }
@@ -117,8 +124,8 @@ fun WellTabRoute(
         LaunchedEffect(movementStatus.goalMetToday, learningStatus.metToday) {
             if (movementStatus.goalMetToday || learningStatus.metToday) homeTick++
         }
-        LaunchedEffect(activePacts, pendingRemovals) {
-            val expiries = activePacts.values + pendingRemovals.values
+        LaunchedEffect(activePacts, pendingRemovals, cooldowns) {
+            val expiries = activePacts.values + pendingRemovals.values + cooldowns.values
             while (true) {
                 val now = System.currentTimeMillis()
                 val nextRefresh = minOf(
@@ -178,6 +185,8 @@ fun WellTabRoute(
                 spellbookVM.requestPactTime(pkg, minutes)
             },
             sessionBlockedPackages = sessionBlocked,
+            cooldowns = cooldowns,
+            ratePercents = ratePercents,
             onBlockedBySession = { appName ->
                 Toast.makeText(
                     context,
@@ -212,7 +221,7 @@ fun WellTabRoute(
         )
     } else {
         var editorNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(pendingRemovals) {
+        LaunchedEffect(pendingRemovals, wellGroupChanges) {
             editorNow = System.currentTimeMillis()
             while (true) {
                 delay(DisplayTicks.untilNextWallClockMinute(System.currentTimeMillis()) + 1_000L)
@@ -230,6 +239,19 @@ fun WellTabRoute(
             onRequestRemoval = { spellbookVM.requestWellAppRemoval(it) },
             onCancelRemoval = { spellbookVM.cancelWellAppRemoval(it) },
             productiveApps = productiveApps,
+            groups = wellGroups,
+            groupChanges = wellGroupChanges,
+            groupActions = remember(spellbookVM) {
+                WellGroupActions(
+                    onCreate = spellbookVM::createWellGroup,
+                    onRename = spellbookVM::renameWellGroup,
+                    onDelete = spellbookVM::deleteWellGroup,
+                    onSetRate = spellbookVM::setWellGroupRate,
+                    onCancelRate = spellbookVM::cancelWellGroupRateChange,
+                    onSetAppGroup = spellbookVM::setWellAppGroup,
+                    onCancelAppGroup = spellbookVM::cancelWellAppGroupChange
+                )
+            },
             modifier = modifier
         )
     }

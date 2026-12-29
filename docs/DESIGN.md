@@ -63,9 +63,15 @@ Warden Mode, Protection Health, backup and Insights sit around those three.
   behind a three-second pause.
 - All Well apps share the pool, so hopping between them spends the same
   time. That is the reason the Well replaced per-app allowances.
-- A pact that runs out just closes the app. There are no seals, cooldowns or
-  friction levels: the Well is the limit, and a seal on top of it punished a
-  two-minute check as hard as a long session.
+- A pact that ends, by running out or early, rests the app for as long as it
+  was used (`PactManager.cooldownUntil`). There are no fixed seals or friction
+  levels: they punished a two-minute check as hard as a long session, and this
+  rest grows with the use instead.
+- **Well groups** (`WellGroups`) rest together and share a rate, 25 to 200% of
+  a pact's length. The rate a pact was paid at is stored with it, so an early
+  end refunds at that rate. A higher rate, or joining a group that costs at
+  least 100%, applies now; anything looser waits 24 hours. Rests stay on the
+  phone; groups travel in a backup, held to the same rule.
 - **End pact** refunds the unused part (`WellMath.refundableMillis`).
 - Commitments only loosen slowly. Taking an app off the Well, raising the
   capacity or speeding the refill all wait 24 hours and can be called off.

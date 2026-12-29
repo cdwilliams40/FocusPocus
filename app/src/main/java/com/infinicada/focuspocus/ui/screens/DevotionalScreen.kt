@@ -110,7 +110,7 @@ fun DevotionalScreen(
                     if (day == status.todayKey) stringResource(R.string.insights_range_today) else longDate(day),
                     style = MaterialTheme.typography.titleMedium
                 )
-                Hint(devotionalHeadline(status))
+                if (day == status.todayKey) Hint(devotionalHeadline(status))
                 Spacer(modifier = Modifier.height(12.dp))
                 GoalWeekStrip(
                     todayKey = status.todayKey,
