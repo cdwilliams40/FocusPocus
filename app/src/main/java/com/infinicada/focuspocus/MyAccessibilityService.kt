@@ -18,6 +18,7 @@ import com.infinicada.focuspocus.limit.BlockDebounce
 import com.infinicada.focuspocus.limit.OpenReflexTracker
 import com.infinicada.focuspocus.limit.PactManager
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.movement.MovementSync
 import com.infinicada.focuspocus.movement.SyncReason
 import com.infinicada.focuspocus.model.Schedule
@@ -289,6 +290,15 @@ class MyAccessibilityService : AccessibilityService() {
             }
         }
 
+        // Learning goal: every minute while one of its apps is open, so
+        // meeting it shows at once, and with the credit above otherwise.
+        val foreground = currentForegroundPackage
+        if (productiveTicks % PRODUCTIVE_CREDIT_EVERY_TICKS == 0 ||
+            foreground in ManaWell.refillGate(sharedPreferences).learning.packages
+        ) {
+            measureLearning()
+        }
+
         // After the schedule check above, so a ritual starting this minute
         // closes the app the user is already in.
         rejudgeForegroundApp()
@@ -308,6 +318,14 @@ class MyAccessibilityService : AccessibilityService() {
         // pending until the next block; flush them here so they reach Insights
         // and trial judging (and survive a process kill) within a minute.
         flushBlockEvents()
+    }
+
+    private fun measureLearning() = blockEventWriter.execute {
+        try {
+            Learning.measure(this, sharedPreferences)
+        } catch (e: Exception) {
+            Log.e("MyAccessibilityService", "Error measuring the learning goal", e)
+        }
     }
 
     /**
@@ -734,6 +752,7 @@ class MyAccessibilityService : AccessibilityService() {
         closeApp()
         showPactOverlay(appName, packageName, wellApp.substitutePackage)
         MovementSync.request(this, SyncReason.OPENED)
+        measureLearning()
     }
 
     private fun getActiveBlockerNames(): List<String> =

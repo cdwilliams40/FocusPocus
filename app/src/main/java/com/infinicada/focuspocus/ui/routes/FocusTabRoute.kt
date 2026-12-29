@@ -12,8 +12,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.model.Perk
+import com.infinicada.focuspocus.navigation.SpellbookRoute
 import com.infinicada.focuspocus.ui.screens.BlockerSelectionDialog
 import com.infinicada.focuspocus.ui.screens.FocusScreen
+import com.infinicada.focuspocus.ui.screens.FocusSetup
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
@@ -25,7 +27,6 @@ fun FocusTabRoute(
     spellbookVM: SpellbookViewModel,
     settingsVM: SettingsViewModel,
     progressionVM: ProgressionViewModel,
-    onCreateEnchantment: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -49,6 +50,7 @@ fun FocusTabRoute(
 
     val blockerLists by spellbookVM.blockerLists.collectAsStateWithLifecycle()
     val schedules by spellbookVM.schedules.collectAsStateWithLifecycle()
+    val productiveApps by spellbookVM.productiveApps.collectAsStateWithLifecycle()
     val talismans by spellbookVM.talismans.collectAsStateWithLifecycle()
 
     val breakDurationMinutes by settingsVM.breakDurationMinutes.collectAsStateWithLifecycle()
@@ -158,7 +160,16 @@ fun FocusTabRoute(
             Toast.makeText(context, resources.getString(R.string.toast_emergency_stop), Toast.LENGTH_SHORT).show()
         },
         onBuyExtraBreak = { progressionVM.redeemPerk(Perk.EXTRA_BREAK) },
-        onCreateEnchantment = onCreateEnchantment,
+        onCreateEnchantment = { spellbookVM.navigateTo(SpellbookRoute.CreateEnchantment) },
+        setup = {
+            FocusSetup(
+                blockerLists = blockerLists,
+                schedules = schedules,
+                talismans = talismans,
+                productiveAppCount = productiveApps.size,
+                onNavigateTo = { spellbookVM.navigateTo(it) }
+            )
+        },
         modifier = modifier
     )
 }

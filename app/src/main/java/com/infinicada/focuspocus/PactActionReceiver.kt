@@ -21,6 +21,8 @@ class PactActionReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
         val pactManager = PactManager(prefs)
         val now = System.currentTimeMillis()
+        // Read before the take: ending the pacts forgets what they were paid at.
+        val rates = pactManager.pactRates()
         val active = pactManager.takeAllActiveAllowances(now)
         if (active.isEmpty()) {
             PactNotifier.update(context)
@@ -28,7 +30,8 @@ class PactActionReceiver : BroadcastReceiver() {
         }
 
         val refundMillis = WellMath.refundableMillis(
-            revoked = active.values,
+            revoked = active,
+            ratePercents = rates,
             stillRunning = emptyList(),
             now = now
         )

@@ -127,7 +127,9 @@ object AutoBackupManager {
         nowMillis: Long
     ): Boolean {
         val treeUri = treeUriStr.toUri()
-        val json = BackupCodec.export(prefs, BuildConfig.VERSION_CODE, nowMillis)
+        val json = BackupCodec.export(
+            prefs, BuildConfig.VERSION_CODE, nowMillis, DevotionalStore.of(context).entries()
+        )
         val resolver = context.contentResolver
         val treeDocId = DocumentsContract.getTreeDocumentId(treeUri)
         val parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDocId)

@@ -1,39 +1,17 @@
 package com.infinicada.focuspocus.ui.routes
 
 import android.widget.Toast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.infinicada.focuspocus.BuildConfig
@@ -42,12 +20,11 @@ import com.infinicada.focuspocus.ProtectionHealth
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.AppOpenStats
 import com.infinicada.focuspocus.model.Perk
-import com.infinicada.focuspocus.movement.SyncReason
 import com.infinicada.focuspocus.navigation.WellRoute
-import com.infinicada.focuspocus.ui.components.formatClock
-import com.infinicada.focuspocus.ui.formatDuration
 import com.infinicada.focuspocus.ui.screens.WellAppsScreen
+import com.infinicada.focuspocus.ui.screens.WellGroupActions
 import com.infinicada.focuspocus.ui.screens.WellHomeScreen
+import com.infinicada.focuspocus.ui.screens.goalsToday
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
@@ -63,7 +40,7 @@ fun WellTabRoute(
     settingsVM: SettingsViewModel,
     progressionVM: ProgressionViewModel,
     onOpenFocus: () -> Unit,
-    onOpenMovement: () -> Unit,
+    onOpenGoals: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -72,6 +49,8 @@ fun WellTabRoute(
     val wellRoute by spellbookVM.wellRoute.collectAsStateWithLifecycle()
     val wellApps by spellbookVM.wellApps.collectAsStateWithLifecycle()
     val pendingRemovals by spellbookVM.pendingRemovals.collectAsStateWithLifecycle()
+    val wellGroups by spellbookVM.wellGroups.collectAsStateWithLifecycle()
+    val wellGroupChanges by spellbookVM.wellGroupChanges.collectAsStateWithLifecycle()
     val installedApps by spellbookVM.installedApps.collectAsStateWithLifecycle()
     val dataVersion by spellbookVM.dataVersion.collectAsStateWithLifecycle()
 
@@ -109,6 +88,8 @@ fun WellTabRoute(
         var openStats by remember { mutableStateOf(emptyMap<String, AppOpenStats>()) }
         var homeNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var homeWell by remember { mutableStateOf(spellbookVM.getWellSnapshot()) }
+        var cooldowns by remember { mutableStateOf(spellbookVM.getPactCooldowns()) }
+        var ratePercents by remember { mutableStateOf(spellbookVM.getWellRatePercents()) }
         var sessionBlocked by remember { mutableStateOf(emptySet<String>()) }
 
         LaunchedEffect(focusMode, isOnBreak, activeBlockerNames, wellApps) {
@@ -127,19 +108,24 @@ fun WellTabRoute(
             activePacts = snapshot.first.first
             openStats = snapshot.first.second
             homeWell = snapshot.first.third
+            cooldowns = spellbookVM.getPactCooldowns()
+            ratePercents = spellbookVM.getWellRatePercents()
             homeNow = System.currentTimeMillis()
             if (snapshot.second > 0) progressionVM.refresh()
         }
+        val refillGate by settingsVM.wellRefillGate.collectAsStateWithLifecycle()
         val movementStatus by settingsVM.movementStatus.collectAsStateWithLifecycle()
+        val learningStatus by settingsVM.learningStatus.collectAsStateWithLifecycle()
+        val devotionalStatus by settingsVM.devotionalStatus.collectAsStateWithLifecycle()
         LaunchedEffect(homeTick) {
-            settingsVM.checkMovement(SyncReason.VIEWED)
+            settingsVM.refreshGoals()
         }
         // The goal was just met: show the Well refilling at full speed again.
-        LaunchedEffect(movementStatus.goalMetToday) {
-            if (movementStatus.goalMetToday) homeTick++
+        LaunchedEffect(movementStatus.goalMetToday, learningStatus.metToday) {
+            if (movementStatus.goalMetToday || learningStatus.metToday) homeTick++
         }
-        LaunchedEffect(activePacts, pendingRemovals) {
-            val expiries = activePacts.values + pendingRemovals.values
+        LaunchedEffect(activePacts, pendingRemovals, cooldowns) {
+            val expiries = activePacts.values + pendingRemovals.values + cooldowns.values
             while (true) {
                 val now = System.currentTimeMillis()
                 val nextRefresh = minOf(
@@ -199,6 +185,8 @@ fun WellTabRoute(
                 spellbookVM.requestPactTime(pkg, minutes)
             },
             sessionBlockedPackages = sessionBlocked,
+            cooldowns = cooldowns,
+            ratePercents = ratePercents,
             onBlockedBySession = { appName ->
                 Toast.makeText(
                     context,
@@ -223,14 +211,17 @@ fun WellTabRoute(
                 channeled
             },
             trials = trials,
-            movement = movementStatus,
-            onOpenMovement = onOpenMovement.takeIf { BuildConfig.GARMIN_GOAL },
+            goals = goalsToday(
+                refillGate.enforced.movement.let { if (BuildConfig.GARMIN_GOAL) it else it.copy(enabled = false) },
+                movementStatus, learningStatus, devotionalStatus
+            ),
+            onOpenGoals = onOpenGoals,
             onClaimTrial = { trial -> progressionVM.claimTrial(trial.id) },
             modifier = modifier
         )
     } else {
         var editorNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(pendingRemovals) {
+        LaunchedEffect(pendingRemovals, wellGroupChanges) {
             editorNow = System.currentTimeMillis()
             while (true) {
                 delay(DisplayTicks.untilNextWallClockMinute(System.currentTimeMillis()) + 1_000L)
@@ -248,6 +239,19 @@ fun WellTabRoute(
             onRequestRemoval = { spellbookVM.requestWellAppRemoval(it) },
             onCancelRemoval = { spellbookVM.cancelWellAppRemoval(it) },
             productiveApps = productiveApps,
+            groups = wellGroups,
+            groupChanges = wellGroupChanges,
+            groupActions = remember(spellbookVM) {
+                WellGroupActions(
+                    onCreate = spellbookVM::createWellGroup,
+                    onRename = spellbookVM::renameWellGroup,
+                    onDelete = spellbookVM::deleteWellGroup,
+                    onSetRate = spellbookVM::setWellGroupRate,
+                    onCancelRate = spellbookVM::cancelWellGroupRateChange,
+                    onSetAppGroup = spellbookVM::setWellAppGroup,
+                    onCancelAppGroup = spellbookVM::cancelWellAppGroupChange
+                )
+            },
             modifier = modifier
         )
     }

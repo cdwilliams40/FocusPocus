@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -67,15 +68,20 @@ import com.infinicada.focuspocus.navigation.WellRoute
 import com.infinicada.focuspocus.ui.components.AppBackground
 import com.infinicada.focuspocus.ui.components.ManaChip
 import com.infinicada.focuspocus.ui.components.formatClock
+import com.infinicada.focuspocus.ui.routes.DevotionalRoute
 import com.infinicada.focuspocus.ui.routes.FocusTabRoute
+import com.infinicada.focuspocus.ui.routes.GoalsTabRoute
 import com.infinicada.focuspocus.ui.routes.InsightsTabRoute
+import com.infinicada.focuspocus.ui.routes.LearningRoute
 import com.infinicada.focuspocus.ui.routes.ManaRoute
 import com.infinicada.focuspocus.ui.routes.MovementRoute
 import com.infinicada.focuspocus.ui.routes.SessionSummaryDialog
 import com.infinicada.focuspocus.ui.routes.SettingsRoute
 import com.infinicada.focuspocus.ui.routes.SpellbookTabRoute
 import com.infinicada.focuspocus.ui.routes.WellTabRoute
+import com.infinicada.focuspocus.ui.screens.GoalPage
 import com.infinicada.focuspocus.ui.screens.OnboardingScreen
+import com.infinicada.focuspocus.ui.screens.SettingsSection
 import com.infinicada.focuspocus.viewmodel.InsightsViewModel
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
@@ -250,9 +256,9 @@ fun FocusPocusApp(
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showMana by rememberSaveable { mutableStateOf(false) }
-    var showMovement by rememberSaveable { mutableStateOf(false) }
-    // Settings was opened from the movement page, at the movement goal.
-    var settingsAtMovement by rememberSaveable { mutableStateOf(false) }
+    var goalPage by rememberSaveable { mutableStateOf<GoalPage?>(null) }
+    // Settings was opened from a goal's page, at that goal.
+    var settingsStart by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
 
     if (showSettings) {
         SettingsRoute(
@@ -262,24 +268,28 @@ fun FocusPocusApp(
             progressionVM = progressionVM,
             onNavigateBack = {
                 showSettings = false
-                settingsAtMovement = false
+                settingsStart = null
             },
-            startAtMovement = settingsAtMovement,
+            startAt = settingsStart,
             modifier = modifier
         )
         return
     }
 
-    if (showMovement) {
-        MovementRoute(
-            settingsVM = settingsVM,
-            onOpenSettings = {
-                settingsAtMovement = true
-                showSettings = true
-            },
-            onNavigateBack = { showMovement = false },
-            modifier = modifier
-        )
+    val openSettingsAt = { section: SettingsSection ->
+        settingsStart = section
+        showSettings = true
+    }
+    goalPage?.let { page ->
+        val openSettings = { openSettingsAt(page.settings()) }
+        val close = { goalPage = null }
+        when (page) {
+            GoalPage.MOVEMENT ->
+                MovementRoute(settingsVM, openSettings, close, modifier)
+            GoalPage.LEARNING ->
+                LearningRoute(settingsVM, spellbookVM, openSettings, close, modifier)
+            GoalPage.DEVOTIONAL -> DevotionalRoute(settingsVM, close, modifier)
+        }
         return
     }
 
@@ -290,7 +300,7 @@ fun FocusPocusApp(
             progressionVM = progressionVM,
             onOpenProductiveApps = {
                 showMana = false
-                currentDestination = AppDestinations.SPELLBOOK
+                currentDestination = AppDestinations.FOCUS
                 spellbookVM.navigateTo(SpellbookRoute.ProductiveApps)
             },
             onNavigateBack = { showMana = false },
@@ -302,7 +312,7 @@ fun FocusPocusApp(
     // The page open inside a tab, if any: its title and way back sit in the
     // one top bar.
     val subPage: Int? = when (currentDestination) {
-        AppDestinations.SPELLBOOK -> spellbookRoute.titleRes()
+        AppDestinations.FOCUS -> spellbookRoute.titleRes()
         AppDestinations.HOME -> if (wellRoute is WellRoute.Overview) null else R.string.well_apps_title
         else -> null
     }
@@ -313,6 +323,8 @@ fun FocusPocusApp(
     BackHandler(enabled = subPage != null, onBack = goBack)
     val progressionEnabled by settingsVM.progressionEnabled.collectAsStateWithLifecycle()
     val manaBalance by progressionVM.balance.collectAsStateWithLifecycle()
+
+    val focusState = rememberSaveableStateHolder()
 
     Box(modifier = modifier.fillMaxSize()) {
         AppBackground()
@@ -332,7 +344,7 @@ fun FocusPocusApp(
                         selected = it == currentDestination,
                         onClick = {
                             currentDestination = it
-                            if (it == AppDestinations.SPELLBOOK) {
+                            if (it == AppDestinations.FOCUS) {
                                 spellbookVM.navigateTo(SpellbookRoute.Overview)
                             }
                             if (it == AppDestinations.HOME) {
@@ -391,27 +403,36 @@ fun FocusPocusApp(
                         settingsVM = settingsVM,
                         progressionVM = progressionVM,
                         onOpenFocus = { currentDestination = AppDestinations.FOCUS },
-                        onOpenMovement = { showMovement = true },
+                        onOpenGoals = { currentDestination = AppDestinations.GOALS },
                         modifier = contentModifier
                     )
 
-                    AppDestinations.FOCUS -> FocusTabRoute(
-                        sessionVM = sessionVM,
-                        spellbookVM = spellbookVM,
+                    AppDestinations.FOCUS -> if (spellbookRoute is SpellbookRoute.Overview) {
+                        // Coming back from a page finds the tab where it was.
+                        focusState.SaveableStateProvider("focus") {
+                            FocusTabRoute(
+                                sessionVM = sessionVM,
+                                spellbookVM = spellbookVM,
+                                settingsVM = settingsVM,
+                                progressionVM = progressionVM,
+                                modifier = contentModifier
+                            )
+                        }
+                    } else {
+                        SpellbookTabRoute(
+                            sessionVM = sessionVM,
+                            spellbookVM = spellbookVM,
+                            progressionVM = progressionVM,
+                            lastScannedTagId = lastScannedTagId,
+                            modifier = contentModifier
+                        )
+                    }
+
+                    AppDestinations.GOALS -> GoalsTabRoute(
                         settingsVM = settingsVM,
-                        progressionVM = progressionVM,
-                        onCreateEnchantment = {
-                            currentDestination = AppDestinations.SPELLBOOK
-                            spellbookVM.navigateTo(SpellbookRoute.CreateEnchantment)
-                        },
-                        modifier = contentModifier
-                    )
-
-                    AppDestinations.SPELLBOOK -> SpellbookTabRoute(
-                        sessionVM = sessionVM,
                         spellbookVM = spellbookVM,
-                        progressionVM = progressionVM,
-                        lastScannedTagId = lastScannedTagId,
+                        onOpen = { goalPage = it },
+                        onSetUp = { openSettingsAt(it.settings()) },
                         modifier = contentModifier
                     )
 
@@ -421,7 +442,6 @@ fun FocusPocusApp(
                         settingsVM = settingsVM,
                         progressionVM = progressionVM,
                         onOpenMana = { showMana = true },
-                        onOpenMovement = { showMovement = true },
                         modifier = contentModifier
                     )
                 }
@@ -451,4 +471,10 @@ private fun SpellbookRoute.titleRes(): Int? = when (this) {
     is SpellbookRoute.EditRitual -> R.string.rituals_refine
     is SpellbookRoute.Talismans -> R.string.spellbook_talismans
     is SpellbookRoute.ProductiveApps -> R.string.productive_title
+}
+
+private fun GoalPage.settings(): SettingsSection = when (this) {
+    GoalPage.MOVEMENT -> SettingsSection.MOVEMENT
+    GoalPage.LEARNING -> SettingsSection.LEARNING
+    GoalPage.DEVOTIONAL -> SettingsSection.DEVOTIONAL
 }

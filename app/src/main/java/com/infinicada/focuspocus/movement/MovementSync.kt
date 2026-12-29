@@ -7,6 +7,7 @@ import com.infinicada.focuspocus.BuildConfig
 import com.infinicada.focuspocus.Constants
 import com.infinicada.focuspocus.EnforcementLog
 import com.infinicada.focuspocus.limit.DayKey
+import com.infinicada.focuspocus.limit.GoalDayState
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.RestDays
@@ -30,7 +31,7 @@ data class MovementStatus(
     /** When the watch last sent its data to Garmin; 0 when not known. */
     val watchSyncedMillis: Long = 0L
 ) {
-    fun dayState(dayKey: String, goal: MovementGoal): MovementDayState =
+    fun dayState(dayKey: String, goal: MovementGoal): GoalDayState =
         log.state(dayKey, todayKey, goal, restDays, goalMetToday)
 
     fun streak(goal: MovementGoal): Int = log.streak(todayKey, goal, restDays, goalMetToday)

@@ -265,7 +265,7 @@ internal fun MovementTrouble(status: MovementStatus, nowMillis: Long) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RestDayPicker(
+internal fun RestDayPicker(
     todayKey: String,
     restDays: Set<String>,
     onSetRestDay: (dayKey: String, rest: Boolean) -> Unit

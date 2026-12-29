@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.GuardStatus
 import com.infinicada.focuspocus.limit.WellApp
+import com.infinicada.focuspocus.limit.WellGroup
+import com.infinicada.focuspocus.limit.WellGroupChange
 import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.ui.components.AppCard
 import com.infinicada.focuspocus.ui.components.AppIcon
@@ -65,7 +67,8 @@ import com.infinicada.focuspocus.ui.formatDuration
 /**
  * The Well's app list. Adding an app is instant; taking one off waits 24
  * hours and can be called off until then. Each app can name a healthier
- * substitute that its pact screen offers first.
+ * substitute that its pact screen offers first, and join a group that rests
+ * together and shares a cost.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,11 +82,16 @@ fun WellAppsScreen(
     onRequestRemoval: (String) -> Unit,
     onCancelRemoval: (String) -> Unit,
     modifier: Modifier = Modifier,
-    productiveApps: List<String> = emptyList()
+    productiveApps: List<String> = emptyList(),
+    groups: List<WellGroup> = emptyList(),
+    groupChanges: List<WellGroupChange> = emptyList(),
+    groupActions: WellGroupActions = WellGroupActions()
 ) {
     val names = remember(installedApps) { installedApps.associate { it.packageName to it.name } }
     val wellPackages = remember(wellApps) { wellApps.mapTo(mutableSetOf()) { it.packageName } }
     var showAddPicker by remember { mutableStateOf(false) }
+    val groupNames = remember(groups) { groups.associate { it.id to it.name } }
+    var groupFor by remember { mutableStateOf<String?>(null) }
     var substituteFor by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -110,6 +118,11 @@ fun WellAppsScreen(
                     app = app,
                     appName = names[app.packageName] ?: app.packageName,
                     substituteName = app.substitutePackage?.let { names[it] ?: it },
+                    groupName = groupNames[app.groupId],
+                    pendingMove = groupChanges.firstOrNull { it.packageName == app.packageName },
+                    groupNames = groupNames,
+                    onPickGroup = { groupFor = app.packageName },
+                    onCancelMove = { groupActions.onCancelAppGroup(app.packageName) },
                     removalAt = pendingRemovals[app.packageName],
                     nowMillis = nowMillis,
                     onPickSubstitute = { substituteFor = app.packageName },
@@ -128,6 +141,10 @@ fun WellAppsScreen(
                 }
                 Spacer(modifier = Modifier.height(24.dp))
             }
+            item(key = "groups") {
+                WellGroupsSection(wellApps, groups, groupChanges, nowMillis, groupActions)
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 
@@ -141,6 +158,19 @@ fun WellAppsScreen(
                 if (picked.isNotEmpty()) onAddApps(picked)
             },
             onDismiss = { showAddPicker = false }
+        )
+    }
+
+    groupFor?.let { pkg ->
+        GroupPickerDialog(
+            appName = names[pkg] ?: pkg,
+            groups = groups,
+            selectedGroupId = wellApps.firstOrNull { it.packageName == pkg }?.groupId,
+            onPick = { groupId ->
+                groupFor = null
+                groupActions.onSetAppGroup(pkg, groupId)
+            },
+            onDismiss = { groupFor = null }
         )
     }
 
@@ -170,6 +200,11 @@ private fun WellAppCard(
     app: WellApp,
     appName: String,
     substituteName: String?,
+    groupName: String?,
+    pendingMove: WellGroupChange?,
+    groupNames: Map<String, String>,
+    onPickGroup: () -> Unit,
+    onCancelMove: () -> Unit,
     removalAt: Long?,
     nowMillis: Long,
     onPickSubstitute: () -> Unit,
@@ -189,6 +224,19 @@ private fun WellAppCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (groupName != null) Hint(stringResource(R.string.well_app_group, groupName))
+                if (pendingMove != null) {
+                    val wait = formatDuration(
+                        GuardStatus.minutesUntil(pendingMove.appliesAtMillis, nowMillis).coerceAtLeast(1)
+                    )
+                    val target = groupNames[pendingMove.groupId]
+                    Text(
+                        if (target != null) stringResource(R.string.well_app_group_pending, target, wait)
+                        else stringResource(R.string.well_app_group_pending_none, wait),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
                 if (removalAt != null) {
                     Text(
                         stringResource(
@@ -206,6 +254,11 @@ private fun WellAppCard(
         FlowRow(modifier = Modifier.fillMaxWidth().padding(start = 40.dp)) {
             TextButton(onClick = onPickSubstitute) {
                 Text(stringResource(R.string.well_apps_set_substitute))
+            }
+            if (pendingMove != null) {
+                TextButton(onClick = onCancelMove) { Text(stringResource(R.string.well_group_cancel_change)) }
+            } else if (groupNames.isNotEmpty()) {
+                TextButton(onClick = onPickGroup) { Text(stringResource(R.string.well_app_set_group)) }
             }
             if (substituteName != null) {
                 TextButton(onClick = onClearSubstitute) {

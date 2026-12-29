@@ -18,7 +18,7 @@ migration for no gain. String resource names follow the code.
 | Channel or pour mana | Add time |
 | Substitute | Replacement app |
 | Mana / trial | Points / challenge |
-| Spellbook | Rules |
+| Spellbook | "Your setup" on the Focus tab |
 | Enchantment, blocker | Block list |
 | Banish / shield | Block these apps / Allow only these apps |
 | Ritual | Schedule |
@@ -63,9 +63,15 @@ Warden Mode, Protection Health, backup and Insights sit around those three.
   behind a three-second pause.
 - All Well apps share the pool, so hopping between them spends the same
   time. That is the reason the Well replaced per-app allowances.
-- A pact that runs out just closes the app. There are no seals, cooldowns or
-  friction levels: the Well is the limit, and a seal on top of it punished a
-  two-minute check as hard as a long session.
+- A pact that ends, by running out or early, rests the app for as long as it
+  was used (`PactManager.cooldownUntil`). There are no fixed seals or friction
+  levels: they punished a two-minute check as hard as a long session, and this
+  rest grows with the use instead.
+- **Well groups** (`WellGroups`) rest together and share a rate, 25 to 200% of
+  a pact's length. The rate a pact was paid at is stored with it, so an early
+  end refunds at that rate. A higher rate, or joining a group that costs at
+  least 100%, applies now; anything looser waits 24 hours. Rests stay on the
+  phone; groups travel in a backup, held to the same rule.
 - **End pact** refunds the unused part (`WellMath.refundableMillis`).
 - Commitments only loosen slowly. Taking an app off the Well, raising the
   capacity or speeding the refill all wait 24 hours and can be called off.
@@ -89,7 +95,7 @@ hours and morning focus. Time on a day that hasn't met it counts for half in
   statistics and the day's summary, whichever is higher), then
   for recorded workouts if the steps aren't enough. It runs from the minute
   tick (every 15 minutes at most), when a Well app is blocked, and from the
-  Well tab.
+  Home and Goals tabs.
 - **Unmet until proven.** Offline, a refused key or no key all leave the goal
   unmet, so none of them is a way round it. Once met, it stays met for the day.
 - `ManaWell.onMovementGoalMet` settles the level first, so the hours before
@@ -101,12 +107,30 @@ hours and morning focus. Time on a day that hasn't met it counts for half in
   Android keystore key, so `BackupCodec` can't reach them. Exceptions from the
   client carry only a `GarminFailure`, never a request, so crash reports can't
   quote the key.
-- `MovementLog` keeps up to 90 days of figures next to the key, so they stay
+- `MovementLog` keeps up to 400 days of figures next to the key, so they stay
   out of backups and go when the key does. `runLog` reads the last 28 days from
   Garmin on a new day, every six hours in use, or when asked. A past day is
   judged by the goal it had; days from before the goal, by the current one.
 - `BuildConfig.GARMIN_GOAL` is always on in debug builds; `garminGoal` in
   `gradle.properties` decides for release builds (currently on).
+
+### The learning goal
+
+`LearningGoal` sits in the same gate. Either goal unmet halves the refill (not
+twice), either strict one stops it, and rest days cover both.
+
+- `Learning.measure` adds up today's foreground time in the chosen packages
+  every five minutes, every minute while one of them is in front, and when a
+  Well app is blocked. No usage access means unmet, like no Garmin key.
+- Adding an app makes the goal easier, so it waits 24 hours; so does a full
+  swap, or there would be a moment with no app that counts.
+
+### The devotional
+
+A habit the user reports, so it never touches the Well: a gate that opens by
+typing would only teach typing. `DevotionalStore` keeps one entry per day in
+its own preferences file, unpruned, and out of diagnostics. Backups carry it
+in `journal`; a restore fills in missing days and never replaces an entry.
 
 ## Focus sessions
 

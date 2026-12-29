@@ -36,6 +36,11 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private var isServiceEnabled by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // State an older version saved can name tabs or pages this one no
+        // longer has, and reading those would crash.
+        if (savedInstanceState != null && savedInstanceState.getInt(STATE_VERSION) != BuildConfig.VERSION_CODE) {
+            savedInstanceState.clear()
+        }
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
@@ -135,4 +140,13 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     }
 
     private fun ByteArray.toHexString() = joinToString("") { "%02x".format(it) }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_VERSION, BuildConfig.VERSION_CODE)
+    }
+
+    private companion object {
+        const val STATE_VERSION = "stateVersion"
+    }
 }

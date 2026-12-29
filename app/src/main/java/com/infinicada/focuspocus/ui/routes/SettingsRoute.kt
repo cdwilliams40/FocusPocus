@@ -15,11 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.infinicada.focuspocus.BuildConfig
 import com.infinicada.focuspocus.Diagnostics
 import com.infinicada.focuspocus.movement.SyncReason
+import com.infinicada.focuspocus.ui.screens.LearningGoalCard
 import com.infinicada.focuspocus.ui.screens.MovementGoalCard
 import com.infinicada.focuspocus.BackupCodec
 import com.infinicada.focuspocus.DndController
@@ -27,6 +29,7 @@ import com.infinicada.focuspocus.ProtectionHealth
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.UsageStatsHelper
 import com.infinicada.focuspocus.ui.screens.SettingsScreen
+import com.infinicada.focuspocus.ui.screens.SettingsSection
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
@@ -40,7 +43,7 @@ fun SettingsRoute(
     progressionVM: ProgressionViewModel,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    startAtMovement: Boolean = false
+    startAt: SettingsSection? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -65,6 +68,10 @@ fun SettingsRoute(
     val wellSettingsState by settingsVM.wellSettingsState.collectAsStateWithLifecycle()
     val wellRefillGate by settingsVM.wellRefillGate.collectAsStateWithLifecycle()
     val movementStatus by settingsVM.movementStatus.collectAsStateWithLifecycle()
+    val learningStatus by settingsVM.learningStatus.collectAsStateWithLifecycle()
+    val devotionalStatus by settingsVM.devotionalStatus.collectAsStateWithLifecycle()
+    val installedApps by spellbookVM.installedApps.collectAsStateWithLifecycle()
+    val wellApps by spellbookVM.wellApps.collectAsStateWithLifecycle()
     val movementChecking by settingsVM.movementChecking.collectAsStateWithLifecycle()
     val autoBackupState by settingsVM.autoBackupState.collectAsStateWithLifecycle()
 
@@ -202,7 +209,28 @@ fun SettingsRoute(
             settingsVM.updateWellRefillGate(qEnabled, qStart, qEnd, mReq, mMin)
         },
         onCancelWellGateRevision = { settingsVM.cancelWellGateRevision() },
-        startAtMovement = startAtMovement,
+        startAt = startAt,
+        learningSummary = learningStatus.goal.let { goal ->
+            if (goal.enabled) stringResource(R.string.learning_summary, goal.minutes)
+            else stringResource(R.string.label_off)
+        },
+        learningCard = {
+            LearningGoalCard(
+                gateState = wellRefillGate,
+                todayKey = learningStatus.todayKey,
+                installedApps = remember(installedApps, wellApps) {
+                    val limited = wellApps.mapTo(mutableSetOf()) { it.packageName }
+                    installedApps.filter { it.packageName !in limited }
+                },
+                usageAccessGranted = protectionStatus.usageAccessGranted,
+                onGrantUsageAccess = { UsageStatsHelper.openUsageAccessSettings(context) },
+                onGoalChanged = { settingsVM.updateLearningGoal(it) },
+                onKeepGoal = { settingsVM.keepLearningGoal() },
+                onSetRestDay = { day, rest -> settingsVM.setRestDay(day, rest) }
+            )
+        },
+        devotionalEnabled = devotionalStatus.enabled,
+        onDevotionalEnabledChanged = { settingsVM.setDevotionalEnabled(it) },
         movementCard = if (BuildConfig.GARMIN_GOAL) {
             {
                 MovementGoalCard(

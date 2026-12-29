@@ -74,6 +74,7 @@ import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.PactManager
 import com.infinicada.focuspocus.limit.RefillPauseReason
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.limit.WellGroups
 import com.infinicada.focuspocus.limit.WellMath
 import com.infinicada.focuspocus.limit.WellSnapshot
 import com.infinicada.focuspocus.model.PactIntention
@@ -232,10 +233,16 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             val well = ManaWell.snapshot(prefs, now)
             val wellMinutes = well.availableMinutesAt(now)
             val todayOpens = intent.getIntExtra("pactTodayOpens", 0)
-            val choices = WellMath.limitChoices(WellApps.PACT_CHOICES, wellMinutes)
+            // After a pact the app rests for as long as that pact was used.
+            val cooldownMillis = PactManager(prefs).cooldownUntil(pactPackageName, now)?.let { it - now }
+            // A group's rate sets what each pact length costs the Well.
+            val group = WellGroups.groupOf(prefs, pactPackageName)
+            val ratePercent = group?.ratePercent ?: WellGroups.DEFAULT_RATE_PERCENT
+            val choices = if (cooldownMillis != null) emptyList()
+            else WellMath.limitChoices(WellApps.PACT_CHOICES, wellMinutes, ratePercent)
             // Too dry for a pact: note it, and offer a pour when mana can buy
             // one and the Well has room for it.
-            val pourCost: Long? = if (choices.isEmpty()) {
+            val pourCost: Long? = if (choices.isEmpty() && cooldownMillis == null) {
                 if (newBlock) ManaWell.recordDry(prefs)
                 val cost = Progression.wellChannelCost(prefs)
                 val hasRoom = well.levelMillisAt(now) + ManaRules.POUR_MINUTES * WellMath.MINUTE_MS <=
@@ -251,7 +258,10 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                         WellDryScreen(
                             appName = appName,
                             well = well,
-                            neededMinutes = WellApps.PACT_CHOICES.min(),
+                            pactMinutes = WellApps.PACT_CHOICES.min(),
+                            ratePercent = ratePercent,
+                            cooldownMillis = cooldownMillis,
+                            groupName = group?.name,
                             nowMillis = now,
                             alternativeName = if (alternativePackage != null) alternativeName else null,
                             substituteMana = substituteMana,
@@ -278,6 +288,8 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                             substituteMana = substituteMana,
                             wellMinutes = wellMinutes,
                             wellCapacityMinutes = well.capacityMinutes,
+                            groupName = group?.name,
+                            ratePercent = ratePercent,
                             onOpenAlternative = {
                                 alternativePackage?.let { openSubstituteWithReward(it) }
                             },
@@ -337,10 +349,15 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         intention: PactIntention? = null
     ) =
         grantAndLaunch(packageName) { prefs, now ->
-            if (!ManaWell.tryDraw(prefs, minutes, now, packageName = packageName, intention = intention)) {
-                return@grantAndLaunch false
-            }
-            PactManager(prefs).grantAllowance(packageName, minutes, now)
+            val pacts = PactManager(prefs)
+            if (pacts.isCoolingDown(packageName, now)) return@grantAndLaunch false
+            val ratePercent = WellGroups.ratePercentFor(prefs, packageName)
+            val drawn = ManaWell.tryDraw(
+                prefs, minutes, now,
+                packageName = packageName, intention = intention, ratePercent = ratePercent
+            )
+            if (!drawn) return@grantAndLaunch false
+            pacts.grantAllowance(packageName, minutes, now, ratePercent)
             true
         }
 
@@ -508,6 +525,10 @@ fun PactOfferScreen(
     /** Minutes in the Mana Well right now. */
     wellMinutes: Int,
     wellCapacityMinutes: Int,
+    /** The app's group, if any: its apps rest together. */
+    groupName: String? = null,
+    /** What a pact costs the Well, in percent of its length. */
+    ratePercent: Int = 100,
     onOpenAlternative: () -> Unit = {},
     onPactChosen: (Int, PactIntention?) -> Unit,
     onDecline: () -> Unit
@@ -530,6 +551,14 @@ fun PactOfferScreen(
         title = stringResource(R.string.overlay_pact_prompt, appName),
         body = stringResource(R.string.well_level_line, wellMinutes, wellCapacityMinutes)
     ) {
+        if (ratePercent != 100) {
+            Text(
+                text = stringResource(R.string.well_group_rate, ratePercent),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+                textAlign = TextAlign.Center
+            )
+        }
         // Awareness counter: how many times this app has been opened
         // today. Hidden on the first open — there's no pattern yet.
         if (todayOpens > 1) {
@@ -598,6 +627,15 @@ fun PactOfferScreen(
             }
         }
 
+        // The other half of the price: the rest that follows.
+        Text(
+            text = if (groupName != null) stringResource(R.string.overlay_pact_cooldown_note_group, groupName)
+            else stringResource(R.string.overlay_pact_cooldown_note, appName),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+
         TextButton(onClick = onDecline, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.overlay_pact_decline))
         }
@@ -608,7 +646,7 @@ private const val CHOICES_PER_ROW = 3
 
 /**
  * Shown instead of a pact offer when the Mana Well can't pay for even the
- * smallest choice. There is nothing to grant, so there is no pause and no
+ * smallest choice, or while the app rests after one. There is nothing to grant, so there is no pause and no
  * friction to sit through: it says when the time will be back, offers the
  * pact's healthier substitute if it has one, and lets the user leave.
  */
@@ -616,9 +654,15 @@ private const val CHOICES_PER_ROW = 3
 fun WellDryScreen(
     appName: String,
     well: WellSnapshot,
-    /** The smallest allowance this pact would offer, in minutes. */
-    neededMinutes: Int,
+    /** The smallest pact on offer, in minutes. */
+    pactMinutes: Int,
     nowMillis: Long,
+    /** What a pact costs the Well, in percent of its length. */
+    ratePercent: Int = 100,
+    /** Time left in the app's rest after a pact; null when it isn't resting. */
+    cooldownMillis: Long? = null,
+    /** The app's group, if any: a pact on one of its apps rests them all. */
+    groupName: String? = null,
     alternativeName: String? = null,
     /** What picking the substitute pays now; 0 hides the mana from its label. */
     substituteMana: Long = 0L,
@@ -628,25 +672,38 @@ fun WellDryScreen(
     onPour: () -> Unit = {},
     onDecline: () -> Unit
 ) {
-    val waitMillis = well.millisUntilMinutes(neededMinutes, nowMillis)
+    val waitMillis = well.millisUntilMinutes(
+        WellMath.wholeMinutesCeil(WellMath.costMillis(pactMinutes, ratePercent)), nowMillis
+    )
     val pauseReason = well.refillPauseReasonAt(nowMillis)
 
     BlockLayout(
         icon = Icons.Filled.HourglassEmpty,
-        title = stringResource(R.string.overlay_well_dry_title),
-        body = stringResource(R.string.overlay_well_dry_body, appName)
+        title = if (cooldownMillis != null) stringResource(R.string.overlay_well_cooldown_title, appName)
+        else stringResource(R.string.overlay_well_dry_title),
+        body = when {
+            cooldownMillis == null -> stringResource(R.string.overlay_well_dry_body, appName)
+            groupName != null -> stringResource(R.string.overlay_well_cooldown_body_group, groupName)
+            else -> stringResource(R.string.overlay_well_cooldown_body, appName)
+        }
     ) {
         Text(
             text = when {
+                cooldownMillis != null -> stringResource(
+                    R.string.overlay_well_cooldown_eta,
+                    formatDuration(WellMath.wholeMinutesCeil(cooldownMillis))
+                )
                 pauseReason == RefillPauseReason.MORNING_FOCUS ->
                     stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
                 pauseReason == RefillPauseReason.QUIET_HOURS ->
                     stringResource(R.string.well_paused_quiet_hours)
                 pauseReason == RefillPauseReason.MOVEMENT ->
                     stringResource(R.string.well_paused_movement)
+                pauseReason == RefillPauseReason.LEARNING ->
+                    stringResource(R.string.well_paused_learning)
                 waitMillis != null -> stringResource(
                     R.string.overlay_well_dry_eta,
-                    neededMinutes,
+                    pactMinutes,
                     formatDuration(WellMath.wholeMinutesCeil(waitMillis))
                 )
                 else -> stringResource(R.string.overlay_well_dry_no_refill)
@@ -664,7 +721,7 @@ fun WellDryScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        if (well.isSlowedAt(nowMillis)) {
+        if (cooldownMillis == null && well.isSlowedAt(nowMillis)) {
             Text(
                 text = stringResource(R.string.well_slowed_movement),
                 style = MaterialTheme.typography.bodyMedium,

@@ -2,10 +2,14 @@ package com.infinicada.focuspocus
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.infinicada.focuspocus.limit.LearningGoal
 import com.infinicada.focuspocus.limit.ManaWell
 import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.limit.WellGroup
+import com.infinicada.focuspocus.limit.WellGroupChange
+import com.infinicada.focuspocus.limit.WellGroups
 import com.infinicada.focuspocus.limit.WellGateState
 import com.infinicada.focuspocus.limit.WellRefillGate
 import com.infinicada.focuspocus.limit.WellSettings
@@ -35,6 +39,7 @@ object BackupCodec {
         Constants.PrefsKeys.SCHEDULES,
         Constants.PrefsKeys.NAMED_TAGS,
         Constants.PrefsKeys.WELL_APPS,
+        Constants.PrefsKeys.WELL_GROUPS,
         Constants.PrefsKeys.PRODUCTIVE_APPS,
         Constants.PrefsKeys.MANA_HISTORY,
         Constants.PrefsKeys.WELL_HISTORY,
@@ -60,6 +65,12 @@ object BackupCodec {
         Constants.PrefsKeys.WELL_MOVEMENT_STEPS,
         Constants.PrefsKeys.WELL_MOVEMENT_WORKOUT_MINUTES,
         Constants.PrefsKeys.WELL_MOVEMENT_STRICT,
+        Constants.PrefsKeys.WELL_LEARNING_ENABLED,
+        Constants.PrefsKeys.WELL_LEARNING_MINUTES,
+        Constants.PrefsKeys.WELL_LEARNING_APPS,
+        Constants.PrefsKeys.WELL_LEARNING_STRICT,
+        Constants.PrefsKeys.LEARNING_HISTORY,
+        Constants.PrefsKeys.DEVOTIONAL_ENABLED,
         Constants.PrefsKeys.RITUAL_EXCEPTIONS,
         Constants.PrefsKeys.PROGRESSION_ENABLED,
         Constants.PrefsKeys.TRIAL_ALERTS_ENABLED,
@@ -95,7 +106,9 @@ object BackupCodec {
         val formatVersion: Int = 0,
         val appVersionCode: Int = 0,
         val exportedAtMillis: Long = 0L,
-        val prefs: Map<String, PrefEntry?>? = null
+        val prefs: Map<String, PrefEntry?>? = null,
+        /** The devotional journal, which has a file of its own on the phone. */
+        val journal: Map<String, DevotionalEntry>? = null
     )
 
     sealed class ImportResult {
@@ -108,7 +121,8 @@ object BackupCodec {
     fun export(
         prefs: SharedPreferences,
         appVersionCode: Int,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        journal: Map<String, DevotionalEntry> = emptyMap()
     ): String {
         val all = prefs.all
         val entries = mutableMapOf<String, PrefEntry>()
@@ -130,7 +144,8 @@ object BackupCodec {
                 formatVersion = FORMAT_VERSION,
                 appVersionCode = appVersionCode,
                 exportedAtMillis = now,
-                prefs = entries
+                prefs = entries,
+                journal = journal.ifEmpty { null }
             )
         )
     }
@@ -138,7 +153,8 @@ object BackupCodec {
     fun import(
         prefs: SharedPreferences,
         json: String,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        journal: DevotionalStore? = null
     ): ImportResult {
         val file = try {
             AppJson.json.decodeFromString<BackupFile>(json)
@@ -150,6 +166,7 @@ object BackupCodec {
 
         val currentApps = WellApps.load(prefs)
         val currentRemovals = WellApps.pendingRemovals(prefs)
+        val currentGroups = WellGroups.load(prefs)
         val heldWell = holdEnforcedWell(prefs, file.prefs, now)
         val heldGate = holdEnforcedGate(prefs, file.prefs, now)
         val currentSkips = RitualExceptions.loadAll(prefs)
@@ -187,7 +204,9 @@ object BackupCodec {
         }
         Migrations.dropReflexTrials(prefs)
         holdWellApps(prefs, currentApps, currentRemovals, now)
+        holdWellGroups(prefs, currentApps, currentGroups, now)
         RitualExceptions.holdForRestore(prefs, currentSkips, now)
+        file.journal?.let { journal?.restore(it) }
         return ImportResult.Success(restored)
     }
 
@@ -210,6 +229,55 @@ object BackupCodec {
             if (removals.isEmpty()) remove(Constants.PrefsKeys.WELL_APP_REMOVALS)
             else putString(Constants.PrefsKeys.WELL_APP_REMOVALS, AppJson.json.encodeToString(removals))
         }
+    }
+
+    /**
+     * Keeps a restore from loosening Well groups: this device's groups stay
+     * (alongside the backup's), a cheaper rate from the backup is queued
+     * rather than applied, and so is any group move for an app on both
+     * sides that [WellGroups.requestMembership] wouldn't allow at once.
+     */
+    private fun holdWellGroups(
+        prefs: SharedPreferences,
+        currentApps: List<WellApp>,
+        currentGroups: List<WellGroup>,
+        now: Long
+    ) {
+        // With no groups here, a backup can still drop an app into a cheap group.
+        if (currentGroups.isEmpty() && currentApps.isEmpty()) return
+        val appliesAt = now + WellApps.REMOVAL_DELAY_MS
+        val currentById = currentGroups.associateBy { it.id }
+        val restored = WellGroups.load(prefs)
+        val restoredIds = restored.mapTo(mutableSetOf()) { it.id }
+        val queued = mutableListOf<WellGroupChange>()
+        val groups = restored.map { group ->
+            val current = currentById[group.id]
+            if (current != null && group.ratePercent < current.ratePercent) {
+                queued += WellGroupChange(appliesAt, groupId = group.id, ratePercent = group.ratePercent)
+                group.copy(ratePercent = current.ratePercent)
+            } else {
+                group
+            }
+        } + currentGroups.filter { it.id !in restoredIds }
+        WellGroups.save(prefs, groups)
+
+        val groupsById = groups.associateBy { it.id }
+        val before = currentApps.associate { it.packageName to it.groupId }
+        val apps = WellApps.load(prefs).map { app ->
+            if (app.packageName !in before) return@map app
+            val wasIn = before[app.packageName]?.takeIf { it in groupsById }
+            val nowIn = app.groupId?.takeIf { it in groupsById }
+            val stricter = wasIn == null && nowIn != null &&
+                groupsById.getValue(nowIn).ratePercent >= WellGroups.DEFAULT_RATE_PERCENT
+            if (nowIn == wasIn || stricter) {
+                app.copy(groupId = nowIn)
+            } else {
+                queued += WellGroupChange(appliesAt, packageName = app.packageName, groupId = nowIn)
+                app.copy(groupId = wasIn)
+            }
+        }
+        WellApps.save(prefs, apps)
+        queued.forEach { WellGroups.queue(prefs, it) }
     }
 
     /** The refill gate a restore may write without loosening an enforced Well. */
@@ -241,6 +309,16 @@ object BackupCodec {
                     ?.toIntOrNull() ?: defaults.movement.workoutMinutes,
                 strict = backupValue(Constants.PrefsKeys.WELL_MOVEMENT_STRICT, "boolean")
                     ?.toBooleanStrictOrNull() ?: defaults.movement.strict
+            ),
+            learning = LearningGoal(
+                enabled = backupValue(Constants.PrefsKeys.WELL_LEARNING_ENABLED, "boolean")
+                    ?.toBooleanStrictOrNull() ?: defaults.learning.enabled,
+                minutes = backupValue(Constants.PrefsKeys.WELL_LEARNING_MINUTES, "int")
+                    ?.toIntOrNull() ?: defaults.learning.minutes,
+                packages = backupValue(Constants.PrefsKeys.WELL_LEARNING_APPS, "string")
+                    ?.split(',')?.toSet() ?: defaults.learning.packages,
+                strict = backupValue(Constants.PrefsKeys.WELL_LEARNING_STRICT, "boolean")
+                    ?.toBooleanStrictOrNull() ?: defaults.learning.strict
             )
         )
         return ManaWell.holdGateForRestore(prefs, incoming, now)

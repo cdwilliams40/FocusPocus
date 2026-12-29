@@ -7,7 +7,7 @@
     <!-- Navigation -->
     <string name="nav_well">Home</string>
     <string name="nav_focus">Focus</string>
-    <string name="nav_spellbook">Rules</string>
+    <string name="nav_goals">Goals</string>
     <string name="nav_insights">Insights</string>
     <string name="nav_back">Back</string>
 
@@ -106,6 +106,11 @@
     <string name="settings_well_title">Time bank</string>
     <string name="settings_well_desc">All your limited apps share this time, so moving on to the next app uses the same minutes. When it runs out, they stay closed until it refills or you add time with points.</string>
     <string name="settings_well_capacity">Holds up to %d min</string>
+    <string name="overlay_well_cooldown_title">%s is resting</string>
+    <string name="overlay_well_cooldown_body">After you close %s, it rests for as long as you used it.</string>
+    <string name="overlay_well_cooldown_eta">You can open it again in %s.</string>
+    <string name="well_cooldown_toast">%1$s is resting. You can open it again in %2$s.</string>
+    <string name="home_request_cooldown">Resting, %s left</string>
     <string name="settings_well_refill_toggle">Refill over time</string>
     <string name="settings_well_refill_toggle_desc">When off, time only comes back when you add it with points.</string>
     <string name="settings_well_refill">Refills 1 min every %d min</string>
@@ -141,8 +146,6 @@
     <string name="spellbook_no_enchantments">Choose which apps focus sessions block</string>
     <string name="spellbook_no_rituals">Start focus sessions automatically</string>
     <string name="spellbook_more_count" tools:ignore="PluralsCandidate">+%d more</string>
-    <string name="spellbook_group_focus">Focus sessions</string>
-    <string name="spellbook_group_gear">Extras</string>
 
     <!-- Plurals for spellbook counts -->
     <plurals name="spellbook_app_count">
@@ -272,7 +275,7 @@
     <string name="onboarding_usage_granted">Usage access allowed</string>
     <string name="onboarding_grant_usage">Allow usage access</string>
     <string name="onboarding_done_title">You\'re all set</string>
-    <string name="onboarding_done_desc">Your limited apps now wait for you to choose a time. Start a focus session from the Focus tab, or set up schedules and NFC tags under Rules.</string>
+    <string name="onboarding_done_desc">Your limited apps now wait for you to choose a time. Start a focus session from the Focus tab, and set up schedules and NFC tags there too. Daily goals have their own tab.</string>
     <string name="onboarding_analytics_title">Help improve Focus Pocus</string>
     <string name="onboarding_analytics_desc">If the app crashes, a report can be sent through Google\'s Firebase with what went wrong, your phone model and Android version. How you use the app isn\'t tracked. You can change this anytime in Settings.</string>
     <string name="onboarding_analytics_toggle">Send crash reports</string>
@@ -337,6 +340,7 @@
     <string name="overlay_wait">Wait %ds\u2026</string>
     <string name="overlay_pact_prompt">How long do you need %s?</string>
     <string name="overlay_pact_well_desc">This comes out of your time bank. %s closes again when it runs out.</string>
+    <string name="overlay_pact_cooldown_note">Afterwards, %s rests for as long as you used it. Close it early to rest less.</string>
     <string name="overlay_pact_wait">You can choose in %d…</string>
     <plurals name="overlay_pact_choice_minutes">
         <item quantity="one">%d min</item>
@@ -527,7 +531,7 @@
 
     <!-- Backup / restore -->
     <string name="settings_backup">Backup</string>
-    <string name="settings_backup_desc">Save your block lists, limited apps, schedules, history and settings to a file, so a new phone or a reinstall doesn\'t cost you your progress. A running session stays on this phone.</string>
+    <string name="settings_backup_desc">Save your block lists, limited apps, schedules, history, devotional journal and settings to a file, so a new phone or a reinstall doesn\'t cost you your progress. A running session stays on this phone.</string>
     <string name="settings_backup_export">Save backup…</string>
     <string name="settings_backup_import">Restore from backup…</string>
     <string name="backup_export_done">Backup saved</string>
@@ -557,10 +561,40 @@
     <string name="well_apps_clear_substitute">Clear</string>
     <string name="well_apps_keep">Keep</string>
     <string name="well_apps_remove">Remove</string>
+    <string name="overlay_pact_cooldown_note_group">Afterwards, every app in %s rests for as long as you used this one. Close it early to rest less.</string>
+    <string name="overlay_well_cooldown_body_group">After you use any app in %s, the whole group rests for as long as you used it.</string>
+    <string name="well_groups_title">Groups</string>
+    <string name="well_groups_intro">Apps in a group rest together, so switching from one to another doesn\'t skip the rest. A group can also cost more or less time than usual. Stricter changes apply now; looser ones wait 24 hours.</string>
+    <string name="well_groups_new">New group</string>
+    <string name="well_group_rate">Costs %d%% of the time you use</string>
+    <plurals name="well_group_members">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="well_group_rate_pending">Drops to %1$d%% in %2$s</string>
+    <string name="well_group_cancel_change">Cancel change</string>
+    <string name="well_group_set_rate">Cost</string>
+    <string name="well_group_rename">Rename</string>
+    <string name="well_group_delete">Delete</string>
+    <string name="well_group_delete_refused_toast">Move this group\'s apps out before deleting it</string>
+    <string name="well_group_name_label">Name</string>
+    <string name="well_group_rename_title">Rename group</string>
+    <string name="well_group_rate_example" tools:ignore="PluralsCandidate">%1$d min open takes %2$d min from the time bank</string>
+    <string name="well_group_rate_title">Cost of %s</string>
+    <string name="well_group_rate_hint">Raising the cost applies now; lowering it waits 24 hours.</string>
+    <string name="well_group_rate_choice">%d%%</string>
+    <string name="well_group_rate_queued_toast">The lower cost takes effect in 24 hours</string>
+    <string name="well_app_group">Group: %s</string>
+    <string name="well_app_no_group">No group</string>
+    <string name="well_app_group_pending">Moves to %1$s in %2$s</string>
+    <string name="well_app_group_pending_none">Leaves its group in %s</string>
+    <string name="well_app_set_group">Group</string>
+    <string name="well_app_pick_group">Group for %s</string>
+    <string name="well_app_group_queued_toast">This makes the limit looser, so it takes effect in 24 hours</string>
 
     <!-- Talisman sessions (2.0) -->
     <string name="toast_session_already_running">A session is already running</string>
-    <string name="toast_talisman_no_setup">Choose what this tag does under Rules first</string>
+    <string name="toast_talisman_no_setup">Choose what this tag does on the Focus tab first</string>
     <string name="toast_talisman_started">%1$s: session started</string>
     <string name="toast_talisman_ended">%1$s: session ended</string>
     <string name="focus_talisman_locked">Scan %1$s to end this session</string>
@@ -743,7 +777,7 @@
     <string name="movement_strict">No refill until the goal is met</string>
     <string name="movement_strict_desc">Instead of half speed</string>
     <string name="movement_rest_title">Rest days</string>
-    <string name="movement_rest_desc" tools:ignore="PluralsCandidate">The goal doesn\'t apply on a rest day. Up to %1$d a month, chosen no later than the day before.</string>
+    <string name="movement_rest_desc" tools:ignore="PluralsCandidate">Your daily goals don\'t apply on a rest day. Up to %1$d a month, chosen no later than the day before.</string>
     <string name="movement_pending" tools:ignore="PluralsCandidate">An easier goal takes effect in %1$s. Until then it is %2$,d steps or %3$d workout min.</string>
     <string name="movement_keep">Keep the current goal</string>
     <string name="movement_cooling_note">Making the goal harder applies at once. Making it easier, or turning it off, takes 24 hours.</string>
@@ -780,13 +814,60 @@
     <string name="movement_day_rest">rest day</string>
     <string name="movement_day_open">not met yet</string>
     <string name="movement_day_unknown">no data</string>
-    <string name="movement_insights_summary" tools:ignore="PluralsCandidate">%1$,d steps a day over the last week</string>
-    <string name="movement_insights_empty">Steps and workouts from Garmin</string>
     <plurals name="movement_met_streak">
         <item quantity="one">Goal met, %d day in a row</item>
         <item quantity="other">Goal met, %d days in a row</item>
     </plurals>
     <string name="movement_not_connected">Garmin isn\'t connected, so the movement goal can\'t be met. Add a key in Settings.</string>
+    <string name="well_paused_learning">Refill is paused until you meet today\'s learning goal</string>
+    <string name="goals_add">Add a goal</string>
+    <string name="goals_add_movement">Steps or a workout, read from Garmin</string>
+    <string name="goals_add_learning">Minutes a day in an app such as Babbel</string>
+    <string name="goals_add_devotional">Note what you read each day</string>
+    <string name="goals_today">Today\'s goals</string>
+    <string name="goals_all_done">All done</string>
+    <string name="goals_left">Still to do: %1$s</string>
+    <string name="focus_setup_header">Your setup</string>
+    <string name="learning_title">Learning goal</string>
+    <string name="learning_page_title">Learning</string>
+    <string name="learning_desc">Your time bank refills at half speed each day until you have spent enough time in the apps you choose, such as Babbel. It counts time with the app open on this phone, not lessons finished.</string>
+    <string name="learning_apps">Apps that count</string>
+    <string name="learning_no_apps">Choose at least one app to use the goal</string>
+    <string name="learning_enable">Use a learning goal</string>
+    <string name="learning_minutes" tools:ignore="PluralsCandidate">%1$d min a day</string>
+    <string name="learning_summary" tools:ignore="PluralsCandidate">%1$d min a day</string>
+    <string name="learning_pending" tools:ignore="PluralsCandidate">An easier goal takes effect in %1$s. Until then it is %2$d min in %3$s.</string>
+    <string name="learning_cooling_note">Making the goal harder applies at once. Making it easier, adding or swapping apps, or turning it off takes 24 hours.</string>
+    <string name="learning_needs_usage">Allow usage access so your time in these apps can be counted. Until then the goal can\'t be met.</string>
+    <string name="learning_to_go" tools:ignore="PluralsCandidate">%1$d min to go</string>
+    <string name="learning_met">Learning goal met today</string>
+    <string name="learning_rest_today">Rest day: the learning goal doesn\'t apply</string>
+    <string name="learning_open_app">Open %1$s</string>
+    <string name="learning_total">Learning time</string>
+    <string name="learning_chart">Learning per day</string>
+    <string name="learning_open_settings">Learning goal settings</string>
+    <string name="devotional_title">Daily devotional</string>
+    <string name="devotional_page_title">Devotional</string>
+    <string name="devotional_enable">Track a daily devotional</string>
+    <string name="devotional_enable_desc">Adds a card to the Goals tab where you note what you read. Turning it off keeps your journal.</string>
+    <string name="devotional_privacy">Your journal stays on this phone and in the backups you make. Backup files aren\'t encrypted, so keep them somewhere private.</string>
+    <string name="devotional_question">What did you read today?</string>
+    <string name="devotional_read_today">Read today: %1$s</string>
+    <string name="devotional_done_today">Done for today</string>
+    <string name="devotional_reading">What you read</string>
+    <string name="devotional_reading_example">John 3:1–21</string>
+    <string name="devotional_notes">Notes (optional)</string>
+    <string name="devotional_save">Save</string>
+    <string name="devotional_saved">Saved</string>
+    <string name="devotional_delete">Delete</string>
+    <string name="devotional_delete_title">Delete this entry?</string>
+    <string name="devotional_last_weeks">Days in the last 4 weeks</string>
+    <string name="devotional_journal">Journal</string>
+    <string name="devotional_empty">What you read will be listed here, day by day.</string>
+    <string name="devotional_search">Search your journal</string>
+    <string name="devotional_no_match">Nothing found</string>
+    <string name="devotional_day_done">read</string>
+    <string name="devotional_day_none">nothing noted</string>
     <string name="movement_failure_key">Garmin refused the key. It may have expired: create a new one and replace it in Settings.</string>
     <string name="movement_failure_rate">Garmin is limiting requests. Trying again later.</string>
     <string name="movement_failure_offline">Couldn\'t reach Garmin. Check your connection.</string>

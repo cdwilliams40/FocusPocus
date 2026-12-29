@@ -86,6 +86,17 @@ object Constants {
 
         // Active pact allowances (packageName -> allowance expiry epoch millis)
         const val PACT_ALLOWANCES = "pactAllowances"
+        // When each running pact began (packageName -> epoch millis), to size the cooldown
+        const val PACT_STARTS = "pactStarts"
+        // Per-app cooldowns (packageName -> epoch millis): after a pact ends,
+        // no new pact for that app for as long as the pact was in use
+        const val PACT_COOLDOWNS = "pactCooldowns"
+        // Draw rate each running pact was paid at (packageName -> percent), for refunds
+        const val PACT_RATES = "pactRates"
+        // Well app groups (limit/WellGroups.kt): shared cooldown and draw rate
+        const val WELL_GROUPS = "wellGroups"
+        // Queued group changes that loosen the Well (applied 24 h after the request)
+        const val WELL_GROUP_CHANGES = "wellGroupChanges"
 
         // Per-day open/reflex-open counters for tracked apps
         const val APP_OPEN_STATS = "appOpenStats"
@@ -172,6 +183,10 @@ object Constants {
         const val WELL_GATE_PENDING_MOVEMENT_STEPS = "wellGatePendingMovementSteps"
         const val WELL_GATE_PENDING_MOVEMENT_WORKOUT_MINUTES = "wellGatePendingMovementWorkoutMinutes"
         const val WELL_GATE_PENDING_MOVEMENT_STRICT = "wellGatePendingMovementStrict"
+        const val WELL_GATE_PENDING_LEARNING_ENABLED = "wellGatePendingLearningEnabled"
+        const val WELL_GATE_PENDING_LEARNING_MINUTES = "wellGatePendingLearningMinutes"
+        const val WELL_GATE_PENDING_LEARNING_APPS = "wellGatePendingLearningApps"
+        const val WELL_GATE_PENDING_LEARNING_STRICT = "wellGatePendingLearningStrict"
 
         // Movement goal: refill is slowed or paused until the day meets it.
         // The Garmin key and progress live in their own file (movement/).
@@ -182,6 +197,19 @@ object Constants {
         // Day the goal was last met, and planned rest days ("yyyyMMdd", comma-separated)
         const val WELL_MOVEMENT_MET_DATE = "wellMovementMetDate"
         const val WELL_MOVEMENT_REST_DAYS = "wellMovementRestDays"
+
+        // Learning goal: the same brake, met by minutes in the chosen apps (comma-separated).
+        // The rest days above apply to it too.
+        const val WELL_LEARNING_ENABLED = "wellLearningEnabled"
+        const val WELL_LEARNING_MINUTES = "wellLearningMinutes"
+        const val WELL_LEARNING_APPS = "wellLearningApps"
+        const val WELL_LEARNING_STRICT = "wellLearningStrict"
+        const val WELL_LEARNING_MET_DATE = "wellLearningMetDate"
+        // Minutes per day (yyyyMMdd -> LearningDay)
+        const val LEARNING_HISTORY = "learningHistory"
+
+        // Daily devotional card; the journal has its own file (DevotionalStore)
+        const val DEVOTIONAL_ENABLED = "devotionalEnabled"
 
         // Planned ritual exceptions (scheduleId -> list of yyyyMMdd skipped dates, requested >=24h ahead)
         const val RITUAL_EXCEPTIONS = "ritualExceptions"
