@@ -103,6 +103,7 @@ class MovementStore(
     fun removeKey() = prefs.edit {
         remove(LOG)
         remove(LOG_CHECKED)
+        remove(WATCH_SYNCED)
         remove(API_KEY)
         remove(KEY_EXPIRES_AT)
         remove(TOKEN)
@@ -153,6 +154,11 @@ class MovementStore(
         get() = prefs.getLong(LOG_CHECKED, 0L)
         set(value) = prefs.edit { putLong(LOG_CHECKED, value) }
 
+    /** When the watch last sent its data to Garmin; 0 when not known. */
+    var watchSyncedMillis: Long
+        get() = prefs.getLong(WATCH_SYNCED, 0L)
+        set(value) = prefs.edit { putLong(WATCH_SYNCED, value) }
+
     fun recordSuccess(now: Long) = prefs.edit {
         putLong(LAST_SUCCESS, now)
         remove(LAST_FAILURE)
@@ -193,6 +199,7 @@ class MovementStore(
         private const val PROGRESS = "progress"
         private const val LOG = "log"
         private const val LOG_CHECKED = "logChecked"
+        private const val WATCH_SYNCED = "watchSynced"
         private const val CHECKED = "checkedActivities"
         private const val LAST_ATTEMPT = "lastAttempt"
         private const val LAST_SUCCESS = "lastSuccess"

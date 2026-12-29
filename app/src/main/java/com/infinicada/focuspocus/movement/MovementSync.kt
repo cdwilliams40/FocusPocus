@@ -26,7 +26,9 @@ data class MovementStatus(
     val failure: GarminFailure? = null,
     val keyExpiresAtMillis: Long = 0L,
     val log: MovementLog = MovementLog(),
-    val restDays: Set<String> = emptySet()
+    val restDays: Set<String> = emptySet(),
+    /** When the watch last sent its data to Garmin; 0 when not known. */
+    val watchSyncedMillis: Long = 0L
 ) {
     fun dayState(dayKey: String, goal: MovementGoal): MovementDayState =
         log.state(dayKey, todayKey, goal, restDays, goalMetToday)
@@ -84,7 +86,8 @@ class MovementSync(
             failure = store.lastFailure,
             keyExpiresAtMillis = store.keyExpiresAtMillis,
             log = store.log(),
-            restDays = gate.restDays
+            restDays = gate.restDays,
+            watchSyncedMillis = store.watchSyncedMillis
         )
     }
 
@@ -123,6 +126,7 @@ class MovementSync(
                     // Steps first and saved at once: trouble with the workouts
                     // must not lose a goal the steps have already met.
                     note(todayKey, steps = client.steps(token, day))
+                    readSummary(token, todayKey, day)
                     if (everything || !metBy(store.progress(todayKey))) {
                         note(todayKey, workoutMinutes = workoutMinutes(token, todayKey, day))
                     }
@@ -135,6 +139,22 @@ class MovementSync(
                 store.recordFailure(GarminFailure.UNEXPECTED)
             }
         }
+    }
+
+    /**
+     * The step statistics can trail the day's summary, so both are read and
+     * the higher count is kept. The summary is an extra: when only it can't be
+     * read, the check goes on.
+     */
+    private fun readSummary(token: GarminToken, todayKey: String, day: LocalDate) {
+        val summary = try {
+            client.daySummary(token, day)
+        } catch (e: GarminException) {
+            if (e.failure != GarminFailure.UNEXPECTED) throw e
+            return
+        }
+        note(todayKey, steps = summary.steps)
+        if (summary.watchSyncedMillis > 0L) store.watchSyncedMillis = summary.watchSyncedMillis
     }
 
     /**
@@ -290,7 +310,7 @@ class MovementSync(
         private const val MAX_LOOKUPS = 10
 
         /** With nothing waiting on the answer, looking at the figures asks less often. */
-        private const val SETTLED_GAP_MS = 15 * 60_000L
+        private const val SETTLED_GAP_MS = 5 * 60_000L
         private const val LOG_GAP_MS = 6 * 60 * 60_000L
         private const val MAX_LOG_LOOKUPS = 30
         private val KEY: DateTimeFormatter = DateTimeFormatter.BASIC_ISO_DATE

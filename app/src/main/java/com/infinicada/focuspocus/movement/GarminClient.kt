@@ -10,6 +10,8 @@ import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /** Why a call to Garmin gave no answer. Never carries a request, a key or a response body. */
 enum class GarminFailure { KEY_REJECTED, RATE_LIMITED, OFFLINE, UNEXPECTED }
@@ -29,6 +31,9 @@ data class GarminToken(val value: String, val expiresAtMillis: Long) {
     /** Kept out of logs and crash reports. */
     override fun toString() = "GarminToken(expiresAtMillis=$expiresAtMillis)"
 }
+
+/** [watchSyncedMillis] is 0 when Garmin doesn't say. */
+data class GarminDaySummary(val steps: Int = 0, val watchSyncedMillis: Long = 0L)
 
 /** A recorded activity from the list. [day] is where it started, in local time. */
 data class GarminActivity(val id: Long, val minutes: Double, val day: LocalDate, val name: String = "")
@@ -54,6 +59,20 @@ class GarminClient(private val http: HttpTransport = GarminHttp) {
             .firstOrNull { it.calendarDate == null || it.calendarDate == day.toString() }
             ?.totalSteps ?: 0
     }
+
+    /** Garmin's summary of [day]: another count of its steps, and when the watch last synced. */
+    fun daySummary(token: GarminToken, day: LocalDate): GarminDaySummary = parse {
+        val body = call("GET", "/usersummary-service/usersummary/daily?calendarDate=$day", "Bearer ${token.value}")
+        if (body.isBlank()) return@parse GarminDaySummary()
+        val summary = AppJson.json.decodeFromString<DaySummary>(body)
+        GarminDaySummary(summary.totalSteps ?: 0, summary.lastSyncTimestampGMT?.let(::gmtMillis) ?: 0L)
+    }
+
+    /** Garmin writes these without a zone; an unreadable one is only left out. */
+    private fun gmtMillis(text: String): Long? = runCatching {
+        LocalDateTime.parse(text.trim().removeSuffix("Z").replace(' ', 'T'))
+            .toInstant(ZoneOffset.UTC).toEpochMilli()
+    }.getOrNull()
 
     /** Steps per day, at most 28 days at once. Days Garmin knows nothing about are missing. */
     fun stepsBetween(token: GarminToken, from: LocalDate, to: LocalDate): Map<LocalDate, Int> = parse {
@@ -145,6 +164,9 @@ class GarminClient(private val http: HttpTransport = GarminHttp) {
 
     @Serializable
     private data class StepsDay(val calendarDate: String? = null, val totalSteps: Int? = null)
+
+    @Serializable
+    private data class DaySummary(val totalSteps: Int? = null, val lastSyncTimestampGMT: String? = null)
 
     @Serializable
     private data class ActivityType(val typeKey: String? = null)

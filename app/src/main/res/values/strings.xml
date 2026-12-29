@@ -758,7 +758,9 @@
     <string name="movement_minutes_of" tools:ignore="PluralsCandidate">%1$d of %2$d min</string>
     <string name="movement_number">%1$,d</string>
     <string name="movement_steps_value" tools:ignore="PluralsCandidate">%1$,d steps</string>
-    <string name="movement_updated">Updated %1$s</string>
+    <string name="movement_updated">Checked %1$s</string>
+    <string name="movement_watch_synced">Watch last synced %1$s</string>
+    <string name="movement_sync_tip">Steps missing? Open Garmin Connect to sync your watch, then check again.</string>
     <string name="movement_range_four_weeks">4 weeks</string>
     <string name="movement_streak">Streak</string>
     <string name="movement_days_met">Days goal met</string>
