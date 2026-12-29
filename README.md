@@ -17,6 +17,12 @@ A mystical focus app for Android built on three ideas: your most distracting app
 - When the Well is dry, the screen says when time will be back and offers a **pour** of mana
 - **Taking an app off the Well waits 24 hours**, and loosening the Well's capacity or refill rate does too; adding apps and tightening are instant
 
+### Movement Goal (Garmin)
+- Set a daily goal of steps **or** workout minutes (6,000 steps or 20 minutes by default). Until you meet it, the Well refills at **half speed**, or not at all if you choose
+- Read from your own Garmin account with a [personal API key](https://developer.garmin.com/gc-developer-program/personal/personal-api) you add in Settings. The key is stored encrypted on the phone and never goes into a backup. Workouts typed in by hand don't count
+- Making the goal harder is instant; making it easier or turning it off waits 24 hours. Three **rest days** a month, chosen by the day before
+- In debug builds only by default: Garmin's Personal API is for a person's own data, not for apps serving many users. `./gradlew assembleRelease -PgarminGoal=true` includes it in a release build
+
 ### Focus Sessions
 - **Enchantments**: blocklists in **Blacklist** mode (block these apps) or **Whitelist** mode (allow only these); optionally auto-add newly installed apps
 - **Timed or open-ended** sessions from the Focus tab, with breaks and optional **auto-breaks (Pomodoro)**
@@ -104,6 +110,7 @@ Focus Pocus requires the following permissions:
 |------------|---------|
 | **Accessibility Service** | Detect when you open apps and redirect from blocked apps |
 | **Usage Stats** | Count time in productive apps (mana) and show screen time in Insights |
+| **Internet** | Send crash reports if you agree to them, and read your steps and workouts from Garmin if you connect it |
 | **NFC** | Read NFC tags for talisman features |
 | **Notifications** | Show notifications for scheduled rituals and breaks, plus the live countdown while a session is active |
 | **Do Not Disturb Access** | Mute notifications during focus sessions |
@@ -178,6 +185,7 @@ app/src/main/java/com/infinicada/focuspocus/
 ├── DeviceOwnerManager.kt              # Warden Mode
 ├── handler/TriggerHandler.kt          # What an NFC tap means
 ├── limit/                             # ManaWell, WellApps, PactManager, DailyHistory
+├── movement/                          # Movement goal: Garmin client, key storage, sync
 ├── insights/InsightsReport.kt         # Every Insights figure, from stored history
 ├── data/, model/, navigation/, viewmodel/
 └── ui/                                # Theme, components, and screens

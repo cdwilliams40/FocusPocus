@@ -167,6 +167,20 @@ object Constants {
         const val WELL_GATE_PENDING_QUIET_END_MINUTE = "wellGatePendingQuietEndMinute"
         const val WELL_GATE_PENDING_MORNING_FOCUS_REQUIRED = "wellGatePendingMorningFocusRequired"
         const val WELL_GATE_PENDING_MORNING_FOCUS_MINUTES = "wellGatePendingMorningFocusMinutes"
+        const val WELL_GATE_PENDING_MOVEMENT_ENABLED = "wellGatePendingMovementEnabled"
+        const val WELL_GATE_PENDING_MOVEMENT_STEPS = "wellGatePendingMovementSteps"
+        const val WELL_GATE_PENDING_MOVEMENT_WORKOUT_MINUTES = "wellGatePendingMovementWorkoutMinutes"
+        const val WELL_GATE_PENDING_MOVEMENT_STRICT = "wellGatePendingMovementStrict"
+
+        // Movement goal: refill is slowed or paused until the day meets it.
+        // The Garmin key and progress live in their own file (movement/).
+        const val WELL_MOVEMENT_ENABLED = "wellMovementEnabled"
+        const val WELL_MOVEMENT_STEPS = "wellMovementSteps"
+        const val WELL_MOVEMENT_WORKOUT_MINUTES = "wellMovementWorkoutMinutes"
+        const val WELL_MOVEMENT_STRICT = "wellMovementStrict"
+        // Day the goal was last met, and planned rest days ("yyyyMMdd", comma-separated)
+        const val WELL_MOVEMENT_MET_DATE = "wellMovementMetDate"
+        const val WELL_MOVEMENT_REST_DAYS = "wellMovementRestDays"
 
         // Planned ritual exceptions (scheduleId -> list of yyyyMMdd skipped dates, requested >=24h ahead)
         const val RITUAL_EXCEPTIONS = "ritualExceptions"

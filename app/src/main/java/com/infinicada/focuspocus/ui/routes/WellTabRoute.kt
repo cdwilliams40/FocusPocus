@@ -19,6 +19,7 @@ import com.infinicada.focuspocus.ProtectionHealth
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.AppOpenStats
 import com.infinicada.focuspocus.model.Perk
+import com.infinicada.focuspocus.movement.SyncReason
 import com.infinicada.focuspocus.navigation.WellRoute
 import com.infinicada.focuspocus.ui.screens.WellAppsScreen
 import com.infinicada.focuspocus.ui.screens.WellHomeScreen
@@ -103,6 +104,14 @@ fun WellTabRoute(
             homeWell = snapshot.first.third
             homeNow = System.currentTimeMillis()
             if (snapshot.second > 0) progressionVM.refresh()
+        }
+        val movementStatus by settingsVM.movementStatus.collectAsStateWithLifecycle()
+        LaunchedEffect(homeTick) {
+            settingsVM.checkMovement(SyncReason.OPENED)
+        }
+        // The goal was just met: show the Well refilling at full speed again.
+        LaunchedEffect(movementStatus.goalMetToday) {
+            if (movementStatus.goalMetToday) homeTick++
         }
         LaunchedEffect(activePacts, pendingRemovals) {
             val expiries = activePacts.values + pendingRemovals.values
@@ -190,6 +199,7 @@ fun WellTabRoute(
                 channeled
             },
             trials = trials,
+            movement = movementStatus,
             onClaimTrial = { trial -> progressionVM.claimTrial(trial.id) },
             modifier = modifier
         )

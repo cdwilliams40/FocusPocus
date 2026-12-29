@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.infinicada.focuspocus.BuildConfig
+import com.infinicada.focuspocus.movement.SyncReason
+import com.infinicada.focuspocus.ui.screens.MovementGoalCard
 import com.infinicada.focuspocus.BackupCodec
 import com.infinicada.focuspocus.DndController
 import com.infinicada.focuspocus.ProtectionHealth
@@ -58,6 +61,8 @@ fun SettingsRoute(
     val trialAlertsEnabled by settingsVM.trialAlertsEnabled.collectAsStateWithLifecycle()
     val wellSettingsState by settingsVM.wellSettingsState.collectAsStateWithLifecycle()
     val wellRefillGate by settingsVM.wellRefillGate.collectAsStateWithLifecycle()
+    val movementStatus by settingsVM.movementStatus.collectAsStateWithLifecycle()
+    val movementChecking by settingsVM.movementChecking.collectAsStateWithLifecycle()
     val autoBackupState by settingsVM.autoBackupState.collectAsStateWithLifecycle()
 
     val talismans by spellbookVM.talismans.collectAsStateWithLifecycle()
@@ -184,6 +189,21 @@ fun SettingsRoute(
             settingsVM.updateWellRefillGate(qEnabled, qStart, qEnd, mReq, mMin)
         },
         onCancelWellGateRevision = { settingsVM.cancelWellGateRevision() },
+        movementCard = if (BuildConfig.GARMIN_GOAL) {
+            {
+                MovementGoalCard(
+                    gateState = wellRefillGate,
+                    status = movementStatus,
+                    checking = movementChecking,
+                    onGoalChanged = { settingsVM.updateMovementGoal(it) },
+                    onKeepGoal = { settingsVM.keepMovementGoal() },
+                    onSetRestDay = { day, rest -> settingsVM.setRestDay(day, rest) },
+                    onSaveKey = { key, days -> settingsVM.saveGarminKey(key, days) },
+                    onRemoveKey = { settingsVM.removeGarminKey() },
+                    onCheckNow = { settingsVM.checkMovement(SyncReason.ASKED) }
+                )
+            }
+        } else null,
         autoBackupState = autoBackupState,
         onPickAutoBackupFolder = { uri ->
             settingsVM.setAutoBackupFolder(uri)

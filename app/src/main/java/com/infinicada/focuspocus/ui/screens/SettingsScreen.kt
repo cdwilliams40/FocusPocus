@@ -107,6 +107,8 @@ fun SettingsScreen(
     wellRefillGate: com.infinicada.focuspocus.limit.WellGateState = com.infinicada.focuspocus.limit.WellGateState(),
     onWellRefillGateChanged: (Boolean, Int, Int, Boolean, Int) -> Unit = { _, _, _, _, _ -> },
     onCancelWellGateRevision: () -> Unit = {},
+    /** The movement goal's card; null in builds without the Garmin feature. */
+    movementCard: (@Composable () -> Unit)? = null,
     autoBackupState: com.infinicada.focuspocus.AutoBackupState = com.infinicada.focuspocus.AutoBackupState(),
     onPickAutoBackupFolder: (android.net.Uri) -> Unit = {},
     onAutoBackupCadenceChanged: (com.infinicada.focuspocus.AutoBackupCadence) -> Unit = {},
@@ -556,6 +558,11 @@ fun SettingsScreen(
                 onCancelGateRevision = onCancelWellGateRevision
             )
             Spacer(modifier = Modifier.height(16.dp))
+
+            movementCard?.let { card ->
+                card()
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             // Warden Mode (device owner) Card
             var showRemoveWardenDialog by remember { mutableStateOf(false) }
@@ -1265,7 +1272,10 @@ private fun WellSettingsCard(
                     }
                 }
 
-                val gatePending = gateState.pending
+                // A queued movement goal is shown on that goal's own card.
+                val gatePending = gateState.pending?.takeIf { pending ->
+                    pending.gate.copy(movement = gateState.enforced.movement) != gateState.enforced
+                }
                 if (gatePending != null) {
                     var gateNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(gatePending.appliesAtMillis) {

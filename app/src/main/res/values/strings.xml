@@ -741,4 +741,57 @@
     <string name="settings_auto_backup_last">Last automatic backup: %s</string>
     <string name="settings_auto_backup_now">Back up now</string>
     <string name="auto_backup_folder_saved">Backup folder saved</string>
+
+    <!-- Movement goal (Garmin) -->
+    <string name="well_paused_movement">Refill is paused until you meet today\'s movement goal</string>
+    <string name="well_slowed_movement">Refill is at half speed until you meet today\'s movement goal</string>
+    <string name="movement_title">Movement goal</string>
+    <string name="movement_desc">The Well refills at half speed each day until you have moved enough: a number of steps, or a workout. Either one is enough.</string>
+    <string name="movement_connect">Connect Garmin</string>
+    <string name="movement_connect_desc">Steps and workouts come from your Garmin account, read with a personal API key you create at Garmin.</string>
+    <string name="movement_garmin_connected">Garmin is connected</string>
+    <string name="movement_today" tools:ignore="PluralsCandidate">Today: %1$,d steps, %2$d workout min</string>
+    <string name="movement_check_now">Check now</string>
+    <string name="movement_checking">Checking…</string>
+    <string name="movement_key_replace">Replace key</string>
+    <string name="movement_key_remove">Remove key</string>
+    <string name="movement_key_remove_title">Remove the Garmin key?</string>
+    <string name="movement_key_remove_message">The movement goal stays on, and can\'t be met without a key. To stop using it, turn the goal off; that takes 24 hours.</string>
+    <string name="movement_enable">Use a movement goal</string>
+    <string name="movement_enable_desc">Turning it off takes 24 hours</string>
+    <string name="movement_steps">Steps: %1$,d</string>
+    <string name="movement_workout" tools:ignore="PluralsCandidate">Or a workout of %1$d min</string>
+    <string name="movement_workout_note">Workouts you type in by hand don\'t count. Garmin has to receive your watch\'s data first, so sync your watch if a goal you met isn\'t showing.</string>
+    <string name="movement_strict">No refill until the goal is met</string>
+    <string name="movement_strict_desc">Instead of half speed</string>
+    <string name="movement_rest_title">Rest days</string>
+    <string name="movement_rest_desc" tools:ignore="PluralsCandidate">The goal doesn\'t apply on a rest day. Up to %1$d a month, chosen no later than the day before.</string>
+    <string name="movement_pending" tools:ignore="PluralsCandidate">An easier goal takes effect in %1$s. Until then it is %2$,d steps or %3$d workout min.</string>
+    <string name="movement_keep">Keep the current goal</string>
+    <string name="movement_cooling_note">Making the goal harder applies at once. Making it easier, or turning it off, takes 24 hours.</string>
+    <string name="movement_rest_today">Rest day: the movement goal doesn\'t apply</string>
+    <string name="movement_met">Movement goal met today</string>
+    <string name="movement_progress" tools:ignore="PluralsCandidate">%1$,d of %2$,d steps, or %3$d of %4$d workout min</string>
+    <string name="movement_not_connected">Garmin isn\'t connected, so the movement goal can\'t be met. Add a key in Settings.</string>
+    <string name="movement_failure_key">Garmin refused the key. It may have expired: create a new one and replace it in Settings.</string>
+    <string name="movement_failure_rate">Garmin is limiting requests. Trying again later.</string>
+    <string name="movement_failure_offline">Couldn\'t reach Garmin. Check your connection.</string>
+    <string name="movement_failure_other">Garmin didn\'t answer as expected. Trying again later.</string>
+    <string name="movement_key_expiring_today">Your Garmin key expires within a day. Create a new one and replace it in Settings.</string>
+    <string name="movement_key_steps">1. Open Garmin\'s API key page and sign in.\n2. Create a key. Garmin shows it only once.\n3. Copy it here.</string>
+    <string name="movement_key_open_garmin">Open Garmin\'s key page</string>
+    <string name="movement_key_label">Personal API key</string>
+    <string name="movement_key_private">Stored encrypted on this phone. Never included in backups.</string>
+    <string name="movement_key_invalid">That doesn\'t look like a Garmin key</string>
+    <string name="movement_key_lifetime">How long did you make it valid for?</string>
+    <string name="movement_key_one_year">1 year</string>
+    <string name="movement_key_save">Connect</string>
+    <plurals name="movement_key_expiring">
+        <item quantity="one">Your Garmin key expires in %d day. Create a new one and replace it in Settings.</item>
+        <item quantity="other">Your Garmin key expires in %d days. Create a new one and replace it in Settings.</item>
+    </plurals>
+    <plurals name="movement_key_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

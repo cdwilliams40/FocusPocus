@@ -18,6 +18,8 @@ import com.infinicada.focuspocus.limit.BlockDebounce
 import com.infinicada.focuspocus.limit.OpenReflexTracker
 import com.infinicada.focuspocus.limit.PactManager
 import com.infinicada.focuspocus.limit.WellApps
+import com.infinicada.focuspocus.movement.MovementSync
+import com.infinicada.focuspocus.movement.SyncReason
 import com.infinicada.focuspocus.model.Schedule
 import kotlinx.serialization.encodeToString
 import java.util.Calendar
@@ -294,6 +296,9 @@ class MyAccessibilityService : AccessibilityService() {
         // Device owner: catch-all reconciliation for anything the event-driven sync
         // points missed (apps installed mid-session, a missed transition).
         DeviceOwnerManager.syncSuspensions(this)
+
+        // Movement goal: see whether today meets it yet (off this thread).
+        MovementSync.request(this, SyncReason.BACKGROUND)
 
         // Re-assert the session-countdown notification (or clear a stale one):
         // heals swipe-dismissals on Android 14+ and posts lost to rate limits.
@@ -728,6 +733,7 @@ class MyAccessibilityService : AccessibilityService() {
         recordBlockEvent(packageName, BlockEvent.PACT_GATE_BLOCKER_NAME)
         closeApp()
         showPactOverlay(appName, packageName, wellApp.substitutePackage)
+        MovementSync.request(this, SyncReason.OPENED)
     }
 
     private fun getActiveBlockerNames(): List<String> =

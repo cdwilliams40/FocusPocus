@@ -3,6 +3,7 @@ package com.infinicada.focuspocus.limit
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
+import com.infinicada.focuspocus.BuildConfig
 import com.infinicada.focuspocus.Constants
 import com.infinicada.focuspocus.model.PactIntention
 import java.time.Instant
@@ -14,12 +15,15 @@ import java.util.Calendar
 enum class RefillPauseReason {
     NONE,
     QUIET_HOURS,
-    MORNING_FOCUS
+    MORNING_FOCUS,
+    /** A strict movement goal that today hasn't met yet. */
+    MOVEMENT
 }
 
 /**
- * Optional "No Morning Windfall" gates that pause passive Well refill during
- * quiet hours and/or until a qualifying morning focus session completes.
+ * Optional gates on passive Well refill: none during quiet hours or until a
+ * qualifying morning focus session completes ("No Morning Windfall"), and
+ * slowed or paused until the day's [MovementGoal] is met.
  */
 data class WellRefillGate(
     val quietHoursEnabled: Boolean = false,
@@ -31,9 +35,28 @@ data class WellRefillGate(
     /** Minimum focus session length in minutes to unlock today's passive refill. */
     val morningFocusMinutes: Int = 10,
     /** "yyyyMMdd" of the day morning focus was last satisfied. */
-    val morningUnlockedDate: String? = null
+    val morningUnlockedDate: String? = null,
+    val movement: MovementGoal = MovementGoal(),
+    /** "yyyyMMdd" of the day the movement goal was last met. */
+    val movementMetDate: String? = null,
+    /** "yyyyMMdd" of planned rest days, on which the movement goal doesn't apply. */
+    val restDays: Set<String> = emptySet()
 ) {
-    val isActive: Boolean get() = quietHoursEnabled || morningFocusRequired
+    val isActive: Boolean get() = quietHoursEnabled || morningFocusRequired || movement.enabled
+
+    /** The movement goal is on and holds back the refill of [dayKey]. */
+    fun movementUnmetOn(dayKey: String): Boolean =
+        movement.enabled && movementMetDate != dayKey && dayKey !in restDays
+
+    /** Only the terms: the parts that record what happened are left out. */
+    internal fun termsOnly(): WellRefillGate =
+        copy(morningUnlockedDate = null, movementMetDate = null, restDays = emptySet())
+
+    internal fun withRecordsOf(other: WellRefillGate): WellRefillGate = copy(
+        morningUnlockedDate = other.morningUnlockedDate,
+        movementMetDate = other.movementMetDate,
+        restDays = other.restDays
+    )
 }
 
 /**
@@ -106,15 +129,24 @@ data class WellSnapshot(
     fun refillPauseReasonAt(now: Long): RefillPauseReason =
         WellMath.pauseReasonAt(now, refillGate)
 
+    /** Refill runs at half speed at [now], because the movement goal isn't met yet. */
+    fun isSlowedAt(now: Long): Boolean = WellMath.isSlowedAt(now, refillGate)
+
+    /** Real minutes per Well minute at [now], with an unmet movement goal counted in. */
+    fun effectiveRefillIntervalAt(now: Long): Int =
+        if (isSlowedAt(now)) refillIntervalMinutes * WellMath.SLOWED_REFILL_DIVISOR
+        else refillIntervalMinutes
+
     /**
      * Millis from [now] until the Well holds [targetMinutes]: 0 when it
      * already does, null when it never will on its own (no passive refill,
-     * morning focus still required, or more than the capacity).
+     * morning focus or movement still required, or more than the capacity).
      */
     fun millisUntilMinutes(targetMinutes: Int, now: Long): Long? {
-        if (refillPauseReasonAt(now) == RefillPauseReason.MORNING_FOCUS) return null
+        val pause = refillPauseReasonAt(now)
+        if (pause == RefillPauseReason.MORNING_FOCUS || pause == RefillPauseReason.MOVEMENT) return null
         return WellMath.millisUntilLevel(
-            levelMillisAt(now), targetMinutes, capacityMinutes, refillIntervalMinutes
+            levelMillisAt(now), targetMinutes, capacityMinutes, effectiveRefillIntervalAt(now)
         )
     }
 }
@@ -133,6 +165,9 @@ object WellMath {
     const val DEFAULT_REFILL_INTERVAL_MINUTES = 20
     const val MIN_REFILL_INTERVAL_MINUTES = 10
     const val MAX_REFILL_INTERVAL_MINUTES = 60
+
+    /** An unmet movement goal divides the refill speed by this. */
+    const val SLOWED_REFILL_DIVISOR = 2
 
     /** Loosening the Well waits 24 hours, like taking an app off it. */
     const val REVISION_DELAY_MS = 24L * 60 * 60 * 1000
@@ -163,7 +198,7 @@ object WellMath {
 
     /**
      * Returns whether passive refill is currently paused at [nowMillis] due to
-     * morning focus gating or quiet hours.
+     * morning focus gating, quiet hours or a strict movement goal.
      */
     fun pauseReasonAt(
         nowMillis: Long,
@@ -179,7 +214,20 @@ object WellMath {
         if (gate.quietHoursEnabled && isInQuietHours(zdt.hour * 60 + zdt.minute, gate.quietStartMinute, gate.quietEndMinute)) {
             return RefillPauseReason.QUIET_HOURS
         }
+        if (gate.movement.strict && gate.movementUnmetOn(dayKey)) return RefillPauseReason.MOVEMENT
         return RefillPauseReason.NONE
+    }
+
+    /** True while an unmet, non-strict movement goal has the refill at half speed. */
+    fun isSlowedAt(
+        nowMillis: Long,
+        gate: WellRefillGate,
+        zoneId: ZoneId = ZoneId.systemDefault()
+    ): Boolean {
+        if (!gate.movement.enabled || gate.movement.strict) return false
+        val dayKey = Instant.ofEpochMilli(nowMillis).atZone(zoneId).toLocalDate()
+            .format(DateTimeFormatter.BASIC_ISO_DATE)
+        return gate.movementUnmetOn(dayKey)
     }
 
     fun isInQuietHours(minuteOfDay: Int, startMinute: Int, endMinute: Int): Boolean {
@@ -195,6 +243,8 @@ object WellMath {
      * Real milliseconds between [fromMillis] and [toMillis] during which passive
      * refill is allowed (outside quiet hours, and on days where morning focus
      * is satisfied when [WellRefillGate.morningFocusRequired] is enabled).
+     * Time on a day whose movement goal wasn't met counts for half, or for
+     * nothing under a strict goal.
      */
     fun effectiveRefillElapsedMillis(
         fromMillis: Long,
@@ -209,8 +259,8 @@ object WellMath {
         val endZdt = Instant.ofEpochMilli(toMillis).atZone(zoneId)
         var day = startZdt.toLocalDate()
         val endDay = endZdt.toLocalDate()
-        // Cap walking to 30 days: even at the slowest refill rate, 30 days of
-        // waking hours easily saturates the maximum 60-minute Well.
+        // Cap walking to 30 days: even at half the slowest refill rate, 30 days
+        // of waking hours easily saturates the maximum 60-minute Well.
         val maxEndDay = day.plusDays(30)
         val walkEndDay = if (endDay.isAfter(maxEndDay)) maxEndDay else endDay
 
@@ -218,7 +268,8 @@ object WellMath {
         while (!day.isAfter(walkEndDay)) {
             val dayKey = day.format(DateTimeFormatter.BASIC_ISO_DATE)
             val morningBlocked = gate.morningFocusRequired && gate.morningUnlockedDate != dayKey
-            if (!morningBlocked) {
+            val movementUnmet = gate.movementUnmetOn(dayKey)
+            if (!morningBlocked && !(movementUnmet && gate.movement.strict)) {
                 val dayStartMs = day.atStartOfDay(zoneId).toInstant().toEpochMilli()
                 val nextDayStartMs = day.plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
                 val segStart = maxOf(fromMillis, dayStartMs)
@@ -248,6 +299,7 @@ object WellMath {
                             )
                         }
                     }
+                    if (movementUnmet) activeMs /= SLOWED_REFILL_DIVISOR
                     totalActiveMs += activeMs.coerceAtLeast(0L)
                 }
             }
@@ -357,16 +409,17 @@ object WellMath {
      * Splits a requested refill gate against the [current] one, like [split]:
      * turning a gate on, widening quiet hours or asking for a longer morning
      * session applies at once; turning one off, narrowing or moving quiet
-     * hours, or a shorter morning session waits. With the Well off
-     * ([wellEnabled] false) nothing is held. The morning unlock date is
-     * bookkeeping, not a term, and always carries over from [current].
+     * hours, or a shorter morning session waits. So does any easier movement
+     * term, one by one. With the Well off ([wellEnabled] false) nothing is
+     * held. The unlock dates and rest days are records, not terms, and always
+     * carry over from [current].
      */
     fun splitGate(
         current: WellRefillGate,
         requested: WellRefillGate,
         wellEnabled: Boolean
     ): GateSplit {
-        val wanted = sanitizeGate(requested).copy(morningUnlockedDate = current.morningUnlockedDate)
+        val wanted = sanitizeGate(requested).withRecordsOf(current)
         if (!wellEnabled) return GateSplit(wanted, null)
         val quietNow = !current.quietHoursEnabled ||
             (wanted.quietHoursEnabled && quietWindowCovers(wanted, current))
@@ -377,7 +430,8 @@ object WellMath {
             quietStartMinute = if (quietNow) wanted.quietStartMinute else current.quietStartMinute,
             quietEndMinute = if (quietNow) wanted.quietEndMinute else current.quietEndMinute,
             morningFocusRequired = if (morningNow) wanted.morningFocusRequired else current.morningFocusRequired,
-            morningFocusMinutes = if (morningNow) wanted.morningFocusMinutes else current.morningFocusMinutes
+            morningFocusMinutes = if (morningNow) wanted.morningFocusMinutes else current.morningFocusMinutes,
+            movement = current.movement.tightenedBy(wanted.movement)
         )
         return GateSplit(immediate, if (sameTerms(wanted, immediate)) null else wanted)
     }
@@ -388,16 +442,18 @@ object WellMath {
             !(candidate.quietHoursEnabled && quietWindowCovers(candidate, reference))) ||
             (reference.morningFocusRequired &&
                 !(candidate.morningFocusRequired &&
-                    candidate.morningFocusMinutes >= reference.morningFocusMinutes))
+                    candidate.morningFocusMinutes >= reference.morningFocusMinutes)) ||
+            !candidate.movement.atLeastAsStrictAs(reference.movement)
 
     fun sanitizeGate(gate: WellRefillGate): WellRefillGate = gate.copy(
         quietStartMinute = gate.quietStartMinute.coerceIn(0, 1439),
         quietEndMinute = gate.quietEndMinute.coerceIn(0, 1439),
-        morningFocusMinutes = gate.morningFocusMinutes.coerceIn(5, 60)
+        morningFocusMinutes = gate.morningFocusMinutes.coerceIn(5, 60),
+        movement = gate.movement.sanitized()
     )
 
     private fun sameTerms(a: WellRefillGate, b: WellRefillGate): Boolean =
-        a.copy(morningUnlockedDate = null) == b.copy(morningUnlockedDate = null)
+        a.termsOnly() == b.termsOnly()
 
     /** Every quiet minute of [inner] is also quiet in [outer]. */
     private fun quietWindowCovers(outer: WellRefillGate, inner: WellRefillGate): Boolean =
@@ -503,19 +559,42 @@ object ManaWell {
         morningFocusRequired: Boolean,
         morningFocusMinutes: Int,
         now: Long = System.currentTimeMillis()
-    ): WellGateState {
-        applyDueRevision(prefs, now)
-        val settings = readSettings(prefs)
-        val current = readRefillGate(prefs)
-        val requested = current.copy(
+    ): WellGateState = requestGate(prefs, now) { target ->
+        target.copy(
             quietHoursEnabled = quietHoursEnabled,
             quietStartMinute = quietStartMinute,
             quietEndMinute = quietEndMinute,
             morningFocusRequired = morningFocusRequired,
             morningFocusMinutes = morningFocusMinutes
         )
-        val split = WellMath.splitGate(current, requested, settings.enabled)
+    }
+
+    /**
+     * Asks for a new movement goal, by the same rule: harder terms apply now,
+     * easier ones (or turning it off) wait 24 hours.
+     */
+    @Synchronized
+    fun updateMovementGoal(
+        prefs: SharedPreferences,
+        goal: MovementGoal,
+        now: Long = System.currentTimeMillis()
+    ): WellGateState = requestGate(prefs, now) { it.copy(movement = goal) }
+
+    /**
+     * [change] is applied to the gate being steered towards, so asking about
+     * one gate doesn't withdraw a loosening queued for another.
+     */
+    private fun requestGate(
+        prefs: SharedPreferences,
+        now: Long,
+        change: (WellRefillGate) -> WellRefillGate
+    ): WellGateState {
+        applyDueRevision(prefs, now)
+        val settings = readSettings(prefs)
+        val current = readRefillGate(prefs)
         val previous = readGatePending(prefs)
+        val requested = change(previous?.gate ?: current)
+        val split = WellMath.splitGate(current, requested, settings.enabled)
         val pending = split.pending?.let { target ->
             val keepsClock = previous != null && !WellMath.gateLoosensAny(target, previous.gate)
             WellGatePendingRevision(
@@ -563,6 +642,68 @@ object ManaWell {
             putLong(Constants.PrefsKeys.WELL_LEVEL_MILLIS, settledLevel)
             putLong(Constants.PrefsKeys.WELL_UPDATED_AT_MILLIS, now)
             putString(Constants.PrefsKeys.WELL_MORNING_UNLOCK_DATE, todayKey)
+        }
+    }
+
+    /**
+     * Records that the movement goal was met on [dayKey] and lifts the brake
+     * for the rest of that day: the level is settled at [now] first, so the
+     * hours before keep their slower refill. Ignored for any other day than
+     * [todayKey] — a result that arrives after midnight is yesterday's.
+     */
+    @Synchronized
+    fun onMovementGoalMet(
+        prefs: SharedPreferences,
+        dayKey: String,
+        now: Long = System.currentTimeMillis(),
+        todayKey: String = DayKey.today()
+    ): Boolean {
+        applyDueRevision(prefs, now)
+        val gate = readRefillGate(prefs)
+        if (dayKey != todayKey || !gate.movementUnmetOn(dayKey)) return false
+        val settledLevel = currentLevel(prefs, readSettings(prefs), now)
+        prefs.edit {
+            putLong(Constants.PrefsKeys.WELL_LEVEL_MILLIS, settledLevel)
+            putLong(Constants.PrefsKeys.WELL_UPDATED_AT_MILLIS, now)
+            putString(Constants.PrefsKeys.WELL_MOVEMENT_MET_DATE, dayKey)
+        }
+        return true
+    }
+
+    /** Plans [dayKey] as a rest day; false when the rules in [RestDays] refuse it. */
+    @Synchronized
+    fun addRestDay(
+        prefs: SharedPreferences,
+        dayKey: String,
+        todayKey: String = DayKey.today()
+    ): Boolean {
+        val planned = readRestDays(prefs)
+        if (!RestDays.canAdd(dayKey, planned, todayKey)) return false
+        writeRestDays(prefs, RestDays.prune(planned + dayKey, todayKey))
+        return true
+    }
+
+    /** Gives back a rest day that hasn't started. A day under way or past stays used. */
+    @Synchronized
+    fun removeRestDay(
+        prefs: SharedPreferences,
+        dayKey: String,
+        todayKey: String = DayKey.today()
+    ): Boolean {
+        val planned = readRestDays(prefs)
+        if (dayKey <= todayKey || dayKey !in planned) return false
+        writeRestDays(prefs, planned - dayKey)
+        return true
+    }
+
+    private fun readRestDays(prefs: SharedPreferences): Set<String> =
+        prefs.getString(Constants.PrefsKeys.WELL_MOVEMENT_REST_DAYS, null)
+            ?.split(',')?.filterTo(sortedSetOf()) { RestDays.parse(it) != null }
+            .orEmpty()
+
+    private fun writeRestDays(prefs: SharedPreferences, days: Set<String>) {
+        prefs.edit {
+            putString(Constants.PrefsKeys.WELL_MOVEMENT_REST_DAYS, days.sorted().joinToString(","))
         }
     }
 
@@ -869,10 +1010,22 @@ object ManaWell {
         quietEndMinute = prefs.getInt(Constants.PrefsKeys.WELL_QUIET_END_MINUTE, 7 * 60),
         morningFocusRequired = prefs.getBoolean(Constants.PrefsKeys.WELL_MORNING_FOCUS_REQUIRED, false),
         morningFocusMinutes = prefs.getInt(Constants.PrefsKeys.WELL_MORNING_FOCUS_MINUTES, 10),
-        morningUnlockedDate = prefs.getString(Constants.PrefsKeys.WELL_MORNING_UNLOCK_DATE, null)
+        morningUnlockedDate = prefs.getString(Constants.PrefsKeys.WELL_MORNING_UNLOCK_DATE, null),
+        movement = MovementGoal(
+            // A build without the feature has no way to meet the goal or turn it off.
+            enabled = BuildConfig.GARMIN_GOAL &&
+                prefs.getBoolean(Constants.PrefsKeys.WELL_MOVEMENT_ENABLED, false),
+            steps = prefs.getInt(Constants.PrefsKeys.WELL_MOVEMENT_STEPS, MovementGoal.DEFAULT_STEPS),
+            workoutMinutes = prefs.getInt(
+                Constants.PrefsKeys.WELL_MOVEMENT_WORKOUT_MINUTES, MovementGoal.DEFAULT_WORKOUT_MINUTES
+            ),
+            strict = prefs.getBoolean(Constants.PrefsKeys.WELL_MOVEMENT_STRICT, false)
+        ).sanitized(),
+        movementMetDate = prefs.getString(Constants.PrefsKeys.WELL_MOVEMENT_MET_DATE, null),
+        restDays = readRestDays(prefs)
     )
 
-    /** Writes the gate's terms; the morning unlock date is left alone. */
+    /** Writes the gate's terms; the unlock dates and rest days are left alone. */
     private fun writeGate(editor: SharedPreferences.Editor, gate: WellRefillGate) {
         val g = WellMath.sanitizeGate(gate)
         editor.putBoolean(Constants.PrefsKeys.WELL_QUIET_HOURS_ENABLED, g.quietHoursEnabled)
@@ -880,6 +1033,10 @@ object ManaWell {
         editor.putInt(Constants.PrefsKeys.WELL_QUIET_END_MINUTE, g.quietEndMinute)
         editor.putBoolean(Constants.PrefsKeys.WELL_MORNING_FOCUS_REQUIRED, g.morningFocusRequired)
         editor.putInt(Constants.PrefsKeys.WELL_MORNING_FOCUS_MINUTES, g.morningFocusMinutes)
+        editor.putBoolean(Constants.PrefsKeys.WELL_MOVEMENT_ENABLED, g.movement.enabled)
+        editor.putInt(Constants.PrefsKeys.WELL_MOVEMENT_STEPS, g.movement.steps)
+        editor.putInt(Constants.PrefsKeys.WELL_MOVEMENT_WORKOUT_MINUTES, g.movement.workoutMinutes)
+        editor.putBoolean(Constants.PrefsKeys.WELL_MOVEMENT_STRICT, g.movement.strict)
     }
 
     private fun readGatePending(prefs: SharedPreferences): WellGatePendingRevision? {
@@ -903,6 +1060,21 @@ object ManaWell {
                     ),
                     morningFocusMinutes = prefs.getInt(
                         Constants.PrefsKeys.WELL_GATE_PENDING_MORNING_FOCUS_MINUTES, enforced.morningFocusMinutes
+                    ),
+                    movement = MovementGoal(
+                        enabled = prefs.getBoolean(
+                            Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_ENABLED, enforced.movement.enabled
+                        ),
+                        steps = prefs.getInt(
+                            Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STEPS, enforced.movement.steps
+                        ),
+                        workoutMinutes = prefs.getInt(
+                            Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_WORKOUT_MINUTES,
+                            enforced.movement.workoutMinutes
+                        ),
+                        strict = prefs.getBoolean(
+                            Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STRICT, enforced.movement.strict
+                        )
                     )
                 )
             ),
@@ -918,6 +1090,10 @@ object ManaWell {
             editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_QUIET_END_MINUTE)
             editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_MORNING_FOCUS_REQUIRED)
             editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_MORNING_FOCUS_MINUTES)
+            editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_ENABLED)
+            editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STEPS)
+            editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_WORKOUT_MINUTES)
+            editor.remove(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STRICT)
             return
         }
         val g = pending.gate
@@ -927,6 +1103,12 @@ object ManaWell {
         editor.putInt(Constants.PrefsKeys.WELL_GATE_PENDING_QUIET_END_MINUTE, g.quietEndMinute)
         editor.putBoolean(Constants.PrefsKeys.WELL_GATE_PENDING_MORNING_FOCUS_REQUIRED, g.morningFocusRequired)
         editor.putInt(Constants.PrefsKeys.WELL_GATE_PENDING_MORNING_FOCUS_MINUTES, g.morningFocusMinutes)
+        editor.putBoolean(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_ENABLED, g.movement.enabled)
+        editor.putInt(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STEPS, g.movement.steps)
+        editor.putInt(
+            Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_WORKOUT_MINUTES, g.movement.workoutMinutes
+        )
+        editor.putBoolean(Constants.PrefsKeys.WELL_GATE_PENDING_MOVEMENT_STRICT, g.movement.strict)
     }
 
     private fun drawnTodayMillis(prefs: SharedPreferences, todayKey: String): Long =

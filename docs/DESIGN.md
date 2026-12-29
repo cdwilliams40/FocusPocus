@@ -40,6 +40,30 @@ with no running pact is closed and the pact screen (`OverlayActivity`) is
 shown. A one-shot wakeup closes the app the moment its pact ends; the minute
 tick is the backstop. Warden Mode greys out Well apps with no running pact.
 
+### The movement goal
+
+The refill gate (`WellRefillGate`) carries a `MovementGoal` next to quiet
+hours and morning focus. Time on a day that hasn't met it counts for half in
+`WellMath.effectiveRefillElapsedMillis`, or for nothing when strict.
+
+- `movement/MovementSync` asks Garmin's Personal API for today's steps, then
+  for recorded workouts if the steps aren't enough. It runs from the minute
+  tick (every 15 minutes at most), when a Well app is blocked, and from the
+  Well tab.
+- **Unmet until proven.** Offline, a refused key or no key all leave the goal
+  unmet, so none of them is a way round it. Once met, it stays met for the day.
+- `ManaWell.onMovementGoalMet` settles the level first, so the hours before
+  keep their slower refill.
+- Terms follow the 24-hour rule one by one: more steps apply now even while
+  fewer workout minutes wait. Terms travel in a backup; the met date and rest
+  days don't.
+- The key and token live in their own preferences file, encrypted under an
+  Android keystore key, so `BackupCodec` can't reach them. Exceptions from the
+  client carry only a `GarminFailure`, never a request, so crash reports can't
+  quote the key.
+- `BuildConfig.GARMIN_GOAL` leaves the feature out of release builds unless
+  `-PgarminGoal=true` is passed.
+
 ## Focus sessions
 
 - `SessionManager.startSession` / `stopSession` is the one path. Every

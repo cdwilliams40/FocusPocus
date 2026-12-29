@@ -57,6 +57,7 @@ import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
 import com.infinicada.focuspocus.limit.WellMath
 import com.infinicada.focuspocus.limit.WellSnapshot
+import com.infinicada.focuspocus.movement.MovementStatus
 import com.infinicada.focuspocus.model.AppInfo
 import com.infinicada.focuspocus.model.Perk
 import com.infinicada.focuspocus.model.Trial
@@ -109,7 +110,8 @@ fun WellHomeScreen(
     onClaimTrial: (Trial) -> Unit = {},
     /** Well apps the running focus session blocks: no pact is offered for these. */
     sessionBlockedPackages: Set<String> = emptySet(),
-    onBlockedBySession: (appName: String) -> Unit = {}
+    onBlockedBySession: (appName: String) -> Unit = {},
+    movement: MovementStatus = MovementStatus()
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -190,7 +192,8 @@ fun WellHomeScreen(
                 progressionEnabled = progressionEnabled,
                 manaBalance = manaBalance,
                 channelCost = wellChannelCost,
-                onChannelMana = onChannelMana
+                onChannelMana = onChannelMana,
+                movement = movement
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -417,7 +420,8 @@ private fun WellPanel(
     progressionEnabled: Boolean,
     manaBalance: Long,
     channelCost: Long,
-    onChannelMana: () -> Boolean
+    onChannelMana: () -> Boolean,
+    movement: MovementStatus
 ) {
     val levelMillis = well.levelMillisAt(nowMillis)
     val minutes = (levelMillis / WellMath.MINUTE_MS).toInt()
@@ -467,9 +471,11 @@ private fun WellPanel(
                     stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
                 pauseReason == com.infinicada.focuspocus.limit.RefillPauseReason.QUIET_HOURS ->
                     stringResource(R.string.well_paused_quiet_hours)
+                pauseReason == com.infinicada.focuspocus.limit.RefillPauseReason.MOVEMENT ->
+                    stringResource(R.string.well_paused_movement)
                 else -> stringResource(
                     R.string.well_refill_line,
-                    well.refillIntervalMinutes,
+                    well.effectiveRefillIntervalAt(nowMillis),
                     formatDuration(
                         WellMath.wholeMinutesCeil(
                             well.millisUntilMinutes(well.capacityMinutes, nowMillis) ?: 0L
@@ -485,6 +491,10 @@ private fun WellPanel(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (well.refillGate.movement.enabled) {
+            Spacer(modifier = Modifier.height(8.dp))
+            MovementProgressLines(well.refillGate.movement, movement, nowMillis)
+        }
         if (progressionEnabled) {
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = { showChannelDialog = true }, modifier = Modifier.fillMaxWidth()) {

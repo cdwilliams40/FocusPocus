@@ -3,6 +3,7 @@ package com.infinicada.focuspocus
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.infinicada.focuspocus.limit.ManaWell
+import com.infinicada.focuspocus.limit.MovementGoal
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
 import com.infinicada.focuspocus.limit.WellGateState
@@ -54,6 +55,10 @@ object BackupCodec {
         Constants.PrefsKeys.WELL_QUIET_END_MINUTE,
         Constants.PrefsKeys.WELL_MORNING_FOCUS_REQUIRED,
         Constants.PrefsKeys.WELL_MORNING_FOCUS_MINUTES,
+        Constants.PrefsKeys.WELL_MOVEMENT_ENABLED,
+        Constants.PrefsKeys.WELL_MOVEMENT_STEPS,
+        Constants.PrefsKeys.WELL_MOVEMENT_WORKOUT_MINUTES,
+        Constants.PrefsKeys.WELL_MOVEMENT_STRICT,
         Constants.PrefsKeys.RITUAL_EXCEPTIONS,
         Constants.PrefsKeys.PROGRESSION_ENABLED,
         Constants.PrefsKeys.TRIAL_ALERTS_ENABLED,
@@ -225,7 +230,17 @@ object BackupCodec {
             morningFocusRequired = backupValue(Constants.PrefsKeys.WELL_MORNING_FOCUS_REQUIRED, "boolean")
                 ?.toBooleanStrictOrNull() ?: defaults.morningFocusRequired,
             morningFocusMinutes = backupValue(Constants.PrefsKeys.WELL_MORNING_FOCUS_MINUTES, "int")
-                ?.toIntOrNull() ?: defaults.morningFocusMinutes
+                ?.toIntOrNull() ?: defaults.morningFocusMinutes,
+            movement = MovementGoal(
+                enabled = backupValue(Constants.PrefsKeys.WELL_MOVEMENT_ENABLED, "boolean")
+                    ?.toBooleanStrictOrNull() ?: defaults.movement.enabled,
+                steps = backupValue(Constants.PrefsKeys.WELL_MOVEMENT_STEPS, "int")
+                    ?.toIntOrNull() ?: defaults.movement.steps,
+                workoutMinutes = backupValue(Constants.PrefsKeys.WELL_MOVEMENT_WORKOUT_MINUTES, "int")
+                    ?.toIntOrNull() ?: defaults.movement.workoutMinutes,
+                strict = backupValue(Constants.PrefsKeys.WELL_MOVEMENT_STRICT, "boolean")
+                    ?.toBooleanStrictOrNull() ?: defaults.movement.strict
+            )
         )
         return ManaWell.holdGateForRestore(prefs, incoming, now)
     }

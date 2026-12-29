@@ -792,6 +792,8 @@ fun WellDryScreen(
                                 stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
                             pauseReason == RefillPauseReason.QUIET_HOURS ->
                                 stringResource(R.string.well_paused_quiet_hours)
+                            pauseReason == RefillPauseReason.MOVEMENT ->
+                                stringResource(R.string.well_paused_movement)
                             waitMillis != null -> stringResource(
                                 R.string.overlay_well_dry_eta,
                                 neededMinutes,
@@ -803,6 +805,15 @@ fun WellDryScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
+                    if (well.isSlowedAt(nowMillis)) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.well_slowed_movement),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                     Spacer(modifier = Modifier.height(16.dp))
 
                     if (alternativeName != null) {

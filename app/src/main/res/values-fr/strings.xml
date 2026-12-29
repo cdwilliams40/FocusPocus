@@ -760,4 +760,59 @@
     <string name="settings_auto_backup_last">Dernière sauvegarde auto : %s</string>
     <string name="settings_auto_backup_now">Sauvegarder maintenant</string>
     <string name="auto_backup_folder_saved">Dossier de sauvegarde enregistré</string>
+
+    <!-- Movement goal (Garmin) -->
+    <string name="well_paused_movement">Recharge en pause jusqu\'à l\'objectif de mouvement du jour</string>
+    <string name="well_slowed_movement">Recharge à mi-vitesse jusqu\'à l\'objectif de mouvement du jour</string>
+    <string name="movement_title">Objectif de mouvement</string>
+    <string name="movement_desc">Chaque jour, le Puits se remplit à mi-vitesse tant que vous n\'avez pas assez bougé : un nombre de pas, ou une séance de sport. L\'un des deux suffit.</string>
+    <string name="movement_connect">Connecter Garmin</string>
+    <string name="movement_connect_desc">Les pas et les séances viennent de votre compte Garmin, lus avec une clé API personnelle que vous créez chez Garmin.</string>
+    <string name="movement_garmin_connected">Garmin est connecté</string>
+    <string name="movement_today">Aujourd\'hui : %1$,d pas, %2$d min de sport</string>
+    <string name="movement_check_now">Vérifier</string>
+    <string name="movement_checking">Vérification…</string>
+    <string name="movement_key_replace">Remplacer la clé</string>
+    <string name="movement_key_remove">Supprimer la clé</string>
+    <string name="movement_key_remove_title">Supprimer la clé Garmin ?</string>
+    <string name="movement_key_remove_message">L\'objectif de mouvement reste actif et ne peut pas être atteint sans clé. Pour ne plus l\'utiliser, désactivez-le ; cela prend 24 heures.</string>
+    <string name="movement_enable">Utiliser un objectif de mouvement</string>
+    <string name="movement_enable_desc">Le désactiver prend 24 heures</string>
+    <string name="movement_steps">Pas : %1$,d</string>
+    <string name="movement_workout">Ou une séance de %1$d min</string>
+    <string name="movement_workout_note">Les séances saisies à la main ne comptent pas. Garmin doit d\'abord recevoir les données de votre montre : synchronisez-la si un objectif atteint n\'apparaît pas.</string>
+    <string name="movement_strict">Aucune recharge avant l\'objectif</string>
+    <string name="movement_strict_desc">Au lieu de la mi-vitesse</string>
+    <string name="movement_rest_title">Jours de repos</string>
+    <string name="movement_rest_desc">L\'objectif ne s\'applique pas un jour de repos. Jusqu\'à %1$d par mois, choisis au plus tard la veille.</string>
+    <string name="movement_pending">Un objectif plus facile prend effet dans %1$s. D\'ici là : %2$,d pas ou %3$d min de sport.</string>
+    <string name="movement_keep">Garder l\'objectif actuel</string>
+    <string name="movement_cooling_note">Durcir l\'objectif s\'applique tout de suite. L\'alléger ou le désactiver prend 24 heures.</string>
+    <string name="movement_rest_today">Jour de repos : l\'objectif de mouvement ne s\'applique pas</string>
+    <string name="movement_met">Objectif de mouvement atteint aujourd\'hui</string>
+    <string name="movement_progress">%1$,d pas sur %2$,d, ou %3$d min de sport sur %4$d</string>
+    <string name="movement_not_connected">Garmin n\'est pas connecté : l\'objectif de mouvement ne peut pas être atteint. Ajoutez une clé dans les Paramètres.</string>
+    <string name="movement_failure_key">Garmin a refusé la clé. Elle a peut-être expiré : créez-en une nouvelle et remplacez-la dans les Paramètres.</string>
+    <string name="movement_failure_rate">Garmin limite les requêtes. Nouvel essai plus tard.</string>
+    <string name="movement_failure_offline">Impossible de joindre Garmin. Vérifiez votre connexion.</string>
+    <string name="movement_failure_other">Réponse inattendue de Garmin. Nouvel essai plus tard.</string>
+    <string name="movement_key_expiring_today">Votre clé Garmin expire d\'ici un jour. Créez-en une nouvelle et remplacez-la dans les Paramètres.</string>
+    <string name="movement_key_steps">1. Ouvrez la page des clés API de Garmin et connectez-vous.\n2. Créez une clé. Garmin ne l\'affiche qu\'une fois.\n3. Copiez-la ici.</string>
+    <string name="movement_key_open_garmin">Ouvrir la page des clés Garmin</string>
+    <string name="movement_key_label">Clé API personnelle</string>
+    <string name="movement_key_private">Stockée chiffrée sur ce téléphone. Jamais incluse dans les sauvegardes.</string>
+    <string name="movement_key_invalid">Cela ne ressemble pas à une clé Garmin</string>
+    <string name="movement_key_lifetime">Quelle durée de validité avez-vous choisie ?</string>
+    <string name="movement_key_one_year">1 an</string>
+    <string name="movement_key_save">Connecter</string>
+    <plurals name="movement_key_expiring">
+        <item quantity="one">Votre clé Garmin expire dans %d jour. Créez-en une nouvelle et remplacez-la dans les Paramètres.</item>
+        <item quantity="many">Votre clé Garmin expire dans %d jours. Créez-en une nouvelle et remplacez-la dans les Paramètres.</item>
+        <item quantity="other">Votre clé Garmin expire dans %d jours. Créez-en une nouvelle et remplacez-la dans les Paramètres.</item>
+    </plurals>
+    <plurals name="movement_key_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
 </resources>
