@@ -775,7 +775,9 @@
     <string name="movement_minutes_of">%1$d sur %2$d min</string>
     <string name="movement_number">%1$,d</string>
     <string name="movement_steps_value">%1$,d pas</string>
-    <string name="movement_updated">Mis à jour : %1$s</string>
+    <string name="movement_updated">Vérifié : %1$s</string>
+    <string name="movement_watch_synced">Montre synchronisée : %1$s</string>
+    <string name="movement_sync_tip">Il manque des pas ? Ouvrez Garmin Connect pour synchroniser votre montre, puis vérifiez à nouveau.</string>
     <string name="movement_range_four_weeks">4 semaines</string>
     <string name="movement_streak">Série</string>
     <string name="movement_days_met">Jours réussis</string>

@@ -74,6 +74,9 @@ import java.time.format.DateTimeFormatter
 private const val WEEK = 7
 private const val MAX_WORKOUTS_SHOWN = 10
 
+/** Older than this, missing steps are probably still on the watch. */
+private const val STALE_SYNC_MS = 30 * 60_000L
+
 /** Steps and workouts from Garmin: today, the streak, the past weeks. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,19 +172,16 @@ private fun TodayCard(
         Spacer(modifier = Modifier.height(8.dp))
         if (status.connected) {
             MovementTrouble(status, nowMillis)
+            if (nowMillis - status.watchSyncedMillis > STALE_SYNC_MS && status.watchSyncedMillis > 0L) {
+                Hint(stringResource(R.string.movement_sync_tip))
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     if (status.lastSuccessMillis > 0L) {
-                        Hint(
-                            stringResource(
-                                R.string.movement_updated,
-                                DateUtils.getRelativeTimeSpanString(
-                                    status.lastSuccessMillis,
-                                    maxOf(nowMillis, status.lastSuccessMillis),
-                                    DateUtils.MINUTE_IN_MILLIS
-                                ).toString()
-                            )
-                        )
+                        Hint(stringResource(R.string.movement_updated, ago(status.lastSuccessMillis, nowMillis)))
+                    }
+                    if (status.watchSyncedMillis > 0L) {
+                        Hint(stringResource(R.string.movement_watch_synced, ago(status.watchSyncedMillis, nowMillis)))
                     }
                 }
                 TextButton(onClick = onCheckNow, enabled = !checking) {
@@ -341,8 +341,17 @@ fun MovementHomeCard(
         }
     }
     if (!status.connected) Trouble(stringResource(R.string.movement_not_connected))
-    else MovementTrouble(status, nowMillis)
+    else {
+        MovementTrouble(status, nowMillis)
+        if (status.watchSyncedMillis > 0L && nowMillis - status.watchSyncedMillis > STALE_SYNC_MS) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Hint(stringResource(R.string.movement_watch_synced, ago(status.watchSyncedMillis, nowMillis)))
+        }
+    }
 }
+
+private fun ago(millis: Long, nowMillis: Long): String =
+    DateUtils.getRelativeTimeSpanString(millis, maxOf(nowMillis, millis), DateUtils.MINUTE_IN_MILLIS).toString()
 
 /** Where today stands, in one line. */
 @Composable

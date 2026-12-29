@@ -98,6 +98,7 @@ class MovementLogTest {
                         .joinToString(",", "[", "]") { """{"calendarDate":"${it.key}","totalSteps":${it.value}}""" }
                 )
             }
+            "/usersummary/daily?" in path -> HttpReply(204, "")
             "/activities?" in path -> {
                 val from = path.substringAfter("startDate=").take(10)
                 HttpReply(
@@ -169,8 +170,8 @@ class MovementLogTest {
         check()
         assertTrue(sync.status(today).goalMetToday)
         assertFalse(sync.isDue(SyncReason.OPENED, now + 3_600_000L, today))
-        assertFalse(sync.isDue(SyncReason.VIEWED, now + 10 * 60_000L, today))
-        assertTrue(sync.isDue(SyncReason.VIEWED, now + 16 * 60_000L, today))
+        assertFalse(sync.isDue(SyncReason.VIEWED, now + 4 * 60_000L, today))
+        assertTrue(sync.isDue(SyncReason.VIEWED, now + 6 * 60_000L, today))
 
         garmin.steps[iso(0)] = 9_000
         check(now + 1)

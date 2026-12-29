@@ -106,6 +106,7 @@ object Diagnostics {
                 appendLine("Connected: ${if (movement.connected) "yes" else "no"}")
                 appendLine("Goal met today: ${if (movement.goalMetToday) "yes" else "no"}")
                 appendLine("Last answer: ${if (movement.lastSuccessMillis > 0) time(movement.lastSuccessMillis) else "never"}")
+                appendLine("Watch synced: ${if (movement.watchSyncedMillis > 0) time(movement.watchSyncedMillis) else "not known"}")
                 appendLine("Last problem: ${movement.failure ?: "none"}")
                 if (movement.keyExpiresAtMillis > 0) appendLine("Key expires: ${time(movement.keyExpiresAtMillis)}")
             }

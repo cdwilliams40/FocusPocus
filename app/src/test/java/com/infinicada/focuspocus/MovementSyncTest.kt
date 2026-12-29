@@ -47,6 +47,7 @@ class MovementSyncTest {
         val details = mutableMapOf<Long, HttpReply>()
         var tokenReply: () -> HttpReply = { HttpReply(200, jwt(now + 24 * 3_600_000L, tokens)) }
         var tokens = 0
+        var summary = HttpReply(204, "")
         var refusedTokens = 0
         var offline = false
 
@@ -67,6 +68,7 @@ class MovementSyncTest {
             }
             return when {
                 path == "/usersummary-service/stats/steps/daily/$iso/$iso" -> steps
+                path == "/usersummary-service/usersummary/daily?calendarDate=$iso" -> summary
                 path.startsWith("/activitylist-service/activities/search/activities?") -> {
                     assertTrue(path.contains("startDate=$iso&endDate=$iso"))
                     activities
@@ -170,6 +172,35 @@ class MovementSyncTest {
         sync.run()
         assertEquals(0, sync.status().progress.steps)
         assertNull(sync.status().failure)
+    }
+
+    @Test
+    fun `the higher of Garmin's two step counts is used`() {
+        garmin.steps = HttpReply(200, stepsBody(1_200))
+        garmin.summary = HttpReply(200, """{"totalSteps":6300,"lastSyncTimestampGMT":"2026-12-29T17:20:11.0"}""")
+        sync.run()
+        assertEquals(6_300, sync.status().progress.steps)
+        assertTrue(met())
+        assertEquals(java.time.Instant.parse("2026-12-29T17:20:11Z").toEpochMilli(), sync.status().watchSyncedMillis)
+
+        garmin.summary = HttpReply(200, """{"totalSteps":null,"lastSyncTimestampGMT":"soon"}""")
+        sync.run()
+        assertEquals(6_300, sync.status().progress.steps)
+        assertNull(sync.status().failure)
+    }
+
+    @Test
+    fun `an unreadable summary doesn't stop the check`() {
+        garmin.steps = HttpReply(200, stepsBody(2_000))
+        garmin.activities = HttpReply(200, "[${activity(1, 25)}]")
+        garmin.details[1L] = detail(false)
+        listOf(HttpReply(404, ""), HttpReply(200, "<html>")).forEach { reply ->
+            garmin.summary = reply
+            sync.run()
+            assertEquals(2_000, sync.status().progress.steps)
+            assertTrue(met())
+            assertNull(sync.status().failure)
+        }
     }
 
     @Test

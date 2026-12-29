@@ -85,7 +85,8 @@ The refill gate (`WellRefillGate`) carries a `MovementGoal` next to quiet
 hours and morning focus. Time on a day that hasn't met it counts for half in
 `WellMath.effectiveRefillElapsedMillis`, or for nothing when strict.
 
-- `movement/MovementSync` asks Garmin's Personal API for today's steps, then
+- `movement/MovementSync` asks Garmin's Personal API for today's steps (the
+  statistics and the day's summary, whichever is higher), then
   for recorded workouts if the steps aren't enough. It runs from the minute
   tick (every 15 minutes at most), when a Well app is blocked, and from the
   Well tab.
