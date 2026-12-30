@@ -95,13 +95,14 @@ class GoalRemindersTest {
     @Test
     fun `limited apps wait in the morning until today's entry is written`() {
         val store = DevotionalStore(FakeSharedPreferences())
-        fun holds(now: Long) = DevotionalFirst.holds(prefs, store, now, zone)
+        fun holds(now: Long) = DevotionalFirst.opensAt(prefs, store, now, zone) != null
         prefs.edit().putBoolean(Constants.PrefsKeys.DEVOTIONAL_FIRST_ENABLED, true).apply()
         assertFalse("the devotional itself is off", holds(at(4, 8)))
         prefs.edit().putBoolean(Constants.PrefsKeys.DEVOTIONAL_ENABLED, true).apply()
         assertFalse("still last night", holds(at(4, 3, 59)))
         assertTrue(holds(at(4, 4)))
         assertTrue(holds(at(4, 11, 59)))
+        assertEquals("opens at noon anyway", at(4, 12), DevotionalFirst.opensAt(prefs, store, at(4, 8), zone))
         assertFalse(holds(at(4, 12)))
         store.save("20270103", DevotionalEntry("Psalm 1"), "20270104")
         assertTrue("yesterday's doesn't count", holds(at(4, 8)))

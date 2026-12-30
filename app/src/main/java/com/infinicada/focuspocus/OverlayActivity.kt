@@ -232,11 +232,16 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         isPactOverlay = pactPackageName != null
         if (pactPackageName != null) {
             val now = System.currentTimeMillis()
-            if (DevotionalFirst.holds(this, now)) {
+            val well = ManaWell.snapshot(prefs, now)
+            val heldUntil = DevotionalFirst.opensAt(this, now)
+            if (heldUntil != null) {
                 setContent {
                     FocusPocusTheme(themeMode = themeMode, colorTheme = colorTheme) { key(blocksShown) {
                         DevotionalFirstScreen(
                             appName = appName,
+                            opensInMillis = heldUntil - now,
+                            wellMinutes = well.availableMinutesAt(now),
+                            wellCapacityMinutes = well.capacityMinutes,
                             onWrite = {
                                 startActivity(GoalPage.intent(this, GoalPage.DEVOTIONAL))
                                 finishAndRemoveTask()
@@ -247,7 +252,6 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                 }
                 return
             }
-            val well = ManaWell.snapshot(prefs, now)
             val wellMinutes = well.availableMinutesAt(now)
             val todayOpens = intent.getIntExtra("pactTodayOpens", 0)
             // After a pact the app rests for as long as that pact was used.
@@ -399,9 +403,10 @@ class OverlayActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             if (granted) {
                 launchApp(packageName)
             } else {
-                Toast.makeText(
-                    this@OverlayActivity, R.string.well_draw_refused_toast, Toast.LENGTH_LONG
-                ).show()
+                // The offer may have been on screen since before the morning began.
+                val reason = if (DevotionalFirst.holds(this@OverlayActivity)) R.string.devotional_first_toast
+                else R.string.well_draw_refused_toast
+                Toast.makeText(this@OverlayActivity, reason, Toast.LENGTH_LONG).show()
                 closeAndGoHome()
             }
         }
@@ -516,17 +521,42 @@ private fun BlockLayout(
 
 /** In the morning, before today's devotional entry is written (see [DevotionalFirst]). */
 @Composable
-fun DevotionalFirstScreen(appName: String, onWrite: () -> Unit, onDecline: () -> Unit) {
+fun DevotionalFirstScreen(
+    appName: String,
+    opensInMillis: Long,
+    wellMinutes: Int,
+    wellCapacityMinutes: Int,
+    onWrite: () -> Unit,
+    onDecline: () -> Unit
+) {
     BlockLayout(
         icon = Icons.AutoMirrored.Filled.MenuBook,
         title = stringResource(R.string.devotional_first_title),
         body = stringResource(R.string.devotional_first_body, appName)
     ) {
+        Text(
+            text = stringResource(
+                R.string.devotional_first_eta, formatDuration(WellMath.wholeMinutesCeil(opensInMillis))
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center
+        )
+        // It looks like running out of time, so say that isn't it.
+        Text(
+            text = stringResource(R.string.well_level_line, wellMinutes, wellCapacityMinutes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(4.dp))
         Button(onClick = onWrite, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(R.string.devotional_first_write))
         }
-        TextButton(onClick = onDecline, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.overlay_pact_decline))
+        OutlinedButton(
+            onClick = onDecline,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        ) {
+            Text(stringResource(R.string.overlay_close))
         }
     }
 }

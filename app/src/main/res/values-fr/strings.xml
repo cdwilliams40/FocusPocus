@@ -961,8 +961,11 @@
     <string name="reminder_devotional_title">C\'est l\'heure de votre méditation</string>
     <string name="devotional_first">La méditation avant les applications</string>
     <string name="devotional_first_desc">De 4 h du matin à midi, les applications limitées restent fermées tant que vous n\'avez pas écrit l\'entrée du jour.</string>
-    <string name="devotional_first_title">La méditation d\'abord</string>
-    <string name="devotional_first_body">%1$s s\'ouvrira une fois l\'entrée du jour écrite, ou à midi.</string>
+    <string name="devotional_first_title">Écrivez d\'abord votre méditation</string>
+    <string name="devotional_first_body">%1$s est fermée parce que vous avez choisi de faire votre méditation avant d\'ouvrir les applications limitées, et l\'entrée du jour n\'est pas encore écrite.</string>
+    <string name="devotional_first_eta">Écrivez-la pour ouvrir maintenant, ou attendez %1$s</string>
+    <string name="devotional_first_banner">Les applications limitées attendent votre méditation</string>
+    <string name="devotional_first_row">Fermée jusqu\'à votre méditation</string>
     <string name="devotional_first_write">Écrire l\'entrée du jour</string>
     <string name="devotional_first_toast">Écrivez d\'abord votre méditation du jour, ou attendez midi.</string>
     <string name="widget_label">Focus Pocus aujourd\'hui</string>

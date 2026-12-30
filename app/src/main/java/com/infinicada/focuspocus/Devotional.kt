@@ -119,21 +119,25 @@ object DevotionalFirst {
     private const val FROM_HOUR = 4
     private const val UNTIL_HOUR = 12
 
-    fun holds(context: Context, now: Long = System.currentTimeMillis()): Boolean = holds(
+    fun holds(context: Context, now: Long = System.currentTimeMillis()): Boolean = opensAt(context, now) != null
+
+    /** When limited apps open even without an entry, or null when they aren't held back. */
+    fun opensAt(context: Context, now: Long = System.currentTimeMillis()): Long? = opensAt(
         context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE), DevotionalStore.of(context), now
     )
 
-    fun holds(
+    fun opensAt(
         prefs: SharedPreferences,
         store: DevotionalStore,
         now: Long,
         zone: ZoneId = ZoneId.systemDefault()
-    ): Boolean {
+    ): Long? {
         if (!prefs.getBoolean(Constants.PrefsKeys.DEVOTIONAL_ENABLED, false) ||
             !prefs.getBoolean(Constants.PrefsKeys.DEVOTIONAL_FIRST_ENABLED, false)
-        ) return false
+        ) return null
         val time = Instant.ofEpochMilli(now).atZone(zone)
-        return time.hour in FROM_HOUR until UNTIL_HOUR &&
+        val held = time.hour in FROM_HOUR until UNTIL_HOUR &&
             store.entry(time.toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE)) == null
+        return if (held) time.toLocalDate().atTime(UNTIL_HOUR, 0).atZone(zone).toInstant().toEpochMilli() else null
     }
 }

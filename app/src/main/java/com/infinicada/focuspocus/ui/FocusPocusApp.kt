@@ -411,6 +411,7 @@ fun FocusPocusApp(
                         progressionVM = progressionVM,
                         onOpenFocus = { currentDestination = AppDestinations.FOCUS },
                         onOpenGoals = { currentDestination = AppDestinations.GOALS },
+                        onOpenDevotional = { goalPage = GoalPage.DEVOTIONAL },
                         modifier = contentModifier
                     )
 
