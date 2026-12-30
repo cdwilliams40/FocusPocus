@@ -24,6 +24,7 @@ import com.infinicada.focuspocus.navigation.WellRoute
 import com.infinicada.focuspocus.ui.screens.WellAppsScreen
 import com.infinicada.focuspocus.ui.screens.WellGroupActions
 import com.infinicada.focuspocus.ui.screens.WellHomeScreen
+import com.infinicada.focuspocus.DevotionalFirst
 import com.infinicada.focuspocus.goalsToday
 import com.infinicada.focuspocus.viewmodel.ProgressionViewModel
 import com.infinicada.focuspocus.viewmodel.SessionViewModel
@@ -41,6 +42,7 @@ fun WellTabRoute(
     progressionVM: ProgressionViewModel,
     onOpenFocus: () -> Unit,
     onOpenGoals: () -> Unit,
+    onOpenDevotional: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -119,6 +121,10 @@ fun WellTabRoute(
         val devotionalStatus by settingsVM.devotionalStatus.collectAsStateWithLifecycle()
         LaunchedEffect(homeTick) {
             settingsVM.refreshGoals()
+        }
+        var devotionalHoldUntil by remember { mutableStateOf<Long?>(null) }
+        LaunchedEffect(homeTick, devotionalStatus) {
+            devotionalHoldUntil = withContext(Dispatchers.IO) { DevotionalFirst.opensAt(context) }
         }
         // The goal was just met: show the Well refilling at full speed again.
         LaunchedEffect(movementStatus.goalMetToday, learningStatus.metToday) {
@@ -216,6 +222,8 @@ fun WellTabRoute(
                 movementStatus, learningStatus, devotionalStatus
             ),
             onOpenGoals = onOpenGoals,
+            devotionalHoldUntil = devotionalHoldUntil,
+            onOpenDevotional = onOpenDevotional,
             onClaimTrial = { trial -> progressionVM.claimTrial(trial.id) },
             modifier = modifier
         )

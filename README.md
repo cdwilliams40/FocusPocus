@@ -36,7 +36,7 @@ A focus app for Android built on three ideas: your most distracting apps share o
 - Note what you read each day, with optional notes. A day with an entry is a day done; you can fill in or change an earlier day
 - A **journal** of every entry, newest first, that you can search. It is kept until you delete it, and never leaves the phone except in a backup file you make
 - It has a streak but doesn't affect the time bank
-- Optional **Devotional before apps**: from 4 in the morning until noon, limited apps stay closed until today's entry is written. Any entry will do and it can be turned off at once, so it's a nudge, not a lock
+- Optional **Devotional before apps**: from 4 in the morning until noon, limited apps stay closed until today's entry is written. Home and the block screen say so, with a button that opens the journal. Any entry will do and it can be turned off at once, so it's a nudge, not a lock
 
 ### Reminders
 - Each goal's page can set one daily **reminder** at a time you pick. It only comes if the goal is still open, and goes away once it's met; the movement one checks Garmin first and says how many steps are left

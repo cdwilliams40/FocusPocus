@@ -939,8 +939,11 @@
     <string name="reminder_devotional_title">Time for your devotional</string>
     <string name="devotional_first">Devotional before apps</string>
     <string name="devotional_first_desc">From 4 in the morning until noon, limited apps stay closed until you\'ve written today\'s entry.</string>
-    <string name="devotional_first_title">Devotional first</string>
-    <string name="devotional_first_body">%1$s opens once you\'ve written today\'s entry, or at noon.</string>
+    <string name="devotional_first_title">Write today\'s devotional first</string>
+    <string name="devotional_first_body">%1$s is closed because you chose to do your devotional before opening limited apps, and you haven\'t written today\'s entry yet.</string>
+    <string name="devotional_first_eta">Write it to open now, or wait %1$s</string>
+    <string name="devotional_first_banner">Limited apps are waiting for your devotional</string>
+    <string name="devotional_first_row">Closed until your devotional</string>
     <string name="devotional_first_write">Write today\'s entry</string>
     <string name="devotional_first_toast">Write today\'s devotional entry first, or wait until noon.</string>
     <string name="widget_label">Focus Pocus today</string>

@@ -134,7 +134,8 @@ in `journal`; a restore fills in missing days and never replaces an entry.
 
 `DevotionalFirst` optionally holds limited apps back from 04:00 to noon until
 the day's entry exists. It is checked wherever a pact can start (the block
-screen and Home) but leaves running pacts alone. Any entry satisfies it, so
+screen and Home) but leaves running pacts alone. Both say why and when before any
+time is picked, and show it apart from an empty Well. Any entry satisfies it, so
 unlike the Well's terms it turns off at once: the 24-hour wait would protect
 nothing.
 

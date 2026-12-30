@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Flag
@@ -116,7 +117,10 @@ fun WellHomeScreen(
     ratePercents: Map<String, Int> = emptyMap(),
     /** The daily goals that apply today; the row is left out when there are none. */
     goals: List<GoalToday> = emptyList(),
-    onOpenGoals: () -> Unit = {}
+    onOpenGoals: () -> Unit = {},
+    /** When the apps open without today's devotional entry; null when they aren't waiting for it. */
+    devotionalHoldUntil: Long? = null,
+    onOpenDevotional: () -> Unit = {}
 ) {
     // Names come only from the installed-apps scan; a package the scan hasn't
     // reached falls back to its raw name — no PackageManager call here.
@@ -134,6 +138,8 @@ fun WellHomeScreen(
     // The dashboard's clock can trail the snapshot by a beat right after a
     // draw; never read the Well at an instant before it was taken.
     val wellNow = maxOf(nowMillis, well.takenAtMillis)
+
+    val heldMillis = devotionalHoldUntil?.let { it - nowMillis }?.takeIf { it > 0L }
 
     var requestTarget by remember { mutableStateOf<String?>(null) }
 
@@ -170,6 +176,21 @@ fun WellHomeScreen(
             return@LazyColumn
         }
 
+        if (heldMillis != null) {
+            item(key = "devotional-first") {
+                AppCard(contentPadding = PaddingValues(0.dp)) {
+                    NavRow(
+                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                        title = stringResource(R.string.devotional_first_banner),
+                        subtitle = stringResource(
+                            R.string.devotional_first_eta, formatDuration(WellMath.wholeMinutesCeil(heldMillis))
+                        ),
+                        onClick = onOpenDevotional
+                    )
+                }
+            }
+        }
+
         item(key = "well-panel") {
             WellPanel(
                 well = well,
@@ -198,6 +219,7 @@ fun WellHomeScreen(
                         restsUntil = cooldowns[pkg]?.takeIf { it > nowMillis },
                         removalAt = pendingRemovals[pkg],
                         blockedBySession = pkg in sessionBlockedPackages,
+                        waitsForDevotional = heldMillis != null,
                         nowMillis = nowMillis,
                         onOpen = {
                             // A pact for an app the session blocks would be paid
@@ -225,7 +247,19 @@ fun WellHomeScreen(
         }
     }
 
-    requestTarget?.let { pkg ->
+    val target = requestTarget
+    if (target != null && heldMillis != null) {
+        DevotionalFirstDialog(
+            packageName = target,
+            appName = names[target] ?: target,
+            opensInMillis = heldMillis,
+            onWrite = {
+                requestTarget = null
+                onOpenDevotional()
+            },
+            onDismiss = { requestTarget = null }
+        )
+    } else target?.let { pkg ->
         // Only what the Well holds — the same limit the launcher overlay applies.
         PactRequestDialog(
             packageName = pkg,
@@ -243,6 +277,38 @@ fun WellHomeScreen(
             onDismiss = { requestTarget = null }
         )
     }
+}
+
+/** The block screen's words for a held app, before any time is picked for it. */
+@Composable
+private fun DevotionalFirstDialog(
+    packageName: String,
+    appName: String,
+    opensInMillis: Long,
+    onWrite: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { AppIcon(packageName = packageName, contentDescription = null, modifier = Modifier.size(40.dp)) },
+        title = { Text(stringResource(R.string.devotional_first_title), textAlign = TextAlign.Center) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.devotional_first_body, appName))
+                Text(
+                    stringResource(
+                        R.string.devotional_first_eta, formatDuration(WellMath.wholeMinutesCeil(opensInMillis))
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onWrite) { Text(stringResource(R.string.devotional_first_write)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.overlay_close)) }
+        }
+    )
 }
 
 /** Which daily goals are still to do; leads to the Goals tab. */
@@ -526,6 +592,8 @@ private fun WellAppRow(
     removalAt: Long?,
     /** Dimmed: the running focus session blocks it, and a tap says so. */
     blockedBySession: Boolean,
+    /** Closed until today's devotional entry is written. */
+    waitsForDevotional: Boolean,
     nowMillis: Long,
     onOpen: () -> Unit,
     onEnd: () -> Unit
@@ -558,6 +626,8 @@ private fun WellAppRow(
                         R.string.home_request_cooldown,
                         formatDuration(WellMath.wholeMinutesCeil(restsUntil - nowMillis))
                     )
+                } else if (waitsForDevotional) {
+                    stringResource(R.string.devotional_first_row)
                 } else {
                     pluralStringResource(R.plurals.pacts_today_opens, opensToday, opensToday)
                 },
