@@ -14,8 +14,8 @@ android {
         applicationId = "com.infinicada.focuspocus"
         minSdk = 29
         targetSdk = 37
-        versionCode = 54
-        versionName = "2.3.0"
+        versionCode = 55
+        versionName = "2.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
