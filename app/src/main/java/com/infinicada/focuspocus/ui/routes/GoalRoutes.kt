@@ -1,5 +1,7 @@
 package com.infinicada.focuspocus.ui.routes
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,15 +14,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.infinicada.focuspocus.BuildConfig
+import com.infinicada.focuspocus.GoalReminders
 import com.infinicada.focuspocus.UsageStatsHelper
+import com.infinicada.focuspocus.insights.InsightsRange
+import com.infinicada.focuspocus.insights.InsightsReport
+import com.infinicada.focuspocus.navigation.GoalPage
+import com.infinicada.focuspocus.ui.components.ReminderCard
 import com.infinicada.focuspocus.ui.screens.DevotionalScreen
-import com.infinicada.focuspocus.ui.screens.GoalPage
 import com.infinicada.focuspocus.ui.screens.GoalsScreen
 import com.infinicada.focuspocus.ui.screens.LearningScreen
+import com.infinicada.focuspocus.ui.screens.WeeklyReviewScreen
+import com.infinicada.focuspocus.viewmodel.InsightsViewModel
 import com.infinicada.focuspocus.viewmodel.SettingsViewModel
 import com.infinicada.focuspocus.viewmodel.SpellbookViewModel
 import kotlinx.coroutines.delay
@@ -54,6 +63,7 @@ fun GoalsTabRoute(
     val movement by settingsVM.movementStatus.collectAsStateWithLifecycle()
     val learning by settingsVM.learningStatus.collectAsStateWithLifecycle()
     val devotional by settingsVM.devotionalStatus.collectAsStateWithLifecycle()
+    val review by settingsVM.reviewStatus.collectAsStateWithLifecycle()
     val installedApps by spellbookVM.installedApps.collectAsStateWithLifecycle()
     var usageGranted by remember { mutableStateOf(UsageStatsHelper.hasUsageStatsPermission(context)) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -72,6 +82,7 @@ fun GoalsTabRoute(
         movement = movement,
         learning = learning,
         devotional = devotional,
+        review = review,
         installedApps = installedApps,
         usageAccessGranted = usageGranted,
         nowMillis = now,
@@ -87,7 +98,8 @@ fun LearningRoute(
     spellbookVM: SpellbookViewModel,
     onOpenSettings: () -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRequestNotifications: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val status by settingsVM.learningStatus.collectAsStateWithLifecycle()
@@ -108,7 +120,8 @@ fun LearningRoute(
         },
         onOpenSettings = onOpenSettings,
         onNavigateBack = onNavigateBack,
-        modifier = modifier
+        modifier = modifier,
+        reminder = { GoalReminder(settingsVM, GoalPage.LEARNING, onRequestNotifications) }
     )
 }
 
@@ -116,7 +129,8 @@ fun LearningRoute(
 fun DevotionalRoute(
     settingsVM: SettingsViewModel,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRequestNotifications: () -> Unit = {}
 ) {
     val status by settingsVM.devotionalStatus.collectAsStateWithLifecycle()
     GoalsRefresh(settingsVM)
@@ -127,6 +141,88 @@ fun DevotionalRoute(
         onSave = settingsVM::saveDevotional,
         onDelete = settingsVM::deleteDevotional,
         onNavigateBack = onNavigateBack,
-        modifier = modifier
+        modifier = modifier,
+        onBeforeAppsChanged = settingsVM::setDevotionalFirst,
+        reminder = { extra -> GoalReminder(settingsVM, GoalPage.DEVOTIONAL, onRequestNotifications, extra) }
+    )
+}
+
+@Composable
+fun WeeklyReviewRoute(
+    settingsVM: SettingsViewModel,
+    insightsVM: InsightsViewModel,
+    spellbookVM: SpellbookViewModel,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onRequestNotifications: () -> Unit = {}
+) {
+    val status by settingsVM.reviewStatus.collectAsStateWithLifecycle()
+    val gate by settingsVM.wellRefillGate.collectAsStateWithLifecycle()
+    val movement by settingsVM.movementStatus.collectAsStateWithLifecycle()
+    val learning by settingsVM.learningStatus.collectAsStateWithLifecycle()
+    val devotional by settingsVM.devotionalStatus.collectAsStateWithLifecycle()
+    val wellDays by insightsVM.wellDays.collectAsStateWithLifecycle()
+    val sessions by insightsVM.focusSessions.collectAsStateWithLifecycle()
+    val installedApps by spellbookVM.installedApps.collectAsStateWithLifecycle()
+    GoalsRefresh(settingsVM) { insightsVM.refresh() }
+    BackHandler(onBack = onNavigateBack)
+
+    val report = remember(status.sundayKey, wellDays, sessions) {
+        InsightsReport.build(
+            days = InsightsReport.daysFor(InsightsRange.WEEK, status.sundayKey),
+            wellDays = wellDays,
+            manaDays = emptyMap(),
+            openStats = emptyMap(),
+            sessions = sessions,
+            blockEvents = emptyList(),
+            ledger = emptyList()
+        )
+    }
+    WeeklyReviewScreen(
+        status = status,
+        movementGoal = gate.enforced.movement.takeIf { BuildConfig.GARMIN_GOAL && it.enabled },
+        movement = movement,
+        learning = learning,
+        devotional = devotional,
+        well = report.well,
+        focusMinutes = report.focus.totalMinutes,
+        appNames = remember(installedApps) { installedApps.associate { it.packageName to it.name } },
+        onSave = settingsVM::saveWeeklyPlan,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        reminder = { GoalReminder(settingsVM, GoalPage.REVIEW, onRequestNotifications) }
+    )
+}
+
+/** The reminder card of a goal's page, wired up. */
+@Composable
+internal fun GoalReminder(
+    settingsVM: SettingsViewModel,
+    page: GoalPage,
+    onRequestNotifications: () -> Unit,
+    extra: @Composable () -> Unit = {}
+) {
+    val context = LocalContext.current
+    val times by settingsVM.reminders.collectAsStateWithLifecycle()
+    var canPost by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(times) {
+        canPost = GoalReminders.canPost(context)
+        onPauseOrDispose { }
+    }
+    ReminderCard(
+        minute = times[page],
+        suggestedMinute = GoalReminders.suggestedMinute(page),
+        weekly = page == GoalPage.REVIEW,
+        notificationsAllowed = canPost,
+        onChange = { minute ->
+            if (minute != null && !canPost) onRequestNotifications()
+            settingsVM.setReminder(page, minute)
+        },
+        onOpenNotificationSettings = {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            runCatching { context.startActivity(intent) }
+        },
+        extra = extra
     )
 }

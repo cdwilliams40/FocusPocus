@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.infinicada.focuspocus.GoalToday
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.AppOpenStats
 import com.infinicada.focuspocus.limit.GuardStatus
@@ -247,7 +248,7 @@ fun WellHomeScreen(
 /** Which daily goals are still to do; leads to the Goals tab. */
 @Composable
 private fun GoalsRow(goals: List<GoalToday>, onClick: () -> Unit) {
-    val left = goals.filterNot { it.done }.map { stringResource(it.titleRes) }
+    val left = goals.filterNot { it.done }.map { stringResource(it.page.titleRes) }
     AppCard(contentPadding = PaddingValues(0.dp)) {
         NavRow(
             icon = if (left.isEmpty()) Icons.Filled.Check else Icons.Filled.Flag,

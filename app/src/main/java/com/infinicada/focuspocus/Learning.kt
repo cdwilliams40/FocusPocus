@@ -8,6 +8,7 @@ import com.infinicada.focuspocus.limit.GoalDayState
 import com.infinicada.focuspocus.limit.GoalDays
 import com.infinicada.focuspocus.limit.LearningGoal
 import com.infinicada.focuspocus.limit.ManaWell
+import com.infinicada.focuspocus.limit.WellApps
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 
@@ -26,7 +27,12 @@ data class LearningStatus(
     val goal: LearningGoal = LearningGoal(),
     val metToday: Boolean = false,
     val restDays: Set<String> = emptySet(),
-    val days: Map<String, LearningDay> = emptyMap()
+    val days: Map<String, LearningDay> = emptyMap(),
+    /** Apps added to the goal that don't count yet, and when they will. */
+    val waitingApps: Set<String> = emptySet(),
+    val waitingUntilMillis: Long = 0L,
+    /** Minutes today in productive apps that aren't part of the goal, so the user can see why it didn't move. */
+    val uncounted: Map<String, Int> = emptyMap()
 ) {
     val minutesToday: Int get() = days[todayKey]?.minutes ?: 0
     val restDayToday: Boolean get() = todayKey in restDays
@@ -48,13 +54,18 @@ data class LearningStatus(
 object Learning {
 
     fun status(prefs: SharedPreferences, todayKey: String = DayKey.today()): LearningStatus {
-        val gate = ManaWell.refillGate(prefs)
+        val state = ManaWell.refillGateState(prefs)
+        val gate = state.enforced
+        // Another app to choose from is an easier goal, so it waits like any other.
+        val waiting = state.pending?.takeIf { it.gate.learning.enabled }
         return LearningStatus(
             todayKey = todayKey,
             goal = gate.learning,
             metToday = gate.learningMetDate == todayKey,
             restDays = gate.restDays,
-            days = load(prefs)
+            days = load(prefs),
+            waitingApps = waiting?.gate?.learning?.packages.orEmpty() - gate.learning.packages,
+            waitingUntilMillis = waiting?.appliesAtMillis ?: 0L
         )
     }
 
@@ -70,6 +81,23 @@ object Learning {
         val millis = usage.filterKeys { it in goal.packages }.values.sum()
         note(prefs, dayKey, (millis / 60_000L).toInt())
     }
+
+    /** [status] with the productive time that didn't count. Off the main thread, like [measure]. */
+    fun fullStatus(context: Context, prefs: SharedPreferences): LearningStatus {
+        val status = status(prefs)
+        if (!status.goal.enabled || !UsageStatsHelper.hasUsageStatsPermission(context)) return status
+        return status.copy(
+            uncounted = uncounted(
+                status, ProductiveApps.load(prefs).toSet() - WellApps.packages(prefs),
+                UsageStatsHelper.getTodayForegroundUsage(context)
+            )
+        )
+    }
+
+    internal fun uncounted(status: LearningStatus, productive: Set<String>, usage: Map<String, Long>): Map<String, Int> =
+        (productive - status.goal.packages - status.waitingApps)
+            .associateWith { ((usage[it] ?: 0L) / 60_000L).toInt() }
+            .filterValues { it > 0 }
 
     /** Records [minutes] for [dayKey] and tells the Well when they meet the goal. */
     @Synchronized

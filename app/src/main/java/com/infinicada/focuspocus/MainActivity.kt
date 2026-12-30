@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.infinicada.focuspocus.handler.NfcForegroundHelper
 import com.infinicada.focuspocus.handler.NfcTapDebouncer
+import com.infinicada.focuspocus.navigation.GoalPage
 import com.infinicada.focuspocus.ui.FocusPocusApp
 import com.infinicada.focuspocus.ui.theme.FocusPocusTheme
 import com.infinicada.focuspocus.ui.theme.ThemeMode
@@ -90,7 +91,8 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     isServiceEnabled = isServiceEnabled,
                     lastScannedTagId = lastScannedTagId,
                     onRequestNotificationPermission = ::requestNotificationPermissionIfNeeded,
-                    modifier = Modifier
+                    modifier = Modifier,
+                    startPage = GoalPage.of(intent)
                 )
             }
         }

@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.navigation.AppDestinations
+import com.infinicada.focuspocus.navigation.GoalPage
 import com.infinicada.focuspocus.navigation.SpellbookRoute
 import com.infinicada.focuspocus.navigation.WellRoute
 import com.infinicada.focuspocus.ui.components.AppBackground
@@ -78,8 +79,8 @@ import com.infinicada.focuspocus.ui.routes.MovementRoute
 import com.infinicada.focuspocus.ui.routes.SessionSummaryDialog
 import com.infinicada.focuspocus.ui.routes.SettingsRoute
 import com.infinicada.focuspocus.ui.routes.SpellbookTabRoute
+import com.infinicada.focuspocus.ui.routes.WeeklyReviewRoute
 import com.infinicada.focuspocus.ui.routes.WellTabRoute
-import com.infinicada.focuspocus.ui.screens.GoalPage
 import com.infinicada.focuspocus.ui.screens.OnboardingScreen
 import com.infinicada.focuspocus.ui.screens.SettingsSection
 import com.infinicada.focuspocus.viewmodel.InsightsViewModel
@@ -94,7 +95,9 @@ fun FocusPocusApp(
     isServiceEnabled: Boolean,
     lastScannedTagId: String?,
     modifier: Modifier = Modifier,
-    onRequestNotificationPermission: () -> Unit = {}
+    onRequestNotificationPermission: () -> Unit = {},
+    /** The page a reminder or the widget was tapped for. */
+    startPage: GoalPage? = null
 ) {
     val sessionVM: SessionViewModel = viewModel()
     val spellbookVM: SpellbookViewModel = viewModel()
@@ -253,10 +256,10 @@ fun FocusPocusApp(
         )
     }
 
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    var currentDestination by rememberSaveable { mutableStateOf(if (startPage == null) AppDestinations.HOME else AppDestinations.GOALS) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showMana by rememberSaveable { mutableStateOf(false) }
-    var goalPage by rememberSaveable { mutableStateOf<GoalPage?>(null) }
+    var goalPage by rememberSaveable { mutableStateOf(startPage) }
     // Settings was opened from a goal's page, at that goal.
     var settingsStart by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
 
@@ -281,14 +284,18 @@ fun FocusPocusApp(
         showSettings = true
     }
     goalPage?.let { page ->
-        val openSettings = { openSettingsAt(page.settings()) }
+        val openSettings = { page.settings()?.let(openSettingsAt) ?: Unit }
         val close = { goalPage = null }
         when (page) {
             GoalPage.MOVEMENT ->
-                MovementRoute(settingsVM, openSettings, close, modifier)
+                MovementRoute(settingsVM, openSettings, close, modifier, onRequestNotificationPermission)
             GoalPage.LEARNING ->
-                LearningRoute(settingsVM, spellbookVM, openSettings, close, modifier)
-            GoalPage.DEVOTIONAL -> DevotionalRoute(settingsVM, close, modifier)
+                LearningRoute(settingsVM, spellbookVM, openSettings, close, modifier, onRequestNotificationPermission)
+            GoalPage.DEVOTIONAL ->
+                DevotionalRoute(settingsVM, close, modifier, onRequestNotificationPermission)
+            GoalPage.REVIEW -> WeeklyReviewRoute(
+                settingsVM, insightsVM, spellbookVM, close, modifier, onRequestNotificationPermission
+            )
         }
         return
     }
@@ -432,7 +439,7 @@ fun FocusPocusApp(
                         settingsVM = settingsVM,
                         spellbookVM = spellbookVM,
                         onOpen = { goalPage = it },
-                        onSetUp = { openSettingsAt(it.settings()) },
+                        onSetUp = { it.settings()?.let(openSettingsAt) },
                         modifier = contentModifier
                     )
 
@@ -473,8 +480,9 @@ private fun SpellbookRoute.titleRes(): Int? = when (this) {
     is SpellbookRoute.ProductiveApps -> R.string.productive_title
 }
 
-private fun GoalPage.settings(): SettingsSection = when (this) {
+private fun GoalPage.settings(): SettingsSection? = when (this) {
     GoalPage.MOVEMENT -> SettingsSection.MOVEMENT
     GoalPage.LEARNING -> SettingsSection.LEARNING
     GoalPage.DEVOTIONAL -> SettingsSection.DEVOTIONAL
+    GoalPage.REVIEW -> null
 }

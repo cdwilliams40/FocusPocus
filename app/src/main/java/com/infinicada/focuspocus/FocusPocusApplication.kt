@@ -32,6 +32,7 @@ class FocusPocusApplication : Application() {
         ProtectionAlertNotifier.createChannel(this)
         // Ongoing pact notification channel with one-tap "End pact & refund".
         PactNotifier.createChannel(this)
+        GoalReminders.createChannel(this)
         PactNotifier.update(this)
         // Arm the unified AlarmManager scheduler for the next transition.
         RitualAlarmScheduler.scheduleNext(this)

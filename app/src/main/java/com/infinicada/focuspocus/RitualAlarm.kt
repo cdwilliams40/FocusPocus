@@ -24,7 +24,8 @@ import com.infinicada.focuspocus.model.Schedule
  * - earliest running Well pact expiry,
  * - earliest pending 24h Well app removal,
  * - pending 24h Well terms revision,
- * - next scheduled auto-backup (when configured).
+ * - next scheduled auto-backup (when configured),
+ * - next goal reminder ([GoalReminders]).
  *
  * One exact alarm is kept armed for the earliest upcoming instant across all of
  * these so enforcement stays punctual even in Doze or if Android kills the
@@ -49,7 +50,8 @@ object RitualAlarmScheduler {
         activePactExpiries: Collection<Long>,
         pendingRemovalExpiries: Collection<Long>,
         pendingWellRevisionMillis: Long?,
-        nextAutoBackupMillis: Long? = null
+        nextAutoBackupMillis: Long? = null,
+        nextReminderMillis: Long? = null
     ): Long? {
         val activeScheduleId = prefs.getString(Constants.PrefsKeys.ACTIVE_SCHEDULE_ID, null)
         val activeSchedule = activeScheduleId?.let { id -> schedules.find { it.id == id } }
@@ -61,7 +63,8 @@ object RitualAlarmScheduler {
             activePactExpiries.filter { it > now }.minOrNull(),
             pendingRemovalExpiries.filter { it > now }.minOrNull(),
             pendingWellRevisionMillis?.takeIf { it > now },
-            nextAutoBackupMillis?.takeIf { it > now }
+            nextAutoBackupMillis?.takeIf { it > now },
+            nextReminderMillis?.takeIf { it > now }
         )
         return candidates.filter { it > now }.minOrNull()
     }
@@ -90,7 +93,8 @@ object RitualAlarmScheduler {
                 activePactExpiries = activePactExpiries,
                 pendingRemovalExpiries = pendingRemovals,
                 pendingWellRevisionMillis = pendingWellRevision,
-                nextAutoBackupMillis = AutoBackupManager.nextDueMillis(prefs, now)
+                nextAutoBackupMillis = AutoBackupManager.nextDueMillis(prefs, now),
+                nextReminderMillis = GoalReminders.nextDueMillis(prefs, now)
             )
             if (next == null) {
                 alarmManager.cancel(pending)
@@ -113,7 +117,8 @@ object RitualAlarmScheduler {
         }
     }
 
-    fun onAlarmFired(context: Context) {
+    /** [onDone] is called once the work that leaves this thread is finished too. */
+    fun onAlarmFired(context: Context, onDone: () -> Unit = {}) {
         val prefs = try {
             context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
         } catch (_: Exception) {
@@ -126,6 +131,9 @@ object RitualAlarmScheduler {
         } catch (e: Exception) {
             Log.e(TAG, "Enforcement alarm reconcile failed", e)
         }
+        // Marks what it takes before returning, so the next alarm is a later one.
+        GoalReminders.fireDue(context, onDone)
+        TodayWidget.refresh(context)
         scheduleNext(context)
     }
 
@@ -243,7 +251,9 @@ object RitualAlarmScheduler {
 class RitualAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != RitualAlarmScheduler.ACTION_RITUAL_ALARM) return
-        RitualAlarmScheduler.onAlarmFired(context)
+        // A reminder may still be waiting for fresh figures.
+        val pending: PendingResult? = goAsync()
+        RitualAlarmScheduler.onAlarmFired(context) { pending?.finish() }
     }
 }
 

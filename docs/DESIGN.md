@@ -132,6 +132,29 @@ typing would only teach typing. `DevotionalStore` keeps one entry per day in
 its own preferences file, unpruned, and out of diagnostics. Backups carry it
 in `journal`; a restore fills in missing days and never replaces an entry.
 
+`DevotionalFirst` optionally holds limited apps back from 04:00 to noon until
+the day's entry exists. It is checked wherever a pact can start (the block
+screen and Home) but leaves running pacts alone. Any entry satisfies it, so
+unlike the Well's terms it turns off at once: the 24-hour wait would protect
+nothing.
+
+### Reminders, the weekly review and the widget
+
+`GoalReminders` keeps one time per `GoalPage` and the day each was last
+handled. They share the one enforcement alarm; `takeDue` marks a reminder
+before anything slow happens, so it can't come twice, and the service's minute
+tick catches an alarm Android held back. A reminder missed while the phone was
+off comes the same day or not at all. It is only posted if the goal is still
+open after fresh figures were read; Garmin gets eight seconds.
+
+`WeeklyReviews` looks at the Monday-to-Sunday week that ended last, so the
+page doesn't change under the user between Sundays. Plans are stored under
+that Sunday and merged, not replaced, by a restore.
+
+`TodayWidget` uses plain `RemoteViews`, tinted from the app's color theme when
+drawn. The minute tick, the screen turning on and changes in the app redraw
+it; Android's own half-hourly update is the fallback.
+
 ## Focus sessions
 
 - `SessionManager.startSession` / `stopSession` is the one path. Every

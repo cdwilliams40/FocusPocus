@@ -47,6 +47,7 @@ import com.infinicada.focuspocus.ui.components.GoalPageScaffold
 import com.infinicada.focuspocus.ui.components.GoalWeekStrip
 import com.infinicada.focuspocus.ui.components.SectionHeader
 import com.infinicada.focuspocus.ui.components.StatTile
+import com.infinicada.focuspocus.ui.components.SwitchRow
 import com.infinicada.focuspocus.ui.components.metOfDays
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
@@ -62,7 +63,7 @@ private fun devotionalDayText(state: GoalDayState): Int = when (state) {
 }
 
 @Composable
-private fun longDate(dayKey: String): String {
+internal fun longDate(dayKey: String): String {
     val locale = LocalLocale.current.platformLocale
     val format = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     return RestDays.parse(dayKey)?.format(format) ?: dayKey
@@ -75,7 +76,9 @@ fun DevotionalScreen(
     onSave: (dayKey: String, entry: DevotionalEntry) -> Unit,
     onDelete: (dayKey: String) -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBeforeAppsChanged: (Boolean) -> Unit = {},
+    reminder: @Composable (extra: @Composable () -> Unit) -> Unit = {}
 ) {
     var day by rememberSaveable { mutableStateOf(status.todayKey) }
     val saved = status.entries[day] ?: DevotionalEntry()
@@ -156,6 +159,19 @@ fun DevotionalScreen(
                 }
             }
         }
+        if (status.enabled) {
+            item(key = "habit") {
+                reminder {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    SwitchRow(
+                        title = stringResource(R.string.devotional_first),
+                        description = stringResource(R.string.devotional_first_desc),
+                        checked = status.beforeApps,
+                        onCheckedChange = onBeforeAppsChanged
+                    )
+                }
+            }
+        }
         item(key = "tiles") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val streak = status.streak()
@@ -232,12 +248,13 @@ fun DevotionalScreen(
     }
 }
 
+/** Saves what is being written when the page or the app is left. */
 @Composable
-private fun KeepOnLeaving(
+internal fun <T> KeepOnLeaving(
     day: String,
-    draft: DevotionalEntry,
+    draft: T,
     changed: Boolean,
-    onSave: (dayKey: String, entry: DevotionalEntry) -> Unit
+    onSave: (dayKey: String, entry: T) -> Unit
 ) {
     val leave by rememberUpdatedState { if (changed) onSave(day, draft) }
     LifecycleResumeEffect(Unit) {

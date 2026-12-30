@@ -62,7 +62,8 @@ fun MovementScreen(
     onCheckNow: () -> Unit,
     onOpenSettings: () -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reminder: @Composable () -> Unit = {}
 ) {
     var fourWeeks by rememberSaveable { mutableStateOf(false) }
     val days = remember(status.todayKey, fourWeeks) {
@@ -70,6 +71,7 @@ fun MovementScreen(
     }
     GoalPageScaffold(stringResource(R.string.movement_page_title), onNavigateBack, modifier) {
         item { TodayCard(goal, status, checking, nowMillis, onCheckNow, onOpenSettings) }
+        if (goal.enabled) item { reminder() }
         item { GoalRangeChoice(fourWeeks, onChange = { fourWeeks = it }) }
         item { Tiles(goal, status, days) }
         item {

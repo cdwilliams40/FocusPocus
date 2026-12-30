@@ -18,7 +18,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 // ritual whose window closed while the phone was off ends, and
                 // one whose window is open starts — then re-arm the backstop
                 // alarm, which neither reboots nor clock changes preserve.
-                RitualAlarmScheduler.onAlarmFired(context)
+                val pending: PendingResult? = goAsync()
+                RitualAlarmScheduler.onAlarmFired(context) { pending?.finish() }
             }
         }
     }

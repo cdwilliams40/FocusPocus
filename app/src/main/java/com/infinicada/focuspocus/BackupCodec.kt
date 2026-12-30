@@ -71,6 +71,9 @@ object BackupCodec {
         Constants.PrefsKeys.WELL_LEARNING_STRICT,
         Constants.PrefsKeys.LEARNING_HISTORY,
         Constants.PrefsKeys.DEVOTIONAL_ENABLED,
+        Constants.PrefsKeys.DEVOTIONAL_FIRST_ENABLED,
+        Constants.PrefsKeys.GOAL_REMINDERS,
+        Constants.PrefsKeys.WEEKLY_PLANS,
         Constants.PrefsKeys.RITUAL_EXCEPTIONS,
         Constants.PrefsKeys.PROGRESSION_ENABLED,
         Constants.PrefsKeys.TRIAL_ALERTS_ENABLED,
@@ -170,6 +173,7 @@ object BackupCodec {
         val heldWell = holdEnforcedWell(prefs, file.prefs, now)
         val heldGate = holdEnforcedGate(prefs, file.prefs, now)
         val currentSkips = RitualExceptions.loadAll(prefs)
+        val currentPlans = WeeklyReviews.load(prefs)
         val restoredKeys = EXPORT_KEYS +
             (if (file.formatVersion < 2) V1_LIMIT_KEYS else emptySet()) +
             (if (file.formatVersion < 3) V2_PRESET_KEYS else emptySet()) +
@@ -206,6 +210,7 @@ object BackupCodec {
         holdWellApps(prefs, currentApps, currentRemovals, now)
         holdWellGroups(prefs, currentApps, currentGroups, now)
         RitualExceptions.holdForRestore(prefs, currentSkips, now)
+        WeeklyReviews.keepAfterRestore(prefs, currentPlans)
         file.journal?.let { journal?.restore(it) }
         return ImportResult.Success(restored)
     }
