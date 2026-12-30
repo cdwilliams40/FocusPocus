@@ -29,6 +29,7 @@ A focus app for Android built on three ideas: your most distracting apps share o
 ### Learning Goal
 - Set a number of minutes a day (15 by default) in apps you choose, such as Babbel. Until you reach it, the time bank refills at **half speed**, or not at all if you choose; with the movement goal unmet too, it is still half speed
 - Counted from the phone's own usage access, so it works with any app. It measures time with the app open, not lessons finished; a limited app can't be chosen
+- Separate from **Productive apps**, which earn points. If you spend time in a productive app that isn't part of the goal, or one you added is still waiting out its 24 hours, the goal's card says so
 - The same 24-hour rule and rest days as the movement goal, with its own streak and charts
 
 ### Daily Devotional

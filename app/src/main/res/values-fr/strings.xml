@@ -864,6 +864,9 @@
     <string name="learning_open_app">Ouvrir %1$s</string>
     <string name="learning_total">Temps d\'apprentissage</string>
     <string name="learning_chart">Apprentissage par jour</string>
+    <string name="learning_waiting">Comptera pour cet objectif dans %2$s : %1$s</string>
+    <string name="learning_uncounted">Utilisé aujourd\'hui, mais hors de cet objectif : %1$s. Les applications productives rapportent des points ; cet objectif ne compte que celles que vous avez choisies pour lui.</string>
+    <string name="learning_choose_apps">Choisir les applications qui comptent</string>
     <string name="learning_open_settings">Réglages de l\'objectif</string>
     <string name="devotional_title">Méditation quotidienne</string>
     <string name="devotional_page_title">Méditation</string>

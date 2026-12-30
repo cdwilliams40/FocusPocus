@@ -22,13 +22,18 @@ data class AppUsage(
 data class ForegroundEvent(
     val packageName: String,
     val eventType: Int,
-    val timeStamp: Long
+    val timeStamp: Long,
+    /** The activity's class; an app's own screens follow each other with overlapping events. */
+    val activity: String = ""
 )
 
 object UsageStatsHelper {
 
     /** See [getForegroundUsageSince]: pre-window context for apps already in the foreground. */
     private const val EVENT_LOOKBACK_MS = 6L * 60 * 60 * 1000
+
+    /** How long after its pause an activity may still report its stop. */
+    private const val LATE_STOP_MS = 15_000L
 
     /**
      * How long a cached today-usage snapshot stays valid. The underlying query
@@ -160,7 +165,9 @@ object UsageStatsHelper {
                 UsageEvents.Event.DEVICE_SHUTDOWN,
                 UsageEvents.Event.DEVICE_STARTUP -> {
                     events.add(
-                        ForegroundEvent(event.packageName ?: "", event.eventType, event.timeStamp)
+                        ForegroundEvent(
+                            event.packageName ?: "", event.eventType, event.timeStamp, event.className ?: ""
+                        )
                     )
                 }
             }
@@ -173,8 +180,11 @@ object UsageStatsHelper {
      * time-ordered event stream.
      *
      * - ACTIVITY_RESUMED opens a foreground session (clipped to [windowStart]).
-     * - ACTIVITY_PAUSED / ACTIVITY_STOPPED closes it. A PAUSED with no open session and
-     *   no earlier event for that package means the app was already in the foreground
+     * - ACTIVITY_PAUSED / ACTIVITY_STOPPED ends that activity's part in it; the session
+     *   closes once none of the app's activities is left. Moving between an app's screens
+     *   reports "A paused, B resumed, A stopped", so a STOPPED that only completes an
+     *   earlier PAUSED says nothing about the screen now in front. A PAUSED
+     *   with no open session and no earlier event for that package means the app was already in the foreground
      *   when the window began, so that stretch counts from [windowStart]. A STOPPED
      *   with no open session is ignored (apps that left the foreground before the
      *   window can emit a late STOPPED inside it).
@@ -189,6 +199,9 @@ object UsageStatsHelper {
         val totals = HashMap<String, Long>()
         val foregroundSince = HashMap<String, Long>()
         val seenPackages = HashSet<String>()
+        // Per app, the activities now resumed, and when each class last paused.
+        val resumed = HashMap<String, MutableSet<String>>()
+        val pausedAt = HashMap<Pair<String, String>, Long>()
 
         fun close(packageName: String, atTime: Long) {
             val start = foregroundSince.remove(packageName) ?: return
@@ -196,8 +209,15 @@ object UsageStatsHelper {
             totals.merge(packageName, duration, Long::plus)
         }
 
+        fun leave(e: ForegroundEvent) {
+            val open = resumed[e.packageName] ?: return
+            open.remove(e.activity)
+            if (open.isEmpty()) close(e.packageName, e.timeStamp)
+        }
+
         for (e in events) {
             if (e.timeStamp > windowEnd) break
+            val screen = e.packageName to e.activity
             when (e.eventType) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> {
                     // Multiple activities of one app can resume back to back; keep the
@@ -205,11 +225,13 @@ object UsageStatsHelper {
                     if (e.packageName !in foregroundSince) {
                         foregroundSince[e.packageName] = e.timeStamp.coerceAtLeast(windowStart)
                     }
+                    resumed.getOrPut(e.packageName) { HashSet() }.add(e.activity)
                     seenPackages.add(e.packageName)
                 }
                 UsageEvents.Event.ACTIVITY_PAUSED -> {
                     if (e.packageName in foregroundSince) {
-                        close(e.packageName, e.timeStamp)
+                        pausedAt[screen] = e.timeStamp
+                        leave(e)
                     } else if (e.packageName !in seenPackages) {
                         // First event for this package is a pause: it was foreground
                         // across the window start (e.g. in use at midnight).
@@ -220,12 +242,17 @@ object UsageStatsHelper {
                     seenPackages.add(e.packageName)
                 }
                 UsageEvents.Event.ACTIVITY_STOPPED -> {
-                    close(e.packageName, e.timeStamp)
+                    // One screen after another of the same class: this is the
+                    // first one's stop. Without a recent pause it's a crash.
+                    val paused = pausedAt[screen]
+                    if (paused == null || e.timeStamp - paused > LATE_STOP_MS) leave(e)
                     seenPackages.add(e.packageName)
                 }
                 UsageEvents.Event.DEVICE_SHUTDOWN,
                 UsageEvents.Event.DEVICE_STARTUP -> {
                     for (pkg in foregroundSince.keys.toList()) close(pkg, e.timeStamp)
+                    resumed.clear()
+                    pausedAt.clear()
                 }
             }
         }

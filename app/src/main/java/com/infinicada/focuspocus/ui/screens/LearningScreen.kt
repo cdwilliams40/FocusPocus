@@ -87,6 +87,10 @@ fun LearningScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     GoalWeekStrip(status.todayKey, status::dayState)
                     Spacer(modifier = Modifier.height(12.dp))
+                    NotCounted(status, installedApps)
+                    if (status.uncounted.isNotEmpty()) {
+                        TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.learning_choose_apps)) }
+                    }
                     if (!usageAccessGranted) {
                         UsageAccessNeeded(onGrantUsageAccess)
                     } else {
@@ -151,6 +155,10 @@ fun LearningHomeCard(status: LearningStatus, installedApps: List<AppInfo>, usage
     LearningBar(status, installedApps)
     Spacer(modifier = Modifier.height(16.dp))
     GoalWeekStrip(status.todayKey, status::dayState)
+    if (status.waitingApps.isNotEmpty() || status.uncounted.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(12.dp))
+        NotCounted(status, installedApps)
+    }
     if (!usageAccessGranted) {
         Spacer(modifier = Modifier.height(8.dp))
         Trouble(stringResource(R.string.learning_needs_usage))
@@ -166,6 +174,31 @@ private fun LearningBar(status: LearningStatus, installedApps: List<AppInfo>) = 
     value = stringResource(R.string.movement_minutes_of, status.minutesToday, status.goal.minutes),
     fraction = status.minutesToday.toFloat() / status.goal.minutes
 )
+
+/** Why time in some apps left the goal where it was. */
+@Composable
+private fun NotCounted(status: LearningStatus, installedApps: List<AppInfo>) {
+    if (status.waitingApps.isNotEmpty()) {
+        Hint(
+            stringResource(
+                R.string.learning_waiting,
+                names(status.waitingApps, installedApps).values.joinToString(", "),
+                formatDuration(
+                    GuardStatus.minutesUntil(status.waitingUntilMillis, System.currentTimeMillis()).coerceAtLeast(1)
+                )
+            )
+        )
+    }
+    if (status.uncounted.isNotEmpty()) {
+        val names = names(status.uncounted.keys, installedApps)
+        Hint(
+            stringResource(
+                R.string.learning_uncounted,
+                status.uncounted.map { (pkg, minutes) -> "${names[pkg]} (${minutesText(minutes)})" }.joinToString(", ")
+            )
+        )
+    }
+}
 
 /** Where today stands, in one line. */
 @Composable

@@ -337,7 +337,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _wellRefillGate.value = ManaWell.refillGateState(appPrefs)
         _autoBackupState.value = com.infinicada.focuspocus.AutoBackupManager.readState(appPrefs)
         _movementStatus.value = movementSync.status()
-        _learningStatus.value = Learning.status(appPrefs)
+        _learningStatus.value = Learning.status(appPrefs).copy(uncounted = _learningStatus.value.uncounted)
     }
 
     // ── Learning goal ──
@@ -369,7 +369,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 } catch (e: Exception) {
                     Log.e("SettingsViewModel", "Learning time not measured", e)
                 }
-                Learning.status(appPrefs)
+                Learning.fullStatus(getApplication(), appPrefs)
             }
         }
     }

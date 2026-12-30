@@ -138,6 +138,76 @@ class UsageStatsHelperTest {
         assertFalse(totals.containsKey("com.other"))
     }
 
+    private fun event(type: Int, activity: String, seconds: Int) =
+        ForegroundEvent("com.app", type, windowStart + seconds * 1_000L, activity)
+
+    private fun total(vararg events: ForegroundEvent) =
+        UsageStatsHelper.aggregateForegroundTime(events.toList(), windowStart, windowEnd)["com.app"]
+
+    @Test
+    fun aggregate_lateStopOfThePreviousScreen_keepsCounting() {
+        // What Android reports for splash -> main -> lesson: each screen's stop
+        // arrives after the next one has already resumed.
+        assertEquals(
+            600_000L,
+            total(
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Splash", 0),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Splash", 2),
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Main", 2),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Splash", 3),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Main", 30),
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Lesson", 30),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Main", 31),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Lesson", 600),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Lesson", 601)
+            )
+        )
+    }
+
+    @Test
+    fun aggregate_lateStopOfTheSameKindOfScreen_keepsCounting() {
+        // One lesson after another: both screens have the same name.
+        assertEquals(
+            600_000L,
+            total(
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Lesson", 0),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Lesson", 300),
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Lesson", 300),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Lesson", 301),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Lesson", 600),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Lesson", 601)
+            )
+        )
+    }
+
+    @Test
+    fun aggregate_crashWithoutAPause_endsTheSession() {
+        // An earlier pause that was resumed from must not swallow this stop.
+        assertEquals(
+            60_000L,
+            total(
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Main", 0),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Main", 20),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Main", 21),
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Main", 30),
+                event(UsageEvents.Event.ACTIVITY_STOPPED, "Main", 70)
+            )
+        )
+    }
+
+    @Test
+    fun aggregate_twoScreensOpenAtOnce_countOnce() {
+        assertEquals(
+            90_000L,
+            total(
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Left", 0),
+                event(UsageEvents.Event.ACTIVITY_RESUMED, "Right", 10),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Left", 40),
+                event(UsageEvents.Event.ACTIVITY_PAUSED, "Right", 90)
+            )
+        )
+    }
+
     @Test
     fun aggregate_independentPackages_trackedSeparately() {
         val events = listOf(

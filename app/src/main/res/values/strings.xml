@@ -845,6 +845,9 @@
     <string name="learning_open_app">Open %1$s</string>
     <string name="learning_total">Learning time</string>
     <string name="learning_chart">Learning per day</string>
+    <string name="learning_waiting">Counts toward this goal in %2$s: %1$s</string>
+    <string name="learning_uncounted">Used today, but not part of this goal: %1$s. Productive apps earn points; this goal counts only the apps you chose for it.</string>
+    <string name="learning_choose_apps">Choose apps that count</string>
     <string name="learning_open_settings">Learning goal settings</string>
     <string name="devotional_title">Daily devotional</string>
     <string name="devotional_page_title">Devotional</string>

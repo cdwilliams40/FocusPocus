@@ -128,4 +128,20 @@ class LearningGoalTest {
         assertTrue(Learning.status(prefs, day(5)).days.isEmpty())
         assertFalse(Learning.status(prefs, day(4)).metToday)
     }
+
+    @Test
+    fun `time that doesn't count is explained`() {
+        val kindle = "com.kindle"
+        val duo = "com.duolingo"
+        ManaWell.updateLearningGoal(prefs, on)
+        ManaWell.updateLearningGoal(prefs, on.copy(packages = setOf(babbel, duo)))
+        val status = Learning.status(prefs)
+        assertEquals("another app waits a day", setOf(duo), status.waitingApps)
+        assertTrue(status.waitingUntilMillis > System.currentTimeMillis())
+        val usage = mapOf(babbel to 600_000L, duo to 600_000L, kindle to 1_320_000L, "com.short" to 30_000L, "com.other" to 600_000L)
+        assertEquals(
+            mapOf(kindle to 22),
+            Learning.uncounted(status, setOf(babbel, duo, kindle, "com.short"), usage)
+        )
+    }
 }
