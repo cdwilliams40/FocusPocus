@@ -1,5 +1,2 @@
-- Goal reminders: pick a time for each goal; you're only reminded if it isn't done yet
-- Weekly review every Sunday: see how it went and pick one change
-- Optional: limited apps stay closed in the morning until your devotional is written
-- Home Screen widget with your time left and today's goals
-- Fixed: time in learning and productive apps was counted far too low in apps that move between screens
+- Clearer message when limited apps are waiting for your devotional: why they're closed, when they open, and a button to write today's entry
+- Home now shows which apps are waiting and explains it as soon as you tap Open
