@@ -47,7 +47,8 @@ A focus app for Android built on three ideas: your most distracting apps share o
 - One question, **what will you change this coming week?** The answer stays on the Goals tab all week and comes back in the next review. A Sunday reminder is optional
 
 ### Home Screen Widget
-- The time left and today's goals, in the app's colors. Tap a goal to open its page
+- The time left and today's goals as rings that fill up, in the app's colors. Tap a goal to open its page
+- Resize it: from the ring alone, through ring and goal badges at two cells by two, to every goal with its figures
 
 ### Focus Sessions
 - **Block lists** either block the apps you pick or allow only those; optionally add newly installed apps automatically
@@ -213,7 +214,7 @@ app/src/main/java/com/infinicada/focuspocus/
 ├── Devotional.kt                      # Devotional journal and streak
 ├── GoalReminders.kt, GoalsToday.kt    # Daily reminders; which goals are still open
 ├── WeeklyReview.kt                    # The plan made in each Sunday's review
-├── TodayWidget.kt                     # Home Screen widget
+├── TodayWidget.kt, TodayWidgetViews.kt # Home Screen widget; how it is drawn at each size
 ├── ProductiveApps.kt                  # Productive apps that earn points
 ├── Migrations.kt                      # Stored-data schema steps
 ├── BackupCodec.kt                     # Backup export / import

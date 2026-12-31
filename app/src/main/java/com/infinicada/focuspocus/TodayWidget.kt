@@ -1,40 +1,38 @@
 package com.infinicada.focuspocus
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
 import android.util.Log
-import android.view.View
+import android.util.SizeF
 import android.widget.RemoteViews
-import androidx.compose.ui.graphics.toArgb
-import com.infinicada.focuspocus.limit.ManaWell
-import com.infinicada.focuspocus.limit.WellApps
-import com.infinicada.focuspocus.navigation.GoalPage
-import com.infinicada.focuspocus.ui.theme.ThemeMode
-import java.text.NumberFormat
 import java.util.concurrent.Executors
 
 /**
  * The Home Screen widget: the time left in the bank and today's goals. The
  * accessibility service refreshes it every minute the phone is in use, and
- * Android itself twice an hour.
+ * Android itself twice an hour. [TodayWidgetViews] draws it.
  */
 class TodayWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         try {
-            manager.updateAppWidget(ids, views(context))
+            draw(context, manager, ids)
         } catch (e: Exception) {
             Log.e(TAG, "Widget not drawn", e)
         }
     }
 
+    /** From Android 12 the launcher has every size already and picks another by itself. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) onUpdate(context, manager, intArrayOf(id))
+    }
+
     companion object {
         private const val TAG = "TodayWidget"
-        private const val HOME_REQUEST = 7100
 
         private val executor = Executors.newSingleThreadExecutor { task ->
             Thread(task, "today-widget").apply { isDaemon = true }
@@ -49,7 +47,7 @@ class TodayWidget : AppWidgetProvider() {
                 if (ids == null || ids.isEmpty()) return
                 executor.execute {
                     try {
-                        manager.updateAppWidget(ids, views(app))
+                        draw(app, manager, ids)
                     } catch (e: Exception) {
                         Log.e(TAG, "Widget not refreshed", e)
                     }
@@ -59,69 +57,27 @@ class TodayWidget : AppWidgetProvider() {
             }
         }
 
-        internal fun views(context: Context): RemoteViews {
-            val prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
-            val settings = (context.applicationContext as FocusPocusApplication).container.settings
-            val night = when (settings.getThemeMode()) {
-                ThemeMode.DARK -> true
-                ThemeMode.LIGHT -> false
-                ThemeMode.SYSTEM -> context.resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            val views = TodayWidgetViews(context)
+            val fontScale = context.resources.configuration.fontScale
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                manager.updateAppWidget(ids, RemoteViews(WidgetSize.entries.associate { size ->
+                    SizeF(size.widthAt(fontScale), size.heightAt(fontScale)) to views.at(size)
+                }))
+                return
             }
-            val colors = settings.getColorTheme().scheme(night)
-            val text = colors.onSurface.toArgb()
-            val quiet = colors.onSurfaceVariant.toArgb()
-
-            val views = RemoteViews(context.packageName, R.layout.widget_today)
-            views.setInt(R.id.widget_background, "setColorFilter", colors.surfaceContainer.toArgb())
-            views.setOnClickPendingIntent(android.R.id.background, open(context, null))
-
-            val limits = WellApps.load(prefs).isNotEmpty()
-            val goals = readGoalsToday(context, prefs)
-            if (limits) {
-                val now = System.currentTimeMillis()
-                val minutes = ManaWell.snapshot(prefs, now).availableMinutesAt(now)
-                views.setTextViewText(R.id.widget_time, context.getString(R.string.widget_time_left, minutes))
-            } else {
-                views.setTextViewText(R.id.widget_time, context.getString(R.string.goals_today))
-            }
-            views.setTextColor(R.id.widget_time, text)
-
-            views.setViewVisibility(R.id.widget_empty, if (goals.isEmpty()) View.VISIBLE else View.GONE)
-            views.setTextColor(R.id.widget_empty, quiet)
-            views.removeAllViews(R.id.widget_goals)
-            goals.forEach { goal ->
-                val title = context.getString(goal.page.titleRes)
-                val value = value(context, goal)
-                val row = RemoteViews(context.packageName, R.layout.widget_goal_row)
-                row.setImageViewResource(
-                    R.id.widget_goal_icon, if (goal.done) R.drawable.widget_done else R.drawable.widget_open
+            ids.forEach { id ->
+                val options = manager.getAppWidgetOptions(id)
+                fun size(width: String, height: String) =
+                    WidgetSize.best(options.getInt(width), options.getInt(height), fontScale)
+                val landscape = size(
+                    AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
                 )
-                row.setInt(R.id.widget_goal_icon, "setColorFilter", (if (goal.done) colors.primary else colors.outline).toArgb())
-                row.setTextViewText(R.id.widget_goal_title, title)
-                row.setTextColor(R.id.widget_goal_title, text)
-                row.setTextViewText(R.id.widget_goal_value, value)
-                row.setTextColor(R.id.widget_goal_value, quiet)
-                row.setContentDescription(R.id.widget_goal_row, "$title: $value")
-                row.setOnClickPendingIntent(R.id.widget_goal_row, open(context, goal.page))
-                views.addView(R.id.widget_goals, row)
-            }
-            return views
-        }
-
-        private fun value(context: Context, goal: GoalToday): String = when {
-            goal.done -> context.getString(R.string.widget_done)
-            goal.target == 0 -> context.getString(R.string.widget_to_do)
-            goal.page == GoalPage.LEARNING ->
-                context.getString(R.string.movement_minutes_of, goal.amount, goal.target)
-            else -> with(NumberFormat.getIntegerInstance()) {
-                context.getString(R.string.widget_steps_of, format(goal.amount), format(goal.target))
+                val portrait = size(
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+                )
+                manager.updateAppWidget(id, RemoteViews(views.at(landscape), views.at(portrait)))
             }
         }
-
-        private fun open(context: Context, page: GoalPage?): PendingIntent = PendingIntent.getActivity(
-            context, HOME_REQUEST + (page?.ordinal?.plus(1) ?: 0), GoalPage.intent(context, page),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
     }
 }

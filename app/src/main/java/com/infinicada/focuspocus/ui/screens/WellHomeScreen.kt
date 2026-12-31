@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +54,6 @@ import com.infinicada.focuspocus.GoalToday
 import com.infinicada.focuspocus.R
 import com.infinicada.focuspocus.limit.AppOpenStats
 import com.infinicada.focuspocus.limit.GuardStatus
-import com.infinicada.focuspocus.limit.RefillPauseReason
 import com.infinicada.focuspocus.limit.WellApp
 import com.infinicada.focuspocus.limit.WellApps
 import com.infinicada.focuspocus.limit.WellMath
@@ -70,6 +70,7 @@ import com.infinicada.focuspocus.ui.components.SectionHeader
 import com.infinicada.focuspocus.ui.components.TrialRow
 import com.infinicada.focuspocus.ui.components.formatClock
 import com.infinicada.focuspocus.ui.formatDuration
+import com.infinicada.focuspocus.ui.wellRefillLine
 import kotlinx.coroutines.delay
 
 /** Tiles per row in the "Request time" app grid. */
@@ -435,7 +436,6 @@ private fun WellPanel(
     val levelMillis = well.levelMillisAt(nowMillis)
     val minutes = (levelMillis / WellMath.MINUTE_MS).toInt()
     val capacityMillis = well.capacityMinutes * WellMath.MINUTE_MS
-    val full = levelMillis >= capacityMillis
     var showChannelDialog by remember { mutableStateOf(false) }
 
     AppCard(contentPadding = PaddingValues(20.dp)) {
@@ -458,29 +458,8 @@ private fun WellPanel(
             }
             Spacer(modifier = Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val pauseReason = well.refillPauseReasonAt(nowMillis)
                 Text(
-                    text = when {
-                        full -> stringResource(R.string.well_full)
-                        well.refillIntervalMinutes <= 0 -> stringResource(R.string.well_refill_off)
-                        pauseReason == RefillPauseReason.MORNING_FOCUS ->
-                            stringResource(R.string.well_paused_morning_focus, well.refillGate.morningFocusMinutes)
-                        pauseReason == RefillPauseReason.QUIET_HOURS ->
-                            stringResource(R.string.well_paused_quiet_hours)
-                        pauseReason == RefillPauseReason.MOVEMENT ->
-                            stringResource(R.string.well_paused_movement)
-                        pauseReason == RefillPauseReason.LEARNING ->
-                            stringResource(R.string.well_paused_learning)
-                        else -> stringResource(
-                            R.string.well_refill_line,
-                            well.effectiveRefillIntervalAt(nowMillis),
-                            formatDuration(
-                                WellMath.wholeMinutesCeil(
-                                    well.millisUntilMinutes(well.capacityMinutes, nowMillis) ?: 0L
-                                )
-                            )
-                        )
-                    },
+                    wellRefillLine(LocalResources.current, well, nowMillis),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(

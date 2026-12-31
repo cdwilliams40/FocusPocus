@@ -1,49 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The ring beside the goals. widget_today_small has it above them, with the same ids. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Tinted from the app's color theme (TodayWidget). -->
+    <!-- Tinted from the app's color theme (TodayWidget); until then as dark as the launch window. -->
     <ImageView
         android:id="@+id/widget_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
-        android:src="@drawable/widget_background" />
+        android:src="@drawable/widget_background"
+        android:tint="@color/window_background" />
 
     <LinearLayout
+        android:id="@+id/widget_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="6dp">
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/widget_time"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_empty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/widget_no_goals"
-            android:textSize="14sp"
-            android:visibility="gone" />
+        <include layout="@layout/widget_ring" />
 
         <LinearLayout
             android:id="@+id/widget_goals"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
             android:orientation="vertical" />
+
+        <!-- In place of the goals when there are none. -->
+        <LinearLayout
+            android:id="@+id/widget_notes"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/widget_refill"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/widget_used"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:text="@string/widget_no_goals"
+        android:textSize="14sp"
+        android:visibility="gone" />
 </FrameLayout>
