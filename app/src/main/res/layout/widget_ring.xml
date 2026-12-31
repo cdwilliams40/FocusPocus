@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The ring and the figure in it. TodayWidget draws the ring at its final
-     size, which sets the size of the rest. -->
+     size, which sets the size of the rest. Included in a LinearLayout, so it
+     can't be a <merge>. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_ring"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    tools:ignore="MergeRootFrame">
 
     <ImageView
         android:id="@+id/widget_ring_image"
