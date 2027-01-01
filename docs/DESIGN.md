@@ -156,6 +156,18 @@ that Sunday and merged, not replaced, by a restore.
 drawn. The minute tick, the screen turning on and changes in the app redraw
 it; Android's own half-hourly update is the fallback.
 
+`TodayWidgetViews` repeats Home's ring for the time left and gives each goal a
+small ring of its own, filled in with a tick once the goal is met. The rings
+are bitmaps, because no `RemoteViews` drawable has round ends. `WidgetSize`
+lists the designs with the least room each needs; larger fonts need more, so
+they get a simpler design rather than cut-off names. From Android 12 the
+launcher gets all of them and picks by itself; before that `WidgetSize.best`
+picks when the widget is drawn or resized. With no limited app the ring counts
+the goals done, and with no goals the refill takes their place.
+
+`drawable*/widget_preview.webp`, shown in the widget picker, is a picture of
+the LARGE design with sample figures. Replace it when the design changes.
+
 ## Focus sessions
 
 - `SessionManager.startSession` / `stopSession` is the one path. Every

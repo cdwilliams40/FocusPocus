@@ -975,4 +975,7 @@
     <string name="widget_done">Fait</string>
     <string name="widget_to_do">À faire</string>
     <string name="widget_steps_of">%1$s sur %2$s pas</string>
+    <string name="widget_steps_short">%1$s sur %2$s</string>
+    <string name="widget_minutes_left">min\nrestantes</string>
+    <string name="widget_goals_done">atteints</string>
 </resources>
